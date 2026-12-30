@@ -344,7 +344,7 @@ const nette=m=>m.normalize('NFD').replace(/[\u0591-\u05af\u05bd\u05bf\u05c0\u05c
 const ALPHA={H:[...'אבגדהוזחטיכלמנסעפצקרשת'],G:[...'αβγδεζηθικλμνξοπρστυφχψω']},LANG={H:'hébreu',G:'grec'};
 const ORI={};async function oris(g){if(ORI[g])return;const R=await js(`mots-${g+1}.json`);for(const[b,c,t]of R)(ORI[b+':'+c]=t);ORI[g]=1}
 const mots0=x=>{const[b,c,v]=loc(x);return(ORI[b+':'+c]?.[v]||'').split(' ').filter(Boolean).map(w=>w.split('|'))};
-const raz=()=>{E.mot=E.strong=E.lieuR=E.filtre=E.f2=null;E.n=60;E.y0=0};
+const raz=()=>{E.phrase=E.mot=E.strong=E.lieuR=E.filtre=E.f2=null;E.n=60;E.y0=0};
 const sens=s=>s.s||(s.nom?'nom propre':'')||(s.tr[0]&&s.tr[0][1]>s.n*.3?s.tr[0][0][0]:'')||s.d.slice(0,60);
 const tlit=t=>sansAcc(t.toLowerCase().replace(/ç/g,'s')).replace(/[^a-z]/g,'').replace(/ow/g,'o').replace(/uw/g,'u').replace(/iy/g,'i').replace(/ey/g,'e').replace(/[ck]h/g,'h').replace(/tz/g,'ts').replace(/q/g,'k').replace(/ph/g,'f').replace(/(.)\1/g,'$1');
 let STRM;async function strongs(){return STR??=await Promise.all([js('strong-G.json'),js('strong-H.json')]).then(R=>{const m=new Map();for(const r of R.flat())m.set(r[0],{id:r[0],m:r[1],t:r[2],d:r[3],tr:r[4],fr:r[4].flatMap(x=>x[0]),n:r[5],x:r[6],s:r[7],fam:r[8],nom:r[9],c:cle(r[1])});return STRM=m})}
@@ -356,6 +356,7 @@ async function index(garderChamp){
  const el=$('#corps');
  try{
  if(E.idx==='mots'){
+  if(E.phrase)return await versetsDe();
   const L=await indexMots(E.v1);if(n!==tour)return;
   if(E.mot)return resultats({titre:E.mot.join(', '),vs:[...new Set(E.mot.flatMap(w=>L.find(x=>x.w===w)?.v||[]))].sort((a,b)=>a-b),mots:E.mot,sous:`dans la version ${COURT[E.v1]}`});
   const q=sansAcc(E.q.trim()).replace(/œ/g,'oe'),R=q?L.filter(x=>x.k.startsWith(q)):L.filter(x=>x.n>150&&x.w.length>4).sort((a,b)=>b.n-a.n);
@@ -429,7 +430,7 @@ $('#corps').addEventListener('click',e=>{
  else if(d.a==='retour'){raz();ecrit();index()}
  else if(d.a==='re')E.mode==='index'?index():E.mode==='par'?recits():texte()});
 function motO(id){stop();raz();E.toutF=false;E.strong=id;E.idx=id[0];E.q='';mode('index')}
-function cherche(m){stop();E.idx='mots';E.q=m.toLowerCase();E.mot=[E.q];E.filtre=null;E.n=60;mode('index')}
+function cherche(m){stop();E.phrase=null;E.idx='mots';E.q=m.toLowerCase();E.mot=[E.q];E.filtre=null;E.n=60;mode('index')}
 
 /* ---------- objets archéologiques ---------- */
 const vide=o=>`<span class="vig vide">${esc(o.n[0])}</span>`,srcO=o=>o.ph.r||`img/o-${o.k}.webp`;
@@ -512,6 +513,101 @@ const relit=()=>{if(document.body.classList.contains('roman'))noteRepere();garde
 $('#v1').onchange=e=>{const a=E.v1;E.v1=e.target.value;if(E.v1===E.v2)E.v2=a;relit()};$('#v2').onchange=e=>{const a=E.v2;E.v2=e.target.value;if(E.v1===E.v2)E.v1=a;relit()};$('#cote').onclick=()=>{E.duo=!E.duo;relit()};
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.target.closest?.('#map')||$('#zoom').open)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;if(E.mode==='temps'){stop();temps(E.t+d)}else if(E.mode==='voyage'){stop();etape(E.i+d)}else if(E.mode==='par'){if(PAR[E.par+d]&&E.par!=null)recit(E.par+d)}else if(E.mode==='obj'){if(E.ob&&OBJ[OK[E.ob].i+d])objet(OBJ[OK[E.ob].i+d].k)}else if(E.mode==='lire')$(`[data-a=${d>0?'csuiv':'cprec'}]`)?.click()});
 const borne=()=>{map.invalidateSize({pan:!tel.matches});const o=map.getSize();if(!o.x||!o.y)return;const k=Math.max(o.x/2540,o.y/2020),z=Math.ceil((5+Math.log2(k))*2)/2;map.setMinZoom(Math.max(3,Math.min(6,z)))};new ResizeObserver(borne).observe($('#carte'));borne();
+
+/* ---------- recherche unique ---------- */
+const NORM={},plat=s=>sansAcc(s).replace(/œ/g,'oe').replace(/[^\p{L}\d]+/gu,' ').trim();
+const VIDES=new Set('le la les l de des du d un une et en a au aux dans sur'.split(' '));
+/* texte d'une version, sans accents ni ponctuation, un verset par case */
+async function norme(v){if(NORM[v])return NORM[v];await Promise.all([0,1,2,3].map(g=>groupe(v,g)));if(NORM[v])return NORM[v];
+ const N=[];for(let b=0;b<66;b++){(TXT[v]?.[b]||[]).forEach((C,c)=>C.forEach((t,i)=>{N[off[b][c]+i]=' '+plat(brut(t))+' '}));if(b%6===5)await new Promise(r=>setTimeout(r))}
+ return NORM[v]=N}
+/* o.q : mots à trouver ; o.m : suite (expression exacte), tous (dans le même verset), nom (l'un des noms, avec majuscule) */
+async function fouille(o,v){const N=await norme(v),pl='(?:s|x)?',vs=[],re=o.m==='nom'?[new RegExp(` (?:${o.q.join('|')}) `)]:o.m==='suite'?[new RegExp(` ${o.q.map(x=>x+pl).join(' ')} `)]:o.q.map(x=>new RegExp(` ${x+pl} `));
+ N.forEach((t,g)=>{if(re.every(r=>r.test(t)))vs.push(g)});
+ const long=o.q.filter(x=>x.length>2&&!VIDES.has(x)),cib=new Set((o.m==='nom'?o.q.flatMap(x=>x.split(' ')):long.length?long:o.q).flatMap(x=>[x,x+'s',x+'x'])),F=new Set();
+ const R=vs.filter(g=>{const[b,c,i]=loc(g);let ok=o.m!=='nom';for(const[m]of brut(TXT[v][b][c][i]).matchAll(MOT))if(cib.has(plat(m))){if(o.m==='nom'&&m[0]===m[0].toLowerCase())continue;F.add(m);ok=true}return ok});
+ return{vs:R,mots:[...F]}}
+/* page des versets, dans les concordances */
+async function versetsDe(){const n=tour,o=E.phrase,v=E.v1;if(!NORM[v])$('#corps').innerHTML=`<p class="note">Lecture de la version ${esc(COURT[v])}…</p>`;
+ const r=await fouille(o,v);if(n!==tour)return;
+ if(o.m==='nom'&&!r.vs.length&&o.s)return motO(o.s);
+ return resultats({titre:o.t,vs:r.vs,mots:r.mots,sous:`dans la version ${COURT[v]}${o.m==='tous'?', avec tous ces mots':''}`})}
+function phrase(o){stop();raz();E.idx='mots';E.q=o.m==='nom'?o.t:o.q.join(' ');E.phrase=o;mode('index')}
+
+/* livres : abréviations courantes */
+const ABR=`ge gn gen|ex exo|le lv lev|no nb nom|de dt deut|jos|jg jug|rt ru|1s 1sa 1sam|2s 2sa 2sam|1r 1ro|2r 2ro|1ch 1chr|2ch 2chr|esd ezra|ne neh|est|jb|ps psaume|pr prov proverbe|ec ecc eccl qo qohelet qoheleth|ct ca cant cantique des cantiques|es esa is isa isaie|jer jr|la lam lm|ez eze|da dn dan|os|jl|am|ab abd|jon|mi mic|na nah|ha hab|so soph|ag agg|za zac zach|mal ml|mt mat matt|mc mr|lu lc|jn|ac act actes des apotres|ro rm rom|1co 1cor|2co 2cor|ga gal|ep eph|ph phi phil|col|1th 1thess|2th 2thess|1ti 1tim 1tm|2ti 2tim 2tm|tit tt|phm philem|he heb|ja jc jac|1p 1pi 1pier|2p 2pi 2pier|1jn 1j|2jn 2j|3jn 3j|jud jude|ap apo apoc`.split('|');
+let LIVK;function livres(q){LIVK??=LIV.map((n,b)=>{const k=plat(n).replace(/ /g,'');return[b,k,new Set([k,...ABR[b].split(' ').map(x=>x),ABR[b].replace(/ /g,'')])]});
+ q=q.replace(/^(iii|ii|i) /,m=>m.trim().length).replace(/^(premiere?|deuxieme|troisieme) /,m=>({p:1,d:2,t:3})[m[0]]).replace(/^(actes|cantique) des .*/,'$1').replace(/^(livre|epitre|lettre|evangile)( (de|du|des|a|aux|selon|d))* /,'').replace(/ /g,'');if(!q)return[];
+ const x=LIVK.filter(l=>l[2].has(q));if(x.length)return x.map(l=>l[0]);return q.replace(/^\d/,'').length>1?LIVK.filter(l=>l[1].startsWith(q)).map(l=>l[0]):[]}
+/* « Jean 3.16 », « 1 Rois 18:20-40 », « ps 23 », « Genèse » */
+function reference(s){const t=sansAcc(s).trim().replace(/[–—]/g,'-').replace(/\s+/g,' ').replace(/ ?(chapitre|chap\.?|ch\.) ?/g,' ').replace(/,? ?(versets?|vv?\.?) ?(?=\d)/g,'.');
+ const m=t.match(/^((?:[1-3]|i{1,3}(?= )|premiere?|deuxieme|troisieme)? ?[a-z][a-z' ]*?)\.? ?(?:(\d{1,3})(?: ?[.:, ] ?(\d{1,3})(?: ?(?:-|a|et) ?(\d{1,3}))?)?)?[ .:,-]*$/);if(!m)return[];
+ return livres(m[1].replace(/'/g,' ').trim()).slice(0,4).map(b=>{const G=grille[b];let c=m[2]?+m[2]:null,v=m[3]?+m[3]:null,w=m[4]?+m[4]:null;if(G.length===1&&c&&!v&&c>1){v=c;c=1}
+  if(c===null)return{t:LIV[b],s:`Livre, ${G.length} chapitre${G.length>1?'s':''}`,sc:93,go:()=>lire(b,0)};
+  if(!c||c>G.length)return{t:LIV[b],s:`Ce livre s'arrête au chapitre ${G.length}`,sc:200,go:()=>lire(b,G.length-1)};
+  if(v===null)return{t:`${LIV[b]} ${c}`,s:`Chapitre, ${G[c-1]} versets`,sc:200,go:()=>lire(b,c-1)};
+  if(!v||v>G[c-1])return{t:`${LIV[b]} ${c}`,s:`Ce chapitre s'arrête au verset ${G[c-1]}`,sc:200,go:()=>lire(b,c-1)};
+  w=w&&w>v?Math.min(w,G[c-1]):v;return{t:refT(b,c-1,v-1,w-1),s:'',ap:[b,c-1,v-1],sc:210,go:()=>lire(b,c-1,[v-1,w-1])}})}
+function lire(b,c,v=null){stop();mode('lire',false);va(b,c,v)}
+
+const M3D=[['tabernacle','Le tabernacle','La tente du désert et son parvis'],['temple-de-salomon','Le temple de Salomon','Jérusalem, vers 950 av. J.-C.'],['temple-d-herode',"Le temple d'Hérode",'Jérusalem, vers 30 apr. J.-C.'],['arche-de-noe',"L'arche de Noé","Sur les montagnes d'Ararat"],['tombe','Une tombe du Ier siècle','Jardin et tombe taillée dans le roc'],['arche-de-l-alliance',"L'arche de l'alliance",'Le coffre et ses deux chérubins'],['chandelier','Le chandelier à sept branches',"La menora d'or battu"],['table-des-pains','La table des pains','Les pains de proposition'],['autel-de-bronze',"L'autel des holocaustes","L'autel portatif du tabernacle"],['mer-de-bronze','La mer de bronze','Le grand bassin du temple']];
+let FI;/* fiches de recherche : [groupe, titre, sous-titre, action, poids, autres noms, texte] */
+async function fiches(){if(FI)return FI;const nb=(n,m)=>`${n.toLocaleString('fr')} ${m}${n>1?'s':''}`,F=[];let NO=[];try{NO=await js('noms.json')}catch(e){}
+ if(FI)return FI;const f=(g,t,s,go,p=0,al=[],tx='')=>F.push({g,t,s,go,p,k:plat(t),al:al.map(plat),tx:plat(s+' '+tx)});
+ for(const p of LIEUX)f('Lieux',p.n,`${TYPES[p.t]||'Lieu'}, ${p.r.length?nb(p.r.length,'verset'):'non cité par son nom'}${SLUG[p.id]?', fiche archéologique':''}${p.c.length?'':', emplacement inconnu'}`,()=>lieuDe(p.id),Math.min(9,Math.log2(1+p.r.length)),[p.en,...Object.values(p.f||{}).flat()]);
+ for(const[n,ids,k,d,al]of NO)f('Personnages',n,d||`Nom propre${k?`, ${nb(k,'emploi')} dans l'hébreu et le grec`:''}`,()=>GVER[2][1].includes(E.v1)&&ids[0]?motO(ids[0]):phrase({t:n,q:[n,...al].map(plat),m:'nom',s:ids[0]}),(d?5:0)+Math.min(5,Math.log2(1+k)/2),al);
+ VOY.forEach((x,j)=>{const go=i=>()=>{stop();fermeSiPetit();E.j=j;E.i=i;mode('voyage')};f('Voyages',x.n,`${x.long}, ${x.stops.length} étapes`,go(0),6,[x.long]);x.stops.forEach((s,i)=>f('Voyages',`${x.n}, étape ${i+1} : ${SITES[s.s]?.n||''}`,s.t,go(i),-20,[SITES[s.s]?.n||'']))});
+ for(const o of OBJ)f('Objets',o.n,[o.d,o.mus].filter(Boolean).join(', '),()=>objet(o.k),4,[],[o.ou,o.a,o.b].join(' '));
+ PAR.forEach((p,i)=>f('Récits parallèles',p[0],`${p[1]}, ${p[2].map(([x])=>LIV[loc(x)[0]]).filter((x,k,a)=>a.indexOf(x)===k).join(', ')}`,()=>recit(i),2));
+ EPO.forEach((e,i)=>{const go=()=>{stop();E.t=i;mode('temps')};f('Chronologie',e.n,String(e.a).replace(/^[−-](\d+)$/,'Vers $1 av. J.-C.').replace(/^(\d+)$/,'Vers $1 apr. J.-C.'),go,3,[],e.t);for(const v of e.ev)f('Chronologie',v[1],[v[0],e.n].filter(Boolean).join(', '),go,1)});
+ const Z=new Map();for(const z of ZONES){f('Zones',z.n,z.d,()=>zoneDe(z),2);for(const q of z.z){const n=q[0].replace(/ \(.*| : .*/g,'');Z.has(n)?Z.get(n).push([z,q]):Z.set(n,[[z,q]])}}
+ for(const[n,L]of Z)f('Zones',n,L.length>1?`Sur ${L.length} cartes, dont ${L.slice(0,2).map(([z])=>z.n).join(' et ')}`:`${L[0][0].n}, ${L[0][0].d.charAt(0).toLowerCase()+L[0][0].d.slice(1)}`,()=>zoneDe(...L[0]),0,L.map(x=>x[1][0]));
+ for(const[id,n,s]of M3D)f('Modèles 3D',n,s,()=>{stop();E.s3=id;mode('3d')},4);
+ return FI=F}
+function lieuDe(id){stop();raz();E.idx='lieux';E.q='';E.lieuR=id;mode('index');ouvre(id)}
+function zoneDe(z,q){stop();if(E.mode!=='voyage'&&(E.mode!=='lire'||E.roman))mode('voyage');fermeSiPetit();E.zone=z.id;$('#zones').value=z.id;garde();zones();if(q)setTimeout(()=>map.flyTo(q[2],Math.max(5,Math.min(8,map.getZoom())),{animate:!doux,duration:.8}),60)}
+function ecart(a,b,max){if(Math.abs(a.length-b.length)>max)return 9;let P=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const Q=[i];for(let j=1;j<=b.length;j++)Q[j]=Math.min(P[j]+1,Q[j-1]+1,P[j-1]+(a[i-1]!==b[j-1]));P=Q}return P[b.length]}
+function noteR(x,q,M){const deb=(k,m)=>(' '+k).includes(' '+m);let s=0;
+ if(x.k===q)s=100;else if(x.al.includes(q))s=92;else if(q.length>1&&x.k.startsWith(q))s=80;else if(M.length&&M.every(m=>deb(x.k,m)))s=66;else if(q.length>1&&x.al.some(a=>a.startsWith(q)))s=60;else if(M.length>1&&x.al.some(a=>M.every(m=>deb(a,m))))s=50;else if(q.length>3&&x.k.includes(q))s=36;else if(q.length>3&&M.length&&M.every(m=>deb(x.k+' '+x.tx,m)))s=24;
+ return s&&s+x.p}
+
+const D=document.createElement('dialog');D.id='cherche';D.setAttribute('aria-label','Rechercher dans l\'atlas');
+D.innerHTML=`<div class="chh"><input id="qg" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" role="combobox" aria-expanded="true" aria-controls="qr" aria-label="Rechercher dans l'atlas" placeholder="Lieu, verset, personnage, objet, mot…"><button id="qx">Fermer</button></div><div id="qr" role="listbox" aria-label="Résultats"></div>`;document.body.append(D);
+const BR=document.createElement('button');BR.id='rech';BR.setAttribute('aria-label','Rechercher');BR.title='Rechercher (touche / ou Ctrl K)';BR.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><span>Rechercher</span>';$('.ver').prepend(BR);
+let RQ=[],act=0,nq=0,tg,plus=new Set(),recents=[];try{recents=JSON.parse(localStorage.getItem('atlas-r')||'[]').filter(x=>typeof x==='string').slice(0,6)}catch(e){}
+function rouvre(){if(!LIEUX.length||$('#zoom').open||D.open)return;stop();D.showModal();const i=$('#qg');i.focus();i.select();plus.clear();propose()}
+const optsR=()=>$$('#qr [role=option]');
+function actif(i,voir=true){const L=optsR();if(!L.length){$('#qg').removeAttribute('aria-activedescendant');return}act=(i+L.length)%L.length;L.forEach((b,k)=>b.setAttribute('aria-selected',k===act));$('#qg').setAttribute('aria-activedescendant',L[act].id);if(voir)L[act].scrollIntoView({block:'nearest'})}
+function rendQ(G,q){RQ=[];const el=$('#qr');el.innerHTML=G.map(g=>{const n=plus.has(g.n)?40:g.max||5,L=g.L.slice(0,n);return`<div role="group" aria-label="${esc(g.n)}"><h3>${esc(g.n)}</h3>${L.map(x=>{RQ.push(x);return`<button role="option" tabindex="-1" id="qo${RQ.length-1}"><b>${esc(x.t)}</b>${x.h||x.s?`<span>${x.h||esc(x.s)}</span>`:''}</button>`}).join('')}${g.L.length>L.length&&!plus.has(g.n)?`<button class="qplus" data-plus="${esc(g.n)}">${g.L.length-L.length>35?'En voir plus':`Voir les ${g.L.length-L.length} autres`}</button>`:''}</div>`}).join('')||`<p class="note">Rien pour « ${esc(q)} ». Essayez une autre orthographe.</p>`;actif(Math.min(act,Math.max(0,RQ.length-1)),false)}
+const LEX=(l,q)=>({t:`Concordance ${l==='H'?'hébraïque':'grecque'} : ${q}`,s:l==='H'?'Mots de l\'Ancien Testament derrière les traductions':'Mots du Nouveau Testament derrière les traductions',go:()=>{stop();raz();E.idx=l;E.let=null;E.q=q;mode('index')}});
+async function propose(){const n=++nq,s=$('#qg').value.trim(),q=plat(s);clearTimeout(tg);act=0;
+ if(!s){const P=x=>({t:x,go:null});return rendQ([...(recents.length?[{n:'Recherches récentes',L:recents.map(P),max:6}]:[]),{n:'Exemples',L:['Jean 3.16','Bethléhem','Abraham','stèle de Mésha','le bon berger','Exode'].filter(x=>!recents.includes(x)).map(P),max:6}],'')}
+ const F=await fiches();if(n!==nq)return;
+ if(/^[HG]\d+$/i.test(s)){const S=await strongs();if(n!==nq)return;const x=S.get(s.toUpperCase());return rendQ(x?[{n:'Numéro de Strong',L:[{t:`${x.m} ${x.t}`,s:`${x.id}, ${sens(x)}`,go:()=>motO(x.id)}]}]:[],s)}
+ if(/[\u0590-\u05ff\u0370-\u03ff\u1f00-\u1fff]/.test(s))return rendQ([{n:'Mots originaux',L:[LEX(/[\u0590-\u05ff]/.test(s)?'H':'G',s)]}],s);
+ const M=q.split(' ').filter(x=>!VIDES.has(x)),ref=reference(s),G=new Map();
+ let R=F.map(x=>[noteR(x,q,M),x]).filter(x=>x[0]>(ref.some(y=>y.sc>=200)?79:0));
+ if(!R.some(x=>x[0]>=60)&&!ref.length&&q.length>3){const max=q.length>6?2:1;R=R.concat(F.filter(x=>x.p>-9).map(x=>[Math.min(ecart(q,x.k,max),...x.al.map(a=>ecart(q,a,max))),x]).filter(x=>x[0]<=max).map(([e,x])=>[55-e*8+x.p,x]))}
+ const vu=new Set();R.sort((a,b)=>b[0]-a[0]||a[1].k.length-b[1].k.length);
+ for(const[c,x]of R){if(vu.has(x))continue;vu.add(x);const g=G.get(x.g)||G.set(x.g,{n:x.g,L:[],sc:c,max:x.g==='Voyages'||x.g==='Zones'?3:4}).get(x.g);g.L.push(x)}
+ if(ref.length)G.set('Référence',{n:'Référence',L:ref,sc:Math.max(...ref.map(x=>x.sc))+12});
+ const chiffres=ref.some(x=>x.sc>=200),mots=q.split(' ').filter(Boolean),tq=(m,vs)=>({t:m==='tous'?'Versets avec tous ces mots':`« ${s} »`,s:vs?`${vs.length.toLocaleString('fr')} verset${vs.length>1?'s':''} dans ${VER[E.v1]}`:`Chercher dans ${VER[E.v1]}`,go:()=>phrase({t:s,q:mots,m})});
+ const texte=q.length>2&&!chiffres;if(texte)G.set('T',{n:'Dans le texte',L:[tq('suite')],sc:57,max:6});const orig=()=>mots.length===1&&G.set('L',{n:'Mots originaux',L:[LEX('H',s),LEX('G',s)],sc:-1});
+ const tri=()=>rendQ([...G.values()].sort((a,b)=>b.sc-a.sc),s);tri();$('#qr').scrollTop=0;
+ for(const x of ref)if(x.ap)groupe(E.v1,gdu(x.ap[0])).then(()=>{const t=TXT[E.v1]?.[x.ap[0]]?.[x.ap[1]]?.[x.ap[2]];if(n===nq&&t){x.s=brut(t);const a=act;tri();actif(a,false)}}).catch(()=>{});
+ if(texte&&!navigator.connection?.saveData)tg=setTimeout(async()=>{try{
+  const v=E.v1,a=await fouille({q:mots,m:'suite'},v);if(n!==nq)return;const b=mots.length>1?await fouille({q:mots,m:'tous'},v):null;if(n!==nq)return;
+  const L=[];if(a.vs.length)L.push(tq('suite',a.vs));if(b&&b.vs.length>a.vs.length)L.push(tq('tous',b.vs));const S=a.vs.length?a:b||a;
+  const re=S.mots.length?new RegExp(`(?<![\\wÀ-ÿœ])(${S.mots.join('|')})(?![\\wÀ-ÿœ])`,'g'):null;
+  for(const g of S.vs.slice(0,3)){const[B,C,I]=loc(g);let t=brut(TXT[v][B][C][I]);if(re){re.lastIndex=0;const p=re.exec(t)?.index||0;if(p>70)t='…'+t.slice(t.indexOf(' ',p-45)+1)}L.push({t:refT(B,C,I),h:re?t.split(re).map((y,k)=>k%2?`<mark>${esc(y)}</mark>`:esc(y)).join(''):esc(t),go:()=>{stop();verse(g)}})}
+  if(L.length){G.get('T').L=L;orig()}else G.delete('T');const k=act,avant=RQ[k],y=$('#qr').scrollTop;tri();$('#qr').scrollTop=y;const p=RQ.indexOf(avant);if(k&&p>=0)actif(p,false)}catch(e){console.error(e)}},NORM[E.v1]?120:350)}
+function valide(b){const x=RQ[+b.id.slice(2)];if(!x)return;if(!x.go){$('#qg').value=x.t;$('#qg').focus();plus.clear();return propose()}
+ const s=$('#qg').value.trim();recents=[s,...recents.filter(r=>r!==s)].slice(0,6);try{localStorage.setItem('atlas-r',JSON.stringify(recents))}catch(e){}D.close();x.go()}
+BR.onclick=rouvre;$('#qx').onclick=()=>D.close();
+$('#qg').addEventListener('input',()=>{plus.clear();propose()});
+D.addEventListener('click',e=>{if(e.target===D)return D.close();const p=e.target.closest('[data-plus]');if(p){plus.add(p.dataset.plus);const y=$('#qr').scrollTop;return propose().then(()=>{$('#qr').scrollTop=y;$('#qg').focus()})}const b=e.target.closest('[role=option]');if(b)valide(b)});
+D.addEventListener('keydown',e=>{e.stopPropagation();if(e.target.id!=='qg')return;const d={ArrowDown:1,ArrowUp:-1}[e.key];if(d){e.preventDefault();actif(act+d)}else if(e.key==='Escape'){e.preventDefault();D.close()}else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();const b=optsR()[act];if(b)valide(b)}});
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey&&e.key.toLowerCase()==='k'||e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();rouvre()}});
 
 map.setView([37,30],5);versions();
 Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json','objets-4.json','options.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa,ob,op])=>{OPT=op;OBJ=ob;OBJ.forEach((o,i)=>{o.i=i;OK[o.k]=o});EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
