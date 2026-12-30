@@ -485,9 +485,9 @@ function volet(n,garde=true){
  addEventListener('resize',()=>volet(pos,false));tel.addEventListener('change',()=>volet(pos,false))}
 
 /* ---------- mode 3D : chargé seulement quand on l'ouvre ---------- */
-let M3=null;const EN3D={ararat:'arche-de-noe',sinai:'tabernacle',jerusalem:'temple-de-salomon',golgotha:'tombe',capernaum:'capernaum'};
+let M3=null;const EN3D={ararat:'arche-de-noe',sinai:'tabernacle',jerusalem:'temple-de-salomon',golgotha:'tombe',capernaum:'capernaum',betesda:'bethesda'};
 async function trois(){tour++;$('#tete').innerHTML='<h2>Modèles en 3D</h2>';$('#corps').innerHTML='<p class="note">Chargement du mode 3D…</p>';
- try{M3??=await import('./3d/mode3d.js?v=3566fb0a');if(E.mode!=='3d')return;await M3.entre({esc,refT,glob,dit,brut,doux,lire:verse,va:id=>{E.s3=id;ecrit();trois()}},E.s3)}
+ try{M3??=await import('./3d/mode3d.js?v=eb792edb');if(E.mode!=='3d')return;await M3.entre({esc,refT,glob,dit,brut,doux,lire:verse,va:id=>{E.s3=id;ecrit();trois()}},E.s3)}
  catch(e){console.error(e);if(E.mode==='3d')$('#corps').innerHTML=e.message==='webgl'?'<p class="note">Ce navigateur ne peut pas afficher la 3D. Activez l\'accélération graphique ou essayez un autre navigateur.</p>':'<p class="note">Le mode 3D n\'a pas pu être chargé. Rechargez la page.</p>'}}
 
 /* ---------- modes et adresse ---------- */
@@ -550,7 +550,7 @@ function reference(s){const t=sansAcc(s).trim().replace(/[–—]/g,'-').replace
   w=w&&w>v?Math.min(w,G[c-1]):v;return{t:refT(b,c-1,v-1,w-1),s:'',ap:[b,c-1,v-1],sc:210,go:()=>lire(b,c-1,[v-1,w-1])}})}
 function lire(b,c,v=null){stop();mode('lire',false);va(b,c,v)}
 
-const M3D=[['tabernacle','Le tabernacle','La tente du désert et son parvis'],['temple-de-salomon','Le temple de Salomon','Jérusalem, vers 950 av. J.-C.'],['temple-d-herode',"Le temple d'Hérode",'Jérusalem, vers 30 apr. J.-C.'],['arche-de-noe',"L'arche de Noé","Sur les montagnes d'Ararat"],['tombe','Une tombe du Ier siècle','Jardin et tombe taillée dans le roc'],['capernaum','Capernaüm et la barque de Galilée','Un village de pêcheurs au Ier siècle'],['arche-de-l-alliance',"L'arche de l'alliance",'Le coffre et ses deux chérubins'],['chandelier','Le chandelier à sept branches',"La menora d'or battu"],['table-des-pains','La table des pains','Les pains de proposition'],['autel-de-bronze',"L'autel des holocaustes","L'autel portatif du tabernacle"],['mer-de-bronze','La mer de bronze','Le grand bassin du temple']];
+const M3D=[['tabernacle','Le tabernacle','La tente du désert et son parvis'],['temple-de-salomon','Le temple de Salomon','Jérusalem, vers 950 av. J.-C.'],['temple-d-herode',"Le temple d'Hérode",'Jérusalem, vers 30 apr. J.-C.'],['arche-de-noe',"L'arche de Noé","Sur les montagnes d'Ararat"],['bethesda','La piscine de Béthesda','Jérusalem, vers 30 apr. J.-C.'],['tombe','Une tombe du Ier siècle','Jardin et tombe taillée dans le roc'],['capernaum','Capernaüm et la barque de Galilée','Un village de pêcheurs au Ier siècle'],['arche-de-l-alliance',"L'arche de l'alliance",'Le coffre et ses deux chérubins'],['chandelier','Le chandelier à sept branches',"La menora d'or battu"],['table-des-pains','La table des pains','Les pains de proposition'],['autel-de-bronze',"L'autel des holocaustes","L'autel portatif du tabernacle"],['mer-de-bronze','La mer de bronze','Le grand bassin du temple']];
 let FI;/* fiches de recherche : [groupe, titre, sous-titre, action, poids, autres noms, texte] */
 async function fiches(){if(FI)return FI;const nb=(n,m)=>`${n.toLocaleString('fr')} ${m}${n>1?'s':''}`,F=[];let NO=[];try{NO=await js('noms.json')}catch(e){}
  if(FI)return FI;const f=(g,t,s,go,p=0,al=[],tx='')=>F.push({g,t,s,go,p,k:plat(t),al:al.map(plat),tx:plat(s+' '+tx)});

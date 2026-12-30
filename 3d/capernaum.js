@@ -1,8 +1,8 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=3566fb0a';
-import{interieur,MAILLES}from'./matieres.js?v=3566fb0a';
-import{garnit}from'./lieux.js?v=3566fb0a';
-import*as O from'./objets.js?v=3566fb0a';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=eb792edb';
+import{interieur,MAILLES}from'./matieres.js?v=eb792edb';
+import{garnit}from'./lieux.js?v=eb792edb';
+import*as O from'./objets.js?v=eb792edb';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -25,7 +25,7 @@ function toit(q,x0,z0,x1,z1,y,o={}){const W=x1-x0,D=z1-z0,enX=W<D,rp=o.rp||.075,
 /* sol de galets de basalte */
 function pave(l,x0,z0,x1,z1,y,t=.25,o={}){const r=alea((x0*7+z0*3|0)+19);l.murs.push({m:mtx((x0+x1)/2,y-.2,(z0+z1)/2),x:(x1-x0)/2,y:.2,z:(z1-z0)/2});if(!Q.blocs){l.boite(M.basalteM(),x1-x0,.2,z1-z0,(x0+x1)/2,y-.2,(z0+z1)/2,0,false,.01);return}l.boite(M.boue(),x1-x0,.2,z1-z0,(x0+x1)/2,y-.225,(z0+z1)/2,0,false,.01,.62);const k=t*(Q.g<1?1.35:1),nx=Math.max(1,Math.round((x1-x0)/k)),nz=Math.max(1,Math.round((z1-z0)/k));for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){const s=k*(.86+.3*r());l.seme(M.basalte(),(o.taille?'taille-':'moellon-')+(r()*5|0),[x0+(i+.5+(r()-.5)*.35)*(x1-x0)/nx,y-.055+(r()-.5)*.016,z0+(j+.5+(r()-.5)*.35)*(z1-z0)/nz,(r()-.5)*.1,r()*6.3,(r()-.5)*.1,s*1.1,.12,s],TONS[r()*6|0])}}
 /* pièce tournée dont la matière est plaquée face par face : pas d'étirement en rayons */
-const rond=(l,m,...a)=>{const q=l.pose;l.pose=function(M,g,...b){g=g.toNonIndexed();const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,t=M.userData.m||1;for(let i=0;i<p.count;i+=3){const s=['getX','getY','getZ'].map(f=>Math.abs(n[f](i)+n[f](i+1)+n[f](i+2))),k=s.indexOf(Math.max(...s));for(let j=i;j<i+3;j++)u.setXY(j,(k===0?p.getZ(j):p.getX(j))/t,(k===1?p.getZ(j):p.getY(j))/t)}return q.call(this,M,g,b[0])};l.tour(m,...a);delete l.pose};
+export const rond=(l,m,...a)=>{const q=l.pose;l.pose=function(M,g,...b){g=g.toNonIndexed();const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,t=M.userData.m||1;for(let i=0;i<p.count;i+=3){const s=['getX','getY','getZ'].map(f=>Math.abs(n[f](i)+n[f](i+1)+n[f](i+2))),k=s.indexOf(Math.max(...s));for(let j=i;j<i+3;j++)u.setXY(j,(k===0?p.getZ(j):p.getX(j))/t,(k===1?p.getZ(j):p.getY(j))/t)}return q.call(this,M,g,b[0])};l.tour(m,...a);delete l.pose};
 /* four à pain en terre */
 const four=(l,x,y,z,s=1)=>{l.dans([x,y,z,0,0,0,s],()=>{rond(l,M.torchis(),[[.5,-.02],[.5,.1],[.45,.3],[.33,.48],[.2,.55],[.17,.52],[.28,.44],[.36,.28],[.38,.06],[0,.05]],0,0,0,36);for(let i=0;i<5;i++)l.barre(M.charbon(),[Math.cos(i*1.3)*.24,.1,Math.sin(i*1.3)*.24],[-Math.cos(i*1.3+.5)*.2,.15,-Math.sin(i*1.3+.5)*.2],.03,7);l.flamme(0,.1,0,.5,1);for(let i=0;i<4;i++)l.tour(M.pain(),[[0,0],[.13,.005],[.14,.02],[.08,.035],[0,.035]],.72+(i%2)*.05,.02+i*.03,.1,16)});l.pilier(.5*s,.6*s,x,y,z)};
 /* moulin à bras : une meule tourne sur l'autre */

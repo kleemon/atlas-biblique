@@ -1,9 +1,10 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=3566fb0a';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=3566fb0a';
-import{herode}from'./herode.js?v=3566fb0a';
-import{capernaum}from'./capernaum.js?v=3566fb0a';
-import*as O from'./objets.js?v=3566fb0a';
+import{C}from'./outils.js?v=eb792edb';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=eb792edb';
+import{herode}from'./herode.js?v=eb792edb';
+import{capernaum}from'./capernaum.js?v=eb792edb';
+import{bethesda}from'./bethesda.js?v=eb792edb';
+import*as O from'./objets.js?v=eb792edb';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -77,6 +78,22 @@ export const SCENES=[
  sait:'Sous le Saint-Sépulcre se trouve une ancienne carrière avec des tombes juives du Ier siècle. Amos Kloner a compté les pierres rondes : elles deviennent courantes surtout après cette époque.',
  sup:'Les dimensions, la forme de la chambre, la banquette sous un arc plutôt qu\'un simple banc, et le jardin.',
  src:[['Did a Rolling Stone Close Jesus\' Tomb?, Amos Kloner, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/did-a-rolling-stone-close-jesus-tomb/']]},
+{id:'bethesda',besoin:["homme~","ancien~","femme~","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,portee:82,visite:[-6,61,0],g:'Lieux',n:'La piscine de Béthesda',s:'Jérusalem, vers 30 apr. J.-C.',slug:'betesda',ciel:'jour',fait:bethesda,ouvre:['Enlever les toits','Remettre les toits'],
+ vue:v(64,44,92,0,-2,6),vueO:v(-6,46,78,-6,-3,14),max:420,
+ t:'Deux grands bassins au nord du temple, séparés par une digue et entourés de portiques. Jésus y rencontre un homme malade depuis trente-huit ans.',
+ d:[['Ensemble des bassins','environ 96 m de long','50 à 67 m de large selon le côté'],['Digue','environ 6 m de large','entre les deux bassins'],['Profondeur','environ 13 m','surtout remplie d\'eau de pluie'],['Portiques','cinq','quatre côtés et la digue']],
+ pts:[
+ {n:'Les cinq portiques',pied:[-6,55],p:v(0,7.6,50.5),vue:v(14,12,82,0,2,40),r:[42,4,1,1],t:'Pendant longtemps, on n\'a pas compris comment une piscine pouvait avoir cinq portiques. Les deux bassins l\'expliquent : un portique sur chaque côté, et un cinquième sur la digue du milieu.'},
+ {n:'L\'homme malade',pied:[-29.7,20.9],p:v(-30.9,1.3,18),vue:v(-29.15,2.15,22.4,-30.6,.85,17.6),r:[42,4,4,8],t:'Il est malade depuis trente-huit ans, et personne ne l\'aide à descendre dans l\'eau. Jésus lui dit de se lever, de prendre son lit et de marcher.'},
+ {n:'Les malades',pied:[-29.6,38],p:v(-31,1.8,33),vue:v(-28.4,2.6,46,-31,1,30),r:[42,4,2,3],t:'Des aveugles, des boiteux et des paralysés attendent à l\'ombre. La phrase sur l\'ange qui agite l\'eau manque dans les plus anciens manuscrits de Jean.'},
+ {n:'Les marches',pied:[-23.6,24,-1.3],p:v(-20,-1.2,30),vue:v(-6,6,42,-21,-2,26),r:[42,4,6,6],t:'De larges marches, coupées de paliers, descendent dans le bassin du sud. On pouvait s\'y arrêter à la hauteur voulue, selon le niveau de l\'eau.'},
+ {n:'Le bassin du nord',pied:[2,-1.6],p:v(0,-1.8,-23),vue:v(20,10,6,0,-2.4,-24),t:'Le plus ancien des deux. Ce réservoir recueillait l\'eau de pluie de la vallée et alimentait le bassin du sud.'},
+ {n:'La digue',pied:[-22,0],p:v(9,1.2,0),vue:v(-25,2.6,1.2,10,1.2,0),t:'Un mur épais barre la vallée. Il retient l\'eau du nord, et il porte le portique du milieu.'},
+ {n:'Les petits bains',pied:[38.6,-3.2],p:v(44.3,1,0),vue:v(38.4,2.4,4.6,45,-.4,-1.5),dans:1,t:'À l\'est, de petits bassins à marches ont été aménagés dans des grottes. Leur usage au temps de Jésus est discuté.'},
+ {n:'Le troupeau',pied:[7,63.6],p:v(18,1.5,69),vue:v(5,4.4,76,19,.4,68.5),r:[15,2,0,0],t:'La porte des Brebis est toute proche. Selon Néhémie, les prêtres l\'ont rebâtie. Le nom évoque les bêtes que l\'on menait vers le temple.'}],
+ sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
+ sup:'La hauteur et le style des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
+ src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
 {id:'capernaum',besoin:["ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'jour',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
  t:'Un village de maisons basses en basalte noir, au bord du lac de Galilée. Jésus s\'y est installé au début de son activité, et Matthieu l\'appelle « sa ville ».',

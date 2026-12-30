@@ -1,6 +1,6 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=3566fb0a';
-import{MOY,TAILLES}from'./t/moyennes.js?v=3566fb0a';
+import*as T from'../lib/three/three.min.js?v=eb792edb';
+import{MOY,TAILLES}from'./t/moyennes.js?v=eb792edb';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -66,7 +66,7 @@ export const M={
  /* divers */
  argile:()=>mat('argile',{t:'pierre',nu:1,m:1.2,c:0xa9623c,n:.5,r:1,vc:1,v:.5}),pain:()=>mat('pain',{t:'pierre',nu:1,m:.35,c:0xb87838,n:.9,r:.95,vc:1,v:.5}),paille:()=>mat('paille',{t:'toile',m:.5,c:0xb99a55,n:2,v:.6,vc:1}),panier:()=>mat('panier',{t:'panier',m:1,c:0x8d6b42}),linge:()=>mat('linge',{t:'lin',m:.35,c:0xf0eadc,d:1,n:.7,v:.1,vc:1}),
  joint:()=>mat('joint',{t:'pierre',m:2.6,c:0x77684f,v:.4}),jointC:()=>mat('jointC',{t:'pierre',m:2.6,c:0xc4b89e,v:.2}),noir:()=>mat('noir',{c:0x14100d,r:.95,v:0}),charbon:()=>mat('charbon',{t:'roc',m:.6,c:0x1b1613,n:1.6,r:.9}),braise:()=>mat('braise',{t:'roc',m:.7,c:0x2a120a,n:1.5,r:.9,o:0},{emissive:0xff4a0c,emissiveIntensity:1.6,emissiveMap:image('roc','a',1)}),
- eau:()=>mat('eau',{c:0x28433f,r:.05,eau:2.2,houle:.05,v:0,o:0}),lac:()=>mat('lac',{c:0x23464f,r:.1,eau:.3,houle:.085,v:0,o:0}),poisson:()=>mat('poisson',{c:0x98a29e,r:.32,v:.4}),mer:()=>mat('mer',{c:0x1d3b48,r:.13,eau:.05,houle:.12,v:0,o:0}),
+ eau:()=>mat('eau',{c:0x28433f,r:.05,eau:2.2,houle:.05,v:0,o:0}),fut:()=>mat('fut',{t:'pierre',m:4.4,c:0xe3d8c0,vc:1,v:.18,n:.35}),bassin:()=>mat('bassin',{c:0x55705c,r:.12,eau:.45,houle:.03,v:0,o:0}),rocheG:()=>mat('rocheG',{t:'roc',m:4,c:0xb9aa8a,v:.4}),lac:()=>mat('lac',{c:0x23464f,r:.1,eau:.3,houle:.085,v:0,o:0}),poisson:()=>mat('poisson',{c:0x98a29e,r:.32,v:.4}),mer:()=>mat('mer',{c:0x1d3b48,r:.13,eau:.05,houle:.12,v:0,o:0}),
  bosquet:()=>mat('bosquet',{t:'pre',m:1.3,c:0x5f6b45,n:1.6,vc:1,v:.6}),feuille:()=>mat('feuille',{t:'buisson',m:1,c:0x5c6e3c,d:1,vc:0,v:.5,vent:.012,r:.75}),olive:()=>mat('olive',{t:'buisson',m:1,c:0x6d7a54,d:1,v:.5,vent:.01,r:.65}),herbe:()=>mat('herbe',{t:'herbe',m:1,c:0x74793a,d:1,v:.7,vent:.06,r:.85}),herbeS:()=>mat('herbeS',{t:'herbe',m:1,c:0xa38f56,d:1,v:.7,vent:.05,r:.9}),
  terrain:(nom,a,b,c)=>mat('terrain-'+nom,{terrain:[a,b,c],r:.96,v:.55})};
 /* ---------- mailles sculptées ---------- */
