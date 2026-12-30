@@ -15,7 +15,7 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Chemins supposés** (`data/chemins-2.json`, `img/cf.png`, `img/cg.png`) : calculés pour cet atlas par `chemins.js`, d'après le relief et les routes antiques de l'Ancient World Mapping Center (AWMC, d'après le Barrington Atlas). Ces trois fichiers sont une base dérivée, sous licence ODbL 1.0.
 - **Images satellite** : contient des données Copernicus Sentinel-2 modifiées.
 - **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo, y compris celles des objets archéologiques. La plupart des images ont été recadrées.
-- **Lettre de Lakis** (`img/o-lettres.webp`, `img/o4.webp`) : © The Trustees of the British Museum, CC BY-NC-SA 4.0. Pas d'usage commercial.
+- **Lettre de Lakis** (`img/o-lettres.webp`, `img/o5.webp`) : © The Trustees of the British Museum, CC BY-NC-SA 4.0. Pas d'usage commercial.
 - **Modèles en 3D** (dossier `3d/`) : construits pour cet atlas d'après les mesures du texte biblique. Chaque modèle indique ce qui vient du texte et ce qui est supposé. Les formes sculptées (`3d/m/`) existent en trois niveaux de détail et les images de matières (`3d/t/`) en trois tailles, choisis selon l'appareil. Les programmes qui les fabriquent sont dans `3d/fabrique/` ; `node 3d/fabrique/versions.mjs` est à lancer avant chaque publication.
 - **Matières, ciels et objets numérisés du mode 3D** : Poly Haven et ambientCG, domaine public (CC0).
 - **three.js** : MIT (`lib/three/`, version 0.187 réduite aux parties utilisées).

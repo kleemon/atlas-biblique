@@ -514,7 +514,7 @@ addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.targe
 const borne=()=>{map.invalidateSize({pan:!tel.matches});const o=map.getSize();if(!o.x||!o.y)return;const k=Math.max(o.x/2540,o.y/2020),z=Math.ceil((5+Math.log2(k))*2)/2;map.setMinZoom(Math.max(3,Math.min(6,z)))};new ResizeObserver(borne).observe($('#carte'));borne();
 
 map.setView([37,30],5);versions();
-Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json','objets-3.json','options.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa,ob,op])=>{OPT=op;OBJ=ob;OBJ.forEach((o,i)=>{o.i=i;OK[o.k]=o});EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
+Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json','objets-4.json','options.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa,ob,op])=>{OPT=op;OBJ=ob;OBJ.forEach((o,i)=>{o.i=i;OK[o.k]=o});EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
  ZONES=zo;ETEND=Object.fromEntries(et);$('#zones').innerHTML='<option value="auto">Zones selon le récit</option><option value="">Aucune zone</option>'+zo.map(z=>`<option value="${z.id}">${esc(z.n)}, ${esc(z.d.charAt(0).toLowerCase()+z.d.slice(1))}</option>`).join('');if(E.zone!==''&&!zo.some(z=>z.id===E.zone))E.zone='auto';$('#zones').value=E.zone;$('#zones').hidden=E.mode==='temps';
  grille=g;let n=0;off=g.map(B=>B.map(k=>{const o=n;n+=k;return o}));
  LIEUX=l.map(r=>({id:r[0],n:r[1],en:r[2],t:r[3],c:r[4],r:deco(r[5]),f:r[6],img:r[7]}));
