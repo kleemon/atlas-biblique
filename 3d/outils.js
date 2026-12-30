@@ -1,6 +1,6 @@
 /* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
-import*as T from'../lib/three/three.min.js?v=aa471ffc';
-import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=aa471ffc';
+import*as T from'../lib/three/three.min.js?v=d4d69c61';
+import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=d4d69c61';
 export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
 export const C=.45;const PI=Math.PI;
@@ -95,7 +95,7 @@ const PEAU=[0xa8734e,0x8f5d3c,0xb98259,0x7d4f33];
 function partie(s,garde){const R=new Int32Array(s.pos.length/3).fill(-1),V=[],I=[];for(let i=0;i<s.idx.length;i+=3)if(garde(Math.round(s.col[s.idx[i]*4]/255*16)))for(let j=0;j<3;j++){const v=s.idx[i+j];if(R[v]<0){R[v]=V.length;V.push(v)}I.push(R[v])}const f=(a,n)=>{const o=new a.constructor(V.length*n);for(let i=0;i<V.length;i++)for(let j=0;j<n;j++)o[i*n+j]=a[V[i]*n+j];return o};return{...s,pos:f(s.pos,3),nor:f(s.nor,3),col:f(s.col,4),idx:I}}
 const ETOFFE=q=>q>1&&q<6||q===0,POIL=q=>q===6,PEAUX=q=>!ETOFFE(q)&&!POIL(q);
 export function personne(l,nom,x,y,z,ry,o={}){const p={robe:0xe4d9c2,manteau:0x7a3b2a,coiffe:0xe9e1cf,ceinture:0x8c2f2a,barbe:0x2a1d15,raie:0x3d2c22,peau:PEAU[(Math.abs(x*7+z*3)|0)%4],...o},K={1:p.peau,2:p.robe,3:p.manteau,4:p.coiffe,5:p.ceinture,6:p.barbe,7:0x5a3b25,8:nom==='pretre'?0xb07a3c:0x5d432c,9:0xb06a42,10:0x5a381e,11:0xc9bcab,13:0x0c0806},c={};for(const k in K)c[k]=co(K[k]);const raie=co(p.raie);
- for(const[mt,garde]of[[M.gens(),ETOFFE],[M.peau(),PEAUX],[M.poil(),POIL]])l.maille(mt,nom,[x,y,z,0,ry,0,(o.H||1.7)/1.72],(q,ao,mo)=>{let k=c[q]||c[2];if(q===3&&mo)k=raie;const a=.25+.75*ao;return q===1?[k[0]*(a*.8+.2),k[1]*a,k[2]*a]:[k[0]*a,k[1]*a,k[2]*a]},1,garde);l.pilier(.24,1.7,x,y,z)}
+ for(const[mt,garde]of[[M.gens(),ETOFFE],[M.chair(),PEAUX],[M.poil(),POIL]])l.maille(mt,nom,[x,y,z,0,ry,0,(o.H||1.7)/1.72],(q,ao,mo)=>{let k=c[q]||c[2];if(q===3&&mo)k=raie;const a=.25+.75*ao;return q===1?[k[0]*(a*.8+.2),k[1]*a,k[2]*a]:[k[0]*a,k[1]*a,k[2]*a]},1,garde);l.pilier(.24,1.7,x,y,z)}
 /* bêtes répétées : cornes claires, mufle, sabots et face du mouton sombres */
 function nuance(nom,q,Y,Z){return nom==='boeuf'?q===12?1.9:q===13?.09:1-.7*borne(pente(.45,.12,Y)*.7+pente(1.34,1.44,Z)*.6):q===1?.4:1}
 /* bœuf ou mouton vivant */
