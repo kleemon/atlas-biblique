@@ -1,0 +1,25 @@
+/* Visites guidées : un récit suivi pas à pas dans un modèle.
+   p : place des yeux ; o : point regardé ; par : points de passage, pour ne traverser ni mur ni colonne ; r : versets [livre, chapitre, premier, dernier], comptés à partir de zéro ; pierre : 0 fermée, 1 roulée. */
+export const RECITS={
+capernaum:{n:'Le paralysé descendu par le toit',r:'Marc 2',e:[
+ {n:'Jésus est de retour',p:[13.6,1.9,16.4],o:[11.5,1.7,4],r:[40,1,0,0],t:'Le bruit court dans le village : Jésus est à la maison. Depuis le rivage, une ruelle mène au groupe de maisons.'},
+ {n:'La foule devant la porte',par:[[12.8,1.65,10],[12.6,1.65,4],[12.9,1.65,-2.4],[11,1.5,-3.05]],p:[8.6,1.65,-4.2],o:[7.1,1.25,.2],r:[40,1,1,1],t:'La cour se remplit. La porte de la grande pièce est là, devant vous, mais il y a trop de monde pour l\'atteindre. Le modèle ne montre que quelques personnes.'},
+ {n:'Les quatre porteurs',par:[[3.5,1.65,-3.2],[.6,1.7,.6]],p:[-.1,1.8,4.7],o:[3.4,2.0,3.9],r:[40,1,2,2],t:'Quatre hommes arrivent avec leur ami couché sur une natte. Ils ne peuvent pas entrer. Il reste l\'escalier de pierre, contre le mur de la maison.'},
+ {n:'Une ouverture dans le toit',par:[[1.6,1.75,6.1],[3.28,2.1,6.2],[3.28,4.1,3.8],[3.28,4.9,2.3]],p:[5.1,5.2,3.4],o:[7.4,3.0,3.42],r:[40,1,3,3],t:'Le toit est fait de poutres, de roseaux et de terre tassée. Ils l\'ouvrent, puis descendent la natte avec des cordes.'},
+ {n:'Dans la grande pièce',par:[[7.15,4.3,3.3],[7.1,2.9,4.1],[6.8,2.2,5]],p:[6.2,1.65,6.0],o:[7.35,1.4,3.1],r:[40,1,4,6],t:'L\'homme arrive au milieu de la pièce. Jésus voit la foi de ses amis et lui parle d\'abord de pardon. Des scribes présents sont choqués.'},
+ {n:'« Lève-toi »',p:[8.5,1.6,5.4],o:[7.1,1.25,0],r:[40,1,9,11],t:'L\'homme se lève, prend sa natte et sort devant tout le monde. La porte par où personne ne pouvait entrer est celle par où il repart.'}]},
+bethesda:{n:'L\'homme malade depuis trente-huit ans',r:'Jean 5',e:[
+ {n:'Près de la porte des Brebis',p:[-4.5,1.9,68],o:[-6,3,57],r:[42,4,0,1],t:'Jésus monte à Jérusalem pour une fête. Au nord du temple, il arrive devant une piscine entourée de portiques.'},
+ {n:'Les cinq portiques',par:[[-6,1.7,59],[-6,1.7,56]],p:[-8.5,1.75,53],o:[3,1.6,8],r:[42,4,1,1],t:'Vous êtes sous le portique du sud. En face, de l\'autre côté de l\'eau, le cinquième portique traverse le milieu, sur la digue.'},
+ {n:'Une foule de malades',par:[[-22,1.75,53.2],[-29.4,1.75,51],[-29.2,1.75,42]],p:[-29.3,1.7,36.2],o:[-31,.9,27],r:[42,4,2,3],t:'Ils attendent que l\'eau s\'agite. La phrase sur l\'ange manque dans les plus anciens manuscrits de Jean. Elle explique sans doute ce que l\'on croyait à l\'époque.'},
+ {n:'Descendre dans l\'eau',par:[[-28.9,1.7,35.6],[-27.4,1.5,35.4]],p:[-24.2,.45,34],o:[-18.5,-1.9,22],r:[42,4,6,6],t:'Voilà ce que l\'homme n\'arrive pas à faire. Les marches sont longues, et un autre descend toujours avant lui.'},
+ {n:'« Veux-tu être guéri ? »',par:[[-27.6,1.6,26.6],[-28.9,1.75,26.4]],p:[-29.15,1.8,22.4],o:[-30.6,.95,17.6],r:[42,4,4,5],t:'Parmi tous ces malades, Jésus s\'arrête devant un seul homme. Il est couché là, malade depuis trente-huit ans.'},
+ {n:'« Prends ton lit, et marche »',par:[[-31.8,1.6,21.2]],p:[-33.1,1.2,19.1],o:[-29.7,1.5,17.6],r:[42,4,7,8],t:'Vous voyez la scène à la hauteur de l\'homme couché. Il n\'a pas besoin de l\'eau : une parole suffit. Il roule sa natte et s\'en va.'},
+ {n:'Plus tard, dans le temple',par:[[-31.5,1.75,22],[-29.6,1.75,28],[-29.6,1.75,50],[-26,1.75,53.4],[-9,1.75,53.6],[-6,1.75,56]],p:[-6,1.8,61],o:[-14,5,165],r:[42,4,12,14],t:'L\'homme ne sait pas qui l\'a guéri. Il retrouve Jésus dans le temple, derrière le grand mur que vous voyez au sud.'}]},
+tombe:{n:'Le matin de Pâques',r:'Jean 20',e:[
+ {n:'Un jardin, une tombe neuve',pierre:0,p:[-1.3,1.7,8.6],o:[0,1.1,0],r:[42,18,40,41],t:'Le soir de sa mort, Jésus est déposé ici, car la tombe est toute proche. Une pierre ferme l\'entrée.'},
+ {n:'La pierre est ôtée',pierre:1,p:[1.5,1.6,5.4],o:[-.7,.8,0],r:[42,19,0,1],t:'Marie de Magdala vient très tôt, avant le jour. La tombe est ouverte. Elle court prévenir Pierre et l\'autre disciple.'},
+ {n:'Se baisser pour voir',pierre:1,p:[.05,.98,1.35],o:[.75,.4,-2.6],r:[42,19,2,4],t:'Les deux hommes courent. Le plus rapide arrive à l\'entrée, mais elle est basse : il se baisse, regarde, et n\'entre pas.'},
+ {n:'Les linges',pierre:1,par:[[0,.78,.45],[0,.8,-.9],[0,.95,-1.9]],p:[-.7,1.15,-2.4],o:[1.8,.4,-2.5],r:[42,19,5,7],t:'Pierre entre le premier. Les bandes sont là. Le linge de la tête est plié à part.'},
+ {n:'À la place du corps',pierre:1,p:[-.9,1.15,-3.0],o:[1.9,.6,-2.3],r:[42,19,10,12],t:'Marie est revenue. Elle voit deux anges assis, l\'un à la tête, l\'autre aux pieds. Le modèle ne les montre pas : il laisse la banquette vide.'},
+ {n:'« Marie ! »',pierre:1,par:[[0,.95,-1.9],[0,.8,-.9],[0,.78,.45],[.2,1.2,1.6]],p:[.9,1.6,4],o:[5.5,1.35,13],r:[42,19,13,17],t:'Elle se retourne et prend Jésus pour le jardinier. Elle le reconnaît quand il dit son nom, puis elle part l\'annoncer aux disciples.'}]}};
