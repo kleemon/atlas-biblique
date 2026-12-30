@@ -7,6 +7,7 @@ const GVER=[['En français, Bible entière',['lsg','dby','cra','mar','bbb','pgr'
 const COURT={lsg:'Segond',dby:'Darby',cra:'Crampon',mar:'Martin',syn:'Synodale',bbb:'Bovet-Bonnet',pgr:'Perret-Gentil',olt:'Oltramare',sta:'Stapfer',lxx:'Septante',vul:'Vulgate',kjv:'King James',bsb:'Berean'};
 const TYPES={settlement:'Ville ou village',region:'Région',mountain:'Montagne',river:'Fleuve ou rivière',valley:'Vallée',campsite:'Campement',gate:'Porte',island:'Île',hill:'Colline',spring:'Source','body of water':"Étendue d'eau",special:'Lieu particulier','natural area':'Zone naturelle',structure:'Édifice',wadi:'Ouadi'};
 const GR=[[0,5],[5,17],[17,39],[39,66]],OG=[1,4,9,12,18,23,33,41,45,65];
+let OBJ=[],OK={},OPT={};
 const E={mode:'voyage',j:3,i:0,b:43,c:12,v:null,v1:'lsg',v2:'dby',duo:false,lieu:null,zone:'auto',idx:'mots',q:'',mot:null,strong:null,filtre:null,n:60,ouv:null,tous:true,t:4,pres:'auto',vuP:null};
 try{const s=JSON.parse(localStorage.getItem('atlas')||'{}');for(const k of['v1','v2'])if(VER[s[k]])E[k]=s[k];E.duo=!!s.duo;E.tous=s.tous!==false;if(s.zone!=null)E.zone=s.zone}catch(e){}
 const garde=()=>{try{localStorage.setItem('atlas',JSON.stringify({v1:E.v1,v2:E.v2,duo:E.duo,tous:E.tous,zone:E.zone}))}catch(e){}};
@@ -64,7 +65,7 @@ let ZONES=[],ETEND={},zoneVue='';const cZN=L.layerGroup().addTo(map);
 const dansA=(a,x,y)=>{let d=false;for(let i=0,j=a.length-1;i<a.length;j=i++){const[yi,xi]=a[i],[yj,xj]=a[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)d=!d}return d};
 const dans=(P,[y,x])=>P.some(q=>dansA(q[0],x,y)&&!q.slice(1).some(h=>dansA(h,x,y)));
 const quelle=(id,ll)=>ZONES.find(z=>z.id===id)?.z.find(z=>dans(z[4],ll));
-function zoneAuto(){if(E.mode==='temps')return EPO[E.t].z;if(E.mode==='voyage')return V()?.zone||'';if(E.mode!=='lire'&&!(E.mode==='par'&&E.par!=null))return'';const[b,c]=E.mode==='par'?loc(PAR[E.par][2][0][0]):[E.b,E.c];
+function zoneAuto(){if(E.mode==='temps')return EPO[E.t].z;if(E.mode==='obj')return E.ob?EPO[OK[E.ob].t].z:'';if(E.mode==='voyage')return V()?.zone||'';if(E.mode!=='lire'&&!(E.mode==='par'&&E.par!=null))return'';const[b,c]=E.mode==='par'?loc(PAR[E.par][2][0][0]):[E.b,E.c];
  if(b===0)return c>8&&c<11?'nations':c>10?'bronze':'nations';if(b<5)return'nouvelempire';if(b<8)return'tribus';if(b<10||b===10&&c<11||b===12||b===13&&c<9||b===18||b===19||b===21)return'davidique';if(b===10||b===11&&c<14||b===13&&c<27||[27,29].includes(b))return'deux';if(b===11&&c<23||b===13&&c<35||[22,31,32,33,35].includes(b))return'assyrie';if([11,13,23,24,25,26,30,34].includes(b))return'babylone';if([14,15,16,36,37,38].includes(b))return'perse';if(b>38&&b<43)return'jesus';return b>42?'romain':''}
 function zones(){const id=E.mode==='temps'||E.zone==='auto'?zoneAuto():E.zone,k=id;const o=$('#zones option[value=auto]'),Z=ZONES.find(z=>z.id===id);if(o)o.textContent='Zones selon le récit'+(E.zone==='auto'&&Z?` : ${Z.n}`:'');
  if(k===zoneVue)return;fige();zoneVue=k;const vieux=[];cZone.eachLayer(l=>vieux.push(l));if(vieux.length&&E.mode==='temps'&&!doux){vieux.forEach(l=>l._path?.classList.add('part'));setTimeout(()=>vieux.forEach(l=>cZone.removeLayer(l)),420)}else cZone.clearLayers();map.closePopup();const L0=$('#legende');L0.hidden=!Z;if(Z){L0.innerHTML=`<summary>${esc(Z.n)}, ${esc(Z.d.charAt(0).toLowerCase()+Z.d.slice(1))}</summary><p>${esc(Z.note)}</p><p>Touchez une zone pour la connaître.</p>`;
@@ -89,13 +90,13 @@ function dessineVoyage(vue=true){
   L.polyline(t,{color:'#fff',weight:fait?7:5,opacity:fait?.95:.65,lineJoin:'round'}).addTo(cRoute);
   L.polyline(t,{color:fait?'#b0123f':'#5b2b3a',weight:fait?4:2,opacity:fait?1:.75,dashArray:s.sea?'2 8':j.libre?'10 7':null,lineJoin:'round'}).addTo(cRoute)});
  const vus=new Map();j.stops.forEach((s,i)=>{if(!vus.has(s.s)||i===E.i)vus.set(s.s,i)});
- for(const[k,i]of vus){const s=site(k),sel=i===E.i;point(s.ll,s.n,{sel,r:sel?9:6,c:i<=E.i?'#b0123f':'#fff',st:i<=E.i?{}:{color:'#5b2b3a'},pr:sel?100:50-i,clic:()=>etape(i)})}
+ for(const[k,i]of vus){const s=site(k),sel=i===E.i;point(s.ll,s.n,{sel,r:sel?9:6,c:i<=E.i?'#b0123f':'#fff',st:i<=E.i?{}:{color:'#5b2b3a'},pr:sel?100:50-i,clic:()=>sel?ficheEtape():etape(i)});if(sel&&OPT[E.lieu])autres(E.lieu,s.ll)}
  if(vue)cadre(E.i?trajet(j,E.i):j.stops.flatMap((s,i)=>trajet(j,i)),E.i?8.5:8);
  requestAnimationFrame(desencombre);
 }
 function frise(){
  const j=V(),i=E.i,s=j.stops[i];let tot=0;for(let k=1;k<=i;k++)tot+=km(trajet(j,k));const d=km(trajet(j,i)),f=n=>n<15?Math.max(1,Math.round(n)):Math.round(n/10)*10;
- $('#frise').innerHTML=`<div class="cmd"><button data-a="prec" ${i?'':'disabled'} aria-label="Étape précédente">Précédent</button><p><b>${esc(site(s.s).n)}.</b> ${esc(s.t)}${i?(j.libre?`<br>Étape ${i+1} sur ${j.stops.length}, dans l'ordre du texte`:`<br>Environ ${f(d)} km ${s.sea?'surtout par mer':'par terre'}, ${f(tot)} km depuis le départ`):`<br>${j.stops.length} étapes`}</p><button class="jouer" data-a="jouer">${jeu?'Pause':'Parcourir'}</button><button data-a="suiv" ${i<j.stops.length-1?'':'disabled'} aria-label="Étape suivante">Suivant</button></div>
+ $('#frise').innerHTML=`<div class="cmd"><button data-a="prec" ${i?'':'disabled'} aria-label="Étape précédente">Précédent</button><p><button class="nom" data-a="fiche" title="Ouvrir la fiche du lieu">${esc(site(s.s).n)}</button>. ${esc(s.t)}${i?(j.libre?`<br>Étape ${i+1} sur ${j.stops.length}, dans l'ordre du texte`:`<br>Environ ${f(d)} km ${s.sea?'surtout par mer':'par terre'}, ${f(tot)} km depuis le départ`):`<br>${j.stops.length} étapes`}</p><button class="jouer" data-a="jouer">${jeu?'Pause':'Parcourir'}</button><button data-a="suiv" ${i<j.stops.length-1?'':'disabled'} aria-label="Étape suivante">Suivant</button></div>
  <div class="etapes">${j.stops.map((x,k)=>`<button data-e="${k}" class="${k<=i?'fait':''}" ${k===i?'aria-current="step"':''}>${esc(site(x.s).n)}</button>`).join('')}</div>`;
  const c=$('#frise [aria-current]'),p=$('#frise .etapes');p.scrollLeft=c.offsetLeft-p.clientWidth/2+c.offsetWidth/2;
 }
@@ -113,7 +114,7 @@ async function joue(){
    if(p<1)J0.raf=requestAnimationFrame(im);else{E.i=n;await etape(n,{vue:false});dessineVoyage(false);if(jeu===J0)J0.t=setTimeout(pas,3200)}};J0.raf=requestAnimationFrame(im)},doux?50:950)};
  pas();
 }
-$('#frise').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(E.mode==='temps'){if(b.dataset.a==='jouer')return defile();stop();return temps(b.dataset.e?+b.dataset.e:E.t+(b.dataset.a==='suiv'?1:-1))}if(b.dataset.a==='jouer')return joue();stop();if(b.dataset.e)etape(+b.dataset.e);else etape(E.i+(b.dataset.a==='suiv'?1:-1))});
+$('#frise').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(E.mode==='temps'){if(b.dataset.a==='jouer')return defile();stop();return temps(b.dataset.e?+b.dataset.e:E.t+(b.dataset.a==='suiv'?1:-1))}if(b.dataset.a==='jouer')return joue();stop();if(b.dataset.a==='fiche')return ficheEtape();if(b.dataset.e)etape(+b.dataset.e);else etape(E.i+(b.dataset.a==='suiv'?1:-1))});
 
 /* ---------- chronologie ---------- */
 let EPO=[];
@@ -125,7 +126,7 @@ function temps(i,{vue=false}={}){
  zones();ecrit();
  const enS=document.activeElement?.id==='se';$('#tete').innerHTML=`<div class="rang" style="margin-bottom:8px"><select id="se" aria-label="Choisir une époque">${EPO.map((e,k)=>{const d=ZONES.find(z=>z.id===e.z).d;return`<option value="${k}" ${k===E.t?'selected':''}>${esc(e.n)}, ${esc(d.charAt(0).toLowerCase()+d.slice(1))}</option>`}).join('')}</select></div><div class="seg">${[['auto','Vue adaptée'],['large',"Tout l'Orient"],['pres','Pays de près']].map(b=>`<button data-pres="${b[0]}" aria-pressed="${E.pres===b[0]}">${b[1]}</button>`).join('')}</div>`;if(enS)$('#se').focus();
  $('#corps').innerHTML=`<p class="note epd">${esc(Z.d)}</p><h2 class="ept">${esc(x.n)}</h2><p>${esc(x.t)}</p>${x.ev.length?`<h3>Repères</h3><ul class="reperes">${x.ev.map(([d,ph,rf,s])=>`<li>${d?`<b>${esc(d)}</b>`:''}<span>${esc(ph)}${rf||s?'<br>':''}${rf?`<button data-g="${glob(rf[0],rf[1],rf[2])}">${refT(rf[0],rf[1],rf[2],rf[3])}</button>`:''}${s?`<button data-l="${SITES[s].id}">${esc(SITES[s].n)}</button>`:''}</span></li>`).join('')}</ul>`:''}
- ${x.j.length?`<h3>Parcours de cette époque</h3><div class="puces">${x.j.map(k=>VOY.find(v=>v.id===k)).filter(Boolean).map(v=>`<button data-voy="${v.id}">${esc(v.n)}</button>`).join('')}</div>`:''}
+ ${objetsEpoque(E.t).length?`<h3>Objets de cette époque</h3>${rangO(objetsEpoque(E.t))}`:''}${x.j.length?`<h3>Parcours de cette époque</h3><div class="puces">${x.j.map(k=>VOY.find(v=>v.id===k)).filter(Boolean).map(v=>`<button data-voy="${v.id}">${esc(v.n)}</button>`).join('')}</div>`:''}
  <h3>Sur la carte</h3><p>${esc(Z.note)}</p>${x.z==='actuel'?'':`<ul class="pays">${Z.z.map(z=>`<li><i style="background:${PAL[z[1]]}"></i><span><b>${esc(z[0])}.</b> ${esc(z[3])}</span></li>`).join('')}</ul>`}<p class="note">Les dates suivent la chronologie la plus courante. Avant David, elles sont très discutées. Les frontières sont des tracés simplifiés, pas des limites exactes.</p>`;$('#corps').scrollTop=0;
  const F=document.createElement('div'),cur=$('#curseur');F.innerHTML=`<div class="cmd"><button data-a="prec" ${E.t?'':'disabled'} aria-label="Époque précédente">Précédent</button><p><b>${esc(x.n)}.</b> ${esc(Z.d)}</p><button class="jouer" data-a="jouer">${jeu?'Pause':'Défiler'}</button><button data-a="suiv" ${E.t<EPO.length-1?'':'disabled'} aria-label="Époque suivante">Suivant</button></div>
  <div class="glisse"><input type="range" id="curseur" min="0" max="${EPO.length-1}" value="${E.t}" aria-label="Époque" aria-valuetext="${esc(x.n)}, ${esc(Z.d)}"></div><div class="etapes epoques">${EPO.map((e,k)=>`<button data-e="${k}" class="${k<=E.t?'fait':''}" ${k===E.t?'aria-current="step"':''} title="${esc(e.n)}">${e.a.startsWith('Aujourd')?'Auj.':esc(e.a)}</button>`).join('')}</div>`;
@@ -149,7 +150,7 @@ function habille(t,ids,v,mots=true){
  return reste.map(x=>x.id?`<button class="pl" data-l="${x.id}">${esc(x.t)}</button>`:mots?x.t.replace(/[A-Za-zÀ-ÖØ-öø-ÿœŒ]+|[&<>"]/g,m=>m.length<3?esc(m):`<span class="w">${m}</span>`):esc(x.t)).join('');
 }
 const verset=(t,v,ids)=>parts(t).map(p=>(p.l?`<span class="lab">(${p.l}) </span>`:'')+habille(p.t,ids,v)).join(' ')||'<span class="lab">Passage absent de cette version ou de sa copie numérique.</span>';
-const CREDITS=`<details class="note"><summary>Sources et licences</summary><p>Textes du domaine public : Louis Segond 1910 (dépôt midvash/bible-data), et toutes les autres versions (dépôt scrollmapper/bible_databases). La Berean Standard Bible est dans le domaine public depuis 2023. La numérotation des autres versions a été alignée automatiquement sur celle de Segond. Le numéro d'origine est indiqué entre parenthèses quand il diffère. Dans la Septante, dont l'ordre et le contenu diffèrent parfois de l'hébreu, quelques versets peuvent être mal placés. Les livres et ajouts absents de la Segond ne sont pas affichés.</p><p>Mots grecs et hébreux : STEPBible.org (CC BY 4.0). Dictionnaire de Strong : Open Scriptures (CC BY-SA). Sens en français des mots les plus employés : rédigés pour cet atlas, sans relecture par un spécialiste. Lieux, étendue des régions et références croisées : OpenBible.info (CC BY 4.0). Récits parallèles : liste établie pour cet atlas. Pays actuels : Natural Earth. Tribus, royaumes et empires : tracés simplifiés dessinés pour cet atlas, à prendre comme des ordres de grandeur. Relief : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1). Côtes et fleuves : Natural Earth. Images : Copernicus Sentinel-2, données modifiées. Photos : Wikimedia Commons, sélection et recadrage d'OpenBible.info, auteur et licence indiqués sur chaque fiche.</p><p>La carte montre les côtes et les fleuves actuels. Certains ports antiques, comme Éphèse et Milet, étaient alors en bord de mer. Les tracés des voyages sont indicatifs.</p></details>`;
+const CREDITS=`<details class="note"><summary>Sources et licences</summary><p>Textes du domaine public : Louis Segond 1910 (dépôt midvash/bible-data), et toutes les autres versions (dépôt scrollmapper/bible_databases). La Berean Standard Bible est dans le domaine public depuis 2023. La numérotation des autres versions a été alignée automatiquement sur celle de Segond. Le numéro d'origine est indiqué entre parenthèses quand il diffère. Dans la Septante, dont l'ordre et le contenu diffèrent parfois de l'hébreu, quelques versets peuvent être mal placés. Les livres et ajouts absents de la Segond ne sont pas affichés.</p><p>Mots grecs et hébreux : STEPBible.org (CC BY 4.0). Dictionnaire de Strong : Open Scriptures (CC BY-SA). Sens en français des mots les plus employés : rédigés pour cet atlas, sans relecture par un spécialiste. Lieux, étendue des régions et références croisées : OpenBible.info (CC BY 4.0). Récits parallèles : liste établie pour cet atlas. Pays actuels : Natural Earth. Tribus, royaumes et empires : tracés simplifiés dessinés pour cet atlas, à prendre comme des ordres de grandeur. Relief : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1). Côtes et fleuves : Natural Earth. Images : Copernicus Sentinel-2, données modifiées. Photos des lieux : Wikimedia Commons, sélection et recadrage d'OpenBible.info. Photos des objets : Wikimedia Commons. Auteur et licence sont indiqués sur chaque fiche.</p><p>La carte montre les côtes et les fleuves actuels. Certains ports antiques, comme Éphèse et Milet, étaient alors en bord de mer. Les tracés des voyages sont indicatifs.</p></details>`;
 let tour=0;
 async function texte(){
  const n=++tour,{b,c}=E;tete();zones();cLien.clearLayers();let A,B;
@@ -159,7 +160,7 @@ async function texte(){
   h+=rc;h+=E.duo?`<div class="paire" id="v${v}">${bl(nv+verset(A[v],E.v1,L),E.v1)}${bl(verset(B[v],E.v2,L),E.v2)}</div>`:`<div id="v${v}">${bl(nv+verset(A[v],E.v1,L),E.v1)}</div>`;
   if(E.ouv===v)h+=`<div class="orig" id="orig"><span class="note">Chargement…</span></div><div class="liens" id="liens"></div>`}
  const pl=[...ids].map(i=>PID[i]);
- $('#corps').innerHTML=(E.duo?`<div class="paire note"><b>${COURT[E.v1]}</b><b>${COURT[E.v2]}</b></div>`:'')+(E.mode==='lire'&&pl.length?`<div class="puces">${pl.map(p=>`<button data-l="${p.id}">${esc(p.n)}</button>`).join('')}</div>`:'')+h+`<p class="note">Touchez un numéro de verset pour voir les mots grecs ou hébreux et les textes liés, un mot pour l'ouvrir dans la concordance, un lieu pour sa fiche.</p>${CREDITS}`;
+ $('#corps').innerHTML=(E.duo?`<div class="paire note"><b>${COURT[E.v1]}</b><b>${COURT[E.v2]}</b></div>`:'')+(E.mode==='lire'&&pl.length?`<div class="puces">${pl.map(p=>`<button data-l="${p.id}">${esc(p.n)}</button>`).join('')}</div>`:'')+(E.mode==='lire'&&objetsChap(b,c).length?`<details class="note lo" ${matchMedia('(max-width:640px)').matches?'':'open'}><summary>Objets archéologiques liés à ce chapitre</summary>${rangO(objetsChap(b,c))}</details>`:'')+h+`<p class="note">Touchez un numéro de verset pour voir les mots grecs ou hébreux et les textes liés, un mot pour l'ouvrir dans la concordance, un lieu pour sa fiche.</p>${CREDITS}`;
  if(E.mode==='lire')carteLieux(pl.map(p=>[p.id,1]),`${LIV[b]}`);
  if(E.ouv!=null){original();liens()}
  const cible=E.v&&$('#v'+E.v[0]);$('#corps').scrollTop=cible&&E.ouv==null?Math.max(0,cible.offsetTop-14):E.ouv!=null?defil:0;
@@ -226,12 +227,16 @@ function ouvre(id,cadrer=true){
  fige(); E.lieu=id;fiche(id,SLUG[id]);marque(id,cadrer)}
 function marque(id,cadrer){
  const s=SLUG[id],p=PID[id];cAlt.clearLayers();etendue(id,cadrer);$$('.pl').forEach(b=>b.classList.toggle('on',b.dataset.l===id));
- if(p.c.length){const alt=p.c.slice(1);const ll=s&&E.mode==='voyage'?SITES[s].ll:p.c[0].slice(0,2);
+ if(p.c.length){const ll=s&&E.mode==='voyage'?SITES[s].ll:p.c[0].slice(0,2);
   L.circleMarker(ll,{radius:14,color:'#ffd66b',weight:4,fill:false,interactive:false}).addTo(cAlt);
-  alt.forEach(a=>L.circleMarker(a.slice(0,2),{radius:7,color:'#8d0a31',weight:3,fillColor:'#fff',fillOpacity:.85,dashArray:'3 3'}).bindTooltip(`Autre emplacement proposé pour ${esc(p.n)}`).addTo(cAlt));
+  autres(id,ll);
   if(!marques.some(m=>m.m.getLatLng().equals(ll)))point(ll,p.n,{sel:1,r:8,pr:100,sur:cAlt});
   if(cadrer&&!map.getBounds().pad(-.15).contains(ll))map.flyTo(ll,ll[0]>24&&ll[0]<47&&ll[1]>8&&ll[1]<52?Math.max(map.getZoom(),7):5,{animate:!doux,duration:.8})}
 }
+const pct=o=>o[1]==null?'':o[1]?`environ ${o[1]} %`:'moins de 10 %';
+/* autres emplacements proposés, sauf celui déjà montré */
+function autres(id,ll){const p=PID[id],op=OPT[id]?.filter(o=>o.length>2);(op?op.map(o=>[o[2],o[3],o]):p.c).filter(a=>map.distance(a.slice(0,2),ll)>1500).forEach(a=>L.circleMarker(a.slice(0,2),{radius:7,color:'#8d0a31',weight:3,fillColor:'#fff',fillOpacity:.85,dashArray:'3 3'}).bindTooltip(op?`${esc(p.n)}, autre option : ${esc(a[2][0])}${pct(a[2])?`, ${pct(a[2])}`:''}`:`Autre emplacement proposé pour ${esc(p.n)}`).addTo(cAlt))}
+function ficheEtape(){fiche(E.lieu,E.slug);marque(E.lieu,false)}
 function etendue(id,vue=true){cEt.clearLayers();const P=ETEND[id];if(!P)return;L.polygon(P,{pane:'zones',interactive:false,color:'#fff',weight:6,opacity:.8,fill:false}).addTo(cEt);L.polygon(P,{pane:'zones',interactive:false,color:'#c98a00',weight:3,fillColor:'#ffd66b',fillOpacity:.25}).addTo(cEt);const B=L.latLngBounds(P.flatMap(q=>q[0]));if(vue&&!map.getBounds().contains(B)&&B.getNorth()-B.getSouth()<14)map.flyToBounds(B,{padding:[50,50],maxZoom:Math.max(8,map.getZoom()),duration:.8,animate:!doux})}
 const google=(ll,z=15)=>`https://www.google.com/maps/@?api=1&map_action=map&center=${ll[0]}%2C${ll[1]}&zoom=${z}&basemap=satellite`;
 const lienG=(ll,z)=>`<a class="goo" href="${google(ll,z)}" target="_blank" rel="noopener">Voir dans Google Maps, vue satellite</a>`;
@@ -251,10 +256,10 @@ function fiche(id,slug){
  const ph=s&&s.photo;
  F.innerHTML=`<button id="ffermer">Fermer</button>${s?`<button class="media" data-z="${slug}" aria-label="Agrandir l'image">${ph&&media==='photo'?'':'<span class="mire"></span>'}</button>`:p.img?.[3]?`<button class="media" data-zl="${id}" aria-label="Agrandir la photo"></button>`:''}
  <div class="corpsf">${s?`${ph?`<div class="seg" style="margin-top:0"><button data-md="photo" aria-pressed="${media==='photo'}">Photo</button><button data-md="sat" aria-pressed="${media==='sat'}">Satellite</button></div>`:''}<p class="note">${ph&&media==='photo'?`${esc(ph.d)}. <a href="${esc(ph.u)}">${esc(ph.c)}, Wikimedia Commons</a>, ${esc(LIC(ph.l))}, image recadrée.`:`Vue satellite du ${dateF(s.sat[2])}, 5,6 km de côté. Données Copernicus Sentinel modifiées.`}${lien&&!ph?` <a href="${esc(lien[0])}">Photo du lieu sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))}).`:''}</p>`:p.img?.[3]?`<p class="note"><a href="${esc(p.img[0])}">${esc(p.img[1]||'Auteur sur la page')}, Wikimedia Commons</a>, ${esc(LIC(p.img[2]))}, image recadrée.</p>`:'<div style="height:44px"></div>'}
- ${LL?lienG(LL,grand?9:15):''}<h2>${esc(s?s.n:p.n)}</h2><p>${esc(s?s.m:(TYPES[p.t]||'Lieu'))}<br>Localisation <span class="cert ${cert}">${cert}</span>${p.c.length>1?`, ${p.c.length-1} autre${p.c.length>2?'s':''} emplacement${p.c.length>2?'s':''} proposé${p.c.length>2?'s':''}`:''}${pays&&!s?`<br>Pays actuel : ${esc(pays[0])}`:''}${tribu?`<br>Territoire de tribu : ${esc(tribu[0])}`:''}${ETEND[id]?'<br>Étendue approximative dessinée en jaune sur la carte':''}</p>
+ ${LL?lienG(LL,grand?9:15):''}<h2>${esc(s?s.n:p.n)}</h2><p>${esc(s?s.m:(TYPES[p.t]||'Lieu'))}<br>Localisation <span class="cert ${cert}">${cert}</span>${(n=>n>1?`, ${n-1} autre${n>2?'s':''} emplacement${n>2?'s':''} proposé${n>2?'s':''}`:'')(s&&OPT[id]?.length||p.c.length)}${pays&&!s?`<br>Pays actuel : ${esc(pays[0])}`:''}${tribu?`<br>Territoire de tribu : ${esc(tribu[0])}`:''}${ETEND[id]?'<br>Étendue approximative dessinée en jaune sur la carte':''}</p>
  ${EN3D[slug]?`<button class="bt fort" data-t3="${EN3D[slug]}">Voir en 3D</button>`:''}
  ${s?`<h3>Ce que montre l'archéologie</h3><p>${esc(s.a)}</p>${s.new?`<p class="neuf">${esc(s.new)}</p>`:''}${s.d?`<h3>Ce qui reste discuté</h3><p>${esc(s.d)}</p>`:''}`:`<p class="note">Pas encore de fiche archéologique pour ce lieu. La localisation vient d'OpenBible.info, qui compare les avis de nombreux atlas et dictionnaires.</p>${lien&&!p.img[3]?`<p><a href="${esc(lien[0])}">Photo sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))})</p>`:''}`}
- <h3>Dans le texte</h3><div class="puces">${refs.slice(0,8).map(n=>{const[b,c,v]=loc(n);return`<button data-g="${n}">${refT(b,c,v)}</button>`}).join('')}</div>${refs.length>8?`<button class="bt" data-cl="${id}">Voir les ${refs.length} versets</button>`:''}
+  ${s&&OPT[id]?`<h3>Emplacements proposés</h3><ul class="opt">${OPT[id].map(o=>`<li>${esc(o[0])}${pct(o)?`, ${pct(o)}`:''}${o[2]&&map.distance([o[2],o[3]],s.ll)<1500?' <b>(retenu ici)</b>':''}</li>`).join('')}</ul><p class="note">Indices d'OpenBible.info arrondis. Ils résument l'avis des ouvrages consultés et servent surtout à comparer les options entre elles.</p>`:''}${objetsLieu(id).length?`<h3>Objets trouvés ici</h3>${rangO(objetsLieu(id))}`:''}<h3>Dans le texte</h3><div class="puces">${refs.slice(0,8).map(n=>{const[b,c,v]=loc(n);return`<button data-g="${n}">${refT(b,c,v)}</button>`}).join('')}</div>${refs.length>8?`<button class="bt" data-cl="${id}">Voir les ${refs.length} versets</button>`:''}
  ${(MEME[id]||[]).length>1?`<h3>Au même point sur la carte</h3><div class="puces">${MEME[id].filter(x=>x.id!==id).map(x=>`<button data-l="${x.id}">${esc(x.n)}</button>`).join('')}</div>`:''}
  <h3>Sources</h3><ul>${s?s.src.map(x=>`<li><a href="${esc(x[1])}">${esc(x[0])}</a></li>`).join(''):''}<li><a href="https://www.openbible.info/geo/ancient/${p.id}">OpenBible.info, dossier de localisation</a></li></ul>${s&&!s.src.length?'<p class="note">Cette notice est une synthèse de connaissances générales. Aucune source propre au site n\'a encore été vérifiée.</p>':''}</div>`;
  if(!s&&p.img?.[3])fondL(F.querySelector('.media'),p);if(s)(ph&&media==='photo'?fondP:fondF)(F.querySelector('.media'),s);F.scrollTop=0;if(neuf&&innerWidth>1080)setTimeout(()=>map.invalidateSize(),0);
@@ -262,7 +267,7 @@ function fiche(id,slug){
 $('#fiche').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.id==='ffermer'){$('#fiche').hidden=true;E.lieu=null;cAlt.clearLayers();map.invalidateSize();return}
  if(b.dataset.md){media=b.dataset.md;return fiche(E.lieu,SLUG[E.lieu]===undefined?null:(E.mode==='voyage'?E.slug:SLUG[E.lieu]))}
- if(b.dataset.l)return ouvre(b.dataset.l);
+ if(b.dataset.o)return objet(b.dataset.o);if(b.dataset.l)return ouvre(b.dataset.l);
  if(b.dataset.zl){const p=PID[b.dataset.zl],z=$('#zimg');z.style.cssText='';z.innerHTML='';fondL(z,p,1);$('#zleg').textContent=`${p.n}. ${p.img[1]||''}, Wikimedia Commons, ${LIC(p.img[2])}`;$('#zoom').showModal()}
  if(b.dataset.z){const s=SITES[b.dataset.z],z=$('#zimg');z.style.cssText='';z.innerHTML='';if(s.photo&&media==='photo'){fondP(z,s,1);$('#zleg').textContent=`${s.photo.d}. ${s.photo.c}, Wikimedia Commons, ${LIC(s.photo.l)}`}else{fondF(z,s,1);z.innerHTML='<span class="mire"></span>';$('#zleg').textContent=`${s.n}, ${s.m}. Sentinel-2, ${dateF(s.sat[2])}. Le cercle marque le point retenu. `;$('#zleg').insertAdjacentHTML('beforeend',lienG(s.ll))}$('#zoom').showModal()}
  if(b.dataset.g)verse(+b.dataset.g);if(b.dataset.t3){E.s3=b.dataset.t3;return mode('3d')}
@@ -346,14 +351,14 @@ async function resultats(o){
  if(E.n===60&&!(S0&&el.dataset.s===S0.id))el.scrollTop=0;else el.scrollTop=y0;if(S0)el.dataset.s=S0.id;
  if(o.lieu){carteLieux([[o.lieu,1]],'',7.5)}else{const m=new Map();for(const x of vis)for(const id of PV.get(x)||[])m.set(id,(m.get(id)||0)+1);carteLieux([...m].sort((a,b)=>b[1]-a[1]).slice(0,60),'',8)}
 }
-$('#tete').addEventListener('input',e=>{if(e.target.id==='qp'){E.qp=e.target.value;E.yp=0;return listeR()}if(e.target.id!=='q')return;E.q=e.target.value;raz();clearTimeout(tq);tq=setTimeout(()=>index(true),160)});
+$('#tete').addEventListener('input',e=>{if(e.target.id==='qo'){E.qo=e.target.value;E.yo=0;return listeO()}if(e.target.id==='qp'){E.qp=e.target.value;E.yp=0;return listeR()}if(e.target.id!=='q')return;E.q=e.target.value;raz();clearTimeout(tq);tq=setTimeout(()=>index(true),160)});
 $('#tete').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.pres){E.pres=b.dataset.pres;stop();return temps(E.t,{vue:true})}if(b.dataset.i){E.idx=b.dataset.i;E.q='';E.let=null;raz();ecrit();index()}
- const a=b.dataset.a;if(b.dataset.par!=null)return recit(+b.dataset.par);if(a==='lpar')return recit(null);if(a==='cprec')E.c?va(E.b,E.c-1):va(E.b-1,grille[E.b-1].length-1);if(a==='csuiv')E.c<grille[E.b].length-1?va(E.b,E.c+1):va(E.b+1,0)});
+ const a=b.dataset.a;if(b.dataset.par!=null)return recit(+b.dataset.par);if(a==='lpar')return recit(null);if(b.dataset.o)return objet(b.dataset.o);if(a==='lobj')return objet(null);if(a==='cprec')E.c?va(E.b,E.c-1):va(E.b-1,grille[E.b-1].length-1);if(a==='csuiv')E.c<grille[E.b].length-1?va(E.b,E.c+1):va(E.b+1,0)});
 $('#corps').addEventListener('click',e=>{
  const oo=e.target.closest('.ori span[data-s]');if(oo&&!String(getSelection()))return motO(oo.dataset.s);
  const w=e.target.closest('.w');if(w&&!String(getSelection()))return cherche(w.textContent);
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.par!=null)return recit(+d.par);if(d.a==='plusl'){E.nl=99;return liens()}if(d.a==='cadrel'){if(E.pl?.length)cadre([...E.pl,...marques.map(m=>m.m.getLatLng())],8);return}
+ if(d.o)return objet(d.o);if(d.a==='lobj')return objet(null);if(d.zo){const o=OK[d.zo],z=$('#zimg');z.style.cssText='';z.innerHTML=`<img src="${esc(srcO(o))}" alt="">`;$('#zleg').textContent=`${o.n}. ${o.ph.c}, Wikimedia Commons, ${o.ph.l}`;$('#zoom').showModal();return}if(d.par!=null)return recit(+d.par);if(d.a==='plusl'){E.nl=99;return liens()}if(d.a==='cadrel'){if(E.pl?.length)cadre([...E.pl,...marques.map(m=>m.m.getLatLng())],8);return}
  if(d.voy){stop();E.j=VOY.findIndex(v=>v.id===d.voy);E.i=0;mode('voyage')}
  else if(d.l){stop();ouvre(d.l)}
  else if(d.v){stop();E.nl=6;defil=$('#corps').scrollTop;E.ouv=E.ouv===+d.v?null:+d.v;if(E.ouv==null){const y=defil;texte().then(()=>$('#corps').scrollTop=y)}else texte()}
@@ -373,8 +378,37 @@ $('#corps').addEventListener('click',e=>{
 function motO(id){stop();raz();E.toutF=false;E.strong=id;E.idx=id[0];E.q='';mode('index')}
 function cherche(m){stop();E.idx='mots';E.q=m.toLowerCase();E.mot=[E.q];E.filtre=null;E.n=60;mode('index')}
 
+/* ---------- objets archéologiques ---------- */
+const vide=o=>`<span class="vig vide">${esc(o.n[0])}</span>`,srcO=o=>o.ph.r||`img/o-${o.k}.webp`;
+document.addEventListener('error',e=>{const i=e.target;if(i.dataset?.v){const o=OK[i.dataset.v];i.closest('.photo')?i.closest('.photo').remove():i.parentNode.outerHTML=vide(o)}},true);
+const vignette=o=>!o.ph?vide(o):o.ph.r?`<span class="vig"><img data-v="${o.k}" loading="lazy" src="${esc(o.ph.v)}" alt=""></span>`:`<span class="vig" style="background-image:url(img/o${o.ph.s[0]}.webp);background-position:${o.ph.s[1]%6*20}% ${(o.ph.s[1]/6|0)*20}%"></span>`;
+const lieuO=o=>o.id?PID[o.id].n:o.ou.split(',').pop().replace(/^ (en|dans|à|au) /,'').trim();
+const carteO=o=>`<button class="obj" data-o="${o.k}">${vignette(o)}<b>${esc(o.n)}</b><span>${esc(o.d)}</span></button>`;
+const rangO=L=>L.length?`<div class="objs">${L.map(carteO).join('')}</div>`:'';
+const objetsLieu=id=>OBJ.filter(o=>o.id===id),objetsEpoque=t=>OBJ.filter(o=>o.t===t),objetsChap=(b,c)=>OBJ.filter(o=>o.v.some(v=>v[0]===b&&v[1]===c));
+function objets(){
+ ++tour;cLien.clearLayers();const o=OK[E.ob];$('#fiche').hidden=true;
+ if(!o){$('#tete').innerHTML=`<div class="rang"><input id="qo" type="search" autocomplete="off" placeholder="Chercher un objet, un lieu, un musée" aria-label="Chercher un objet" value="${esc(E.qo||'')}"></div>`;return listeO()}
+ const p=OBJ[o.i-1],s=OBJ[o.i+1];
+ $('#tete').innerHTML=`<div class="rang"><button class="bt" data-a="lobj">Tous les objets</button><span style="flex:1"></span><button class="bt" ${p?`data-o="${p.k}"`:'disabled'} aria-label="Objet précédent">‹</button><button class="bt" ${s?`data-o="${s.k}"`:'disabled'} aria-label="Objet suivant">›</button></div>`;
+ $('#corps').innerHTML=`${o.ph?`<button class="photo" data-zo="${o.k}" aria-label="Agrandir la photo"><img data-v="${o.k}" src="${esc(srcO(o))}" width="${o.ph.w}" height="${o.ph.h}" alt="${esc(o.ph.d||o.n)}"></button><p class="note">${o.ph.d?esc(o.ph.d)+'. ':''}<a href="${esc(o.ph.u)}">${esc(o.ph.c)}, Wikimedia Commons</a>, ${esc(o.ph.l)}.</p>`:'<p class="note">Pas encore de photo pour cet objet.</p>'}
+ <h2>${esc(o.n)}</h2><p class="note">${esc(o.d)}</p><dl class="fo"><dt>Trouvé</dt><dd>${esc(o.ou)}</dd><dt>Conservé</dt><dd>${esc(o.mus)}</dd></dl><p>${esc(o.a)}</p>${o.b?`<h3>Ce qui se discute</h3><p>${esc(o.b)}</p>`:''}
+ <h3>Dans la Bible</h3><div class="puces">${o.v.map(v=>`<button data-g="${glob(v[0],v[1],v[2])}">${refT(...v)}</button>`).join('')}</div>
+ ${o.id?`<h3>Sur la carte</h3><div class="puces"><button data-l="${o.id}">Fiche du lieu : ${esc(PID[o.id].n)}</button></div>`:''}
+ <h3>Sources</h3><ul class="so">${o.src.map(x=>`<li><a href="${esc(x[1])}">${esc(x[0])}</a></li>`).join('')}</ul>${rangO(objetsEpoque(o.t).filter(x=>x!==o))?`<h3>De la même époque</h3>${rangO(objetsEpoque(o.t).filter(x=>x!==o))}`:''}`;
+ $('#corps').scrollTop=0;pointsO(OBJ,o)}
+function listeO(){
+ const q=sansAcc((E.qo||'').trim()),R=OBJ.filter(o=>!q||sansAcc([o.n,o.d,o.ou,o.mus,o.a,o.b].join(' ')).includes(q)),G=[...new Set(R.map(o=>o.t))];
+ $('#corps').innerHTML=`<p class="note">${q?`${R.length} objet${R.length>1?'s':''}`:`${OBJ.length} objets trouvés par les archéologues, du plus ancien au plus récent.`}</p>${G.map(t=>`<h3>${esc(EPO[t].n)}</h3>${rangO(R.filter(o=>o.t===t))}`).join('')}`;$('#corps').scrollTop=E.yo||0;pointsO(R)}
+function pointsO(R,o){
+ fige();cRoute.clearLayers();cPts.clearLayers();cAlt.clearLayers();cEt.clearLayers();marques=[];zones();const m=new Map();for(const x of R){const k=x.ll.map(v=>v.toFixed(2)).join();(m.get(k)||m.set(k,[]).get(k)).push(x)}
+ for(const L_ of m.values()){const sel=o&&L_.includes(o),x=sel?o:L_[0];point(x.ll,sel?o.n:L_.length>1?`${lieuO(x)} : ${L_.length} objets`:x.n,{sel,r:sel?9:5+Math.min(4,L_.length),pr:sel?100:L_.length,clic:()=>{if(L_.length===1||sel)return objet(x.k);E.qo='';E.ob=null;mode('obj');groupeO(L_)}})}
+ if(o)cadre([o.ll],7);else if(E.cadO!==R.length){E.cadO=R.length;const P=R.map(x=>x.ll).filter(l=>l[1]>28&&l[1]<49);if(P.length)cadre(P,8)}requestAnimationFrame(desencombre)}
+function groupeO(L){$('#corps').innerHTML=`<button class="bt" data-a="lobj">Tous les objets</button><h3>${esc(lieuO(L[0]))}</h3>${rangO(L)}`;$('#corps').scrollTop=0}
+function objet(k){stop();if(E.mode==='obj'&&!E.ob)E.yo=$('#corps').scrollTop;E.ob=k;mode('obj')}
+
 /* ---------- téléphone : la carte occupe l'écran, le texte est dans un volet à trois hauteurs (0 bas, 1 milieu, 2 haut) ---------- */
-const tel=matchMedia('(max-width:640px)'),POS={voyage:1,temps:1,lire:1,par:2,index:2,'3d':1};let pos=1,avant=null,tVolet=0;
+const tel=matchMedia('(max-width:640px)'),POS={obj:1,voyage:1,temps:1,lire:1,par:2,index:2,'3d':1};let pos=1,avant=null,tVolet=0;
 const hauteurs=()=>{const H=$('main').clientHeight;return[Math.min(H*.4,36+$('#tete').offsetHeight),Math.round(H*.4),H-8]};
 function enVue(){if(!VOY?.length||vol||E.mode!=='voyage'&&!E.lieu)return;const s=E.mode==='voyage'&&V()?site(V().stops[E.i].s):null,ll=s&&(!E.lieu||s.id===E.lieu)?s.ll:PID[E.lieu]?.c[0]?.slice(0,2);if(!ll)return;const o=map.getSize(),p=map.latLngToContainerPoint(ll),bas=o.y-($('#frise').hidden?0:$('#frise').offsetHeight);if(p.x<20||p.x>o.x-20||p.y<60||p.y>bas-20)map.panBy([p.x-o.x/2,p.y-(60+bas)/2],{animate:!doux})}
 function volet(n,garde=true){
@@ -405,28 +439,29 @@ async function trois(){tour++;$('#tete').innerHTML='<h2>Modèles en 3D</h2>';$('
 /* ---------- modes et adresse ---------- */
 function mode(m,go=true,tient=false){
  stop();E.cleV=null;E.tient=false;E.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===m));$('#frise').hidden=m!=='voyage'&&m!=='temps';$('#zones').hidden=$('#tous').hidden=m==='temps';if(m!=='3d')M3?.quitte();basculeTous();cAlt.clearLayers();
- if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps'||m==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);avant=null;volet(POS[m]);map.invalidateSize();
- if(!go)return;if(m==='3d'){ecrit();return trois()}if(m==='par'){ecrit();return recits()}if(m==='voyage')etape(E.i);else if(m==='temps')temps(E.t,{vue:true});else if(m==='lire'){ecrit();texte()}else{ecrit();index()}}
-$('#modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){if(m==='index'&&E.mode==='index')raz();if(m==='par')E.par=null;if(m==='lire')E.v=E.mode==='voyage'?E.v:null;mode(m)}});
+ if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps'||m==='obj'||m==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);avant=null;volet(POS[m]);map.invalidateSize();
+ if(!go)return;if(m==='3d'){ecrit();return trois()}if(m==='obj'){ecrit();return objets()}if(m==='par'){ecrit();return recits()}if(m==='voyage')etape(E.i);else if(m==='temps')temps(E.t,{vue:true});else if(m==='lire'){ecrit();texte()}else{ecrit();index()}}
+$('#modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){if(m==='index'&&E.mode==='index')raz();if(m==='par')E.par=null;if(m==='obj')E.ob=null;if(m==='lire')E.v=E.mode==='voyage'?E.v:null;mode(m)}});
 let moi='';
-function ecrit(){moi=E.mode==='3d'?'3d'+(E.s3?'-'+E.s3:''):E.mode==='par'?(E.par==null?'paralleles':`recit-${E.par+1}`):E.mode==='temps'?`epoque-${E.t+1}`:E.mode==='voyage'?`${V().id}-etape-${E.i+1}`:E.mode==='lire'?`lire-${E.b+1}-${E.c+1}`:E.strong||{H:'hebreu',G:'grec'}[E.idx]||'index';try{history.replaceState(null,'','#'+moi)}catch(e){location.hash=moi}}
+function ecrit(){moi=E.mode==='obj'?(E.ob?`objet-${E.ob}`:'objets'):E.mode==='3d'?'3d'+(E.s3?'-'+E.s3:''):E.mode==='par'?(E.par==null?'paralleles':`recit-${E.par+1}`):E.mode==='temps'?`epoque-${E.t+1}`:E.mode==='voyage'?`${V().id}-etape-${E.i+1}`:E.mode==='lire'?`lire-${E.b+1}-${E.c+1}`:E.strong||{H:'hebreu',G:'grec'}[E.idx]||'index';try{history.replaceState(null,'','#'+moi)}catch(e){location.hash=moi}}
 function lit(){const h=location.hash.slice(1);if(h===moi&&h)return;let m;
  if(m=h.match(/^(.+)-etape-(\d+)$/)){const j=VOY.findIndex(x=>x.id===m[1]);if(j>=0){E.j=j;E.i=Math.min(m[2]-1,VOY[j].stops.length-1)}return mode('voyage')}
  if((m=h.match(/^lire-(\d+)-(\d+)$/))&&grille[m[1]-1]?.[m[2]-1]){E.b=m[1]-1;E.c=m[2]-1;E.v=null;return mode('lire')}
  if(m=h.match(/^epoque-(\d+)$/)){E.t=Math.min(EPO.length,Math.max(1,+m[1]))-1;return mode('temps')}
+ if(h==='objets'||(m=h.match(/^objet-(\w+)$/))&&OK[m[1]]){E.ob=h==='objets'?null:m[1];return mode('obj')}
  if(h==='paralleles'||(m=h.match(/^recit-(\d+)$/))&&PAR[m[1]-1]){E.par=h==='paralleles'?null:m[1]-1;return mode('par')}
  if(/^[HG]\d+$/.test(h))return motO(h);if(h==='hebreu'||h==='grec'){E.idx=h==='grec'?'G':'H';raz();return mode('index')}
  if(m=h.match(/^3d(?:-([a-z-]+))?$/)){E.s3=m[1]||null;return mode('3d')}
  mode(h==='index'?'index':'voyage')}
 addEventListener('hashchange',lit);
-function versions(){const o=s=>GVER.map(([t,L])=>`<optgroup label="${t}">${L.map(k=>`<option value="${k}" ${k===s?'selected':''}>${VER[k]}</option>`).join('')}</optgroup>`).join('');$('#v1').innerHTML=o(E.v1);$('#v2').innerHTML=o(E.v2);$('#cote').hidden=E.mode==='par'||E.mode==='temps'||E.mode==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('#cote').setAttribute('aria-pressed',E.duo);$('main').classList.toggle('duo',E.duo);map.invalidateSize()}
-const relit=()=>{garde();versions();E.mode==='temps'?0:E.mode==='3d'?M3?.relit():E.mode==='par'?recits():E.mode==='index'?index(true):texte()};
+function versions(){const o=s=>GVER.map(([t,L])=>`<optgroup label="${t}">${L.map(k=>`<option value="${k}" ${k===s?'selected':''}>${VER[k]}</option>`).join('')}</optgroup>`).join('');$('#v1').innerHTML=o(E.v1);$('#v2').innerHTML=o(E.v2);$('#cote').hidden=E.mode==='par'||E.mode==='temps'||E.mode==='obj'||E.mode==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('#cote').setAttribute('aria-pressed',E.duo);$('main').classList.toggle('duo',E.duo);map.invalidateSize()}
+const relit=()=>{garde();versions();E.mode==='temps'||E.mode==='obj'?0:E.mode==='3d'?M3?.relit():E.mode==='par'?recits():E.mode==='index'?index(true):texte()};
 $('#v1').onchange=e=>{const a=E.v1;E.v1=e.target.value;if(E.v1===E.v2)E.v2=a;relit()};$('#v2').onchange=e=>{const a=E.v2;E.v2=e.target.value;if(E.v1===E.v2)E.v1=a;relit()};$('#cote').onclick=()=>{E.duo=!E.duo;relit()};
-addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.target.closest?.('#map')||$('#zoom').open)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;if(E.mode==='temps'){stop();temps(E.t+d)}else if(E.mode==='voyage'){stop();etape(E.i+d)}else if(E.mode==='par'){if(PAR[E.par+d]&&E.par!=null)recit(E.par+d)}else if(E.mode==='lire')$(`[data-a=${d>0?'csuiv':'cprec'}]`)?.click()});
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.target.closest?.('#map')||$('#zoom').open)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;if(E.mode==='temps'){stop();temps(E.t+d)}else if(E.mode==='voyage'){stop();etape(E.i+d)}else if(E.mode==='par'){if(PAR[E.par+d]&&E.par!=null)recit(E.par+d)}else if(E.mode==='obj'){if(E.ob&&OBJ[OK[E.ob].i+d])objet(OBJ[OK[E.ob].i+d].k)}else if(E.mode==='lire')$(`[data-a=${d>0?'csuiv':'cprec'}]`)?.click()});
 const borne=()=>{map.invalidateSize({pan:!tel.matches});const o=map.getSize();if(!o.x||!o.y)return;const k=Math.max(o.x/2540,o.y/2020),z=Math.ceil((5+Math.log2(k))*2)/2;map.setMinZoom(Math.max(3,Math.min(6,z)))};new ResizeObserver(borne).observe($('#carte'));borne();
 
 map.setView([37,30],5);versions();
-Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa])=>{EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
+Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json','objets.json','options.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa,ob,op])=>{OPT=op;OBJ=ob;OBJ.forEach((o,i)=>{o.i=i;OK[o.k]=o});EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
  ZONES=zo;ETEND=Object.fromEntries(et);$('#zones').innerHTML='<option value="auto">Zones selon le récit</option><option value="">Aucune zone</option>'+zo.map(z=>`<option value="${z.id}">${esc(z.n)}, ${esc(z.d.charAt(0).toLowerCase()+z.d.slice(1))}</option>`).join('');if(E.zone!==''&&!zo.some(z=>z.id===E.zone))E.zone='auto';$('#zones').value=E.zone;$('#zones').hidden=E.mode==='temps';
  grille=g;let n=0;off=g.map(B=>B.map(k=>{const o=n;n+=k;return o}));
  LIEUX=l.map(r=>({id:r[0],n:r[1],en:r[2],t:r[3],c:r[4],r:deco(r[5]),f:r[6],img:r[7]}));

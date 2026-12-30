@@ -1,6 +1,6 @@
 # Atlas biblique
 
-Atlas biblique interactif en français : le texte à côté de la carte, 36 parcours, 15 époques, 183 fiches archéologiques, 13 versions, récits parallèles et concordances en français, hébreu et grec.
+Atlas biblique interactif en français : le texte à côté de la carte, 36 parcours, 15 époques, 183 fiches de lieux, 61 objets archéologiques, 13 versions, récits parallèles et concordances en français, hébreu et grec.
 
 Le site est fait de fichiers statiques : ni serveur particulier, ni base de données. Il doit être servi par un hébergeur web. Ouvrir `index.html` directement depuis le disque ne suffit pas.
 
@@ -13,7 +13,7 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Pays actuels, côtes et fleuves** : Natural Earth, domaine public.
 - **Relief** : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1).
 - **Images satellite** : contient des données Copernicus Sentinel-2 modifiées.
-- **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo. Les images ont été recadrées.
+- **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo, y compris celles des objets archéologiques. La plupart des images ont été recadrées.
 - **Modèles en 3D** (dossier `3d/`) : dessinés par le code de cet atlas d'après les mesures du texte biblique, sans image ni modèle extérieur. Chaque modèle indique ce qui vient du texte et ce qui est supposé.
 - **three.js** : MIT (`lib/three/`, version 0.187 réduite aux parties utilisées).
 - **Leaflet** : BSD 2 clauses. **Polices Alegreya, Alegreya Sans et Noto Serif Hebrew** : SIL Open Font License.
