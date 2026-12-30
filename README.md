@@ -14,7 +14,8 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Relief** : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1).
 - **Images satellite** : contient des données Copernicus Sentinel-2 modifiées.
 - **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo, y compris celles des objets archéologiques. La plupart des images ont été recadrées.
-- **Modèles en 3D** (dossier `3d/`) : dessinés par le code de cet atlas d'après les mesures du texte biblique, sans image ni modèle extérieur. Chaque modèle indique ce qui vient du texte et ce qui est supposé.
+- **Modèles en 3D** (dossier `3d/`) : construits pour cet atlas d'après les mesures du texte biblique. Chaque modèle indique ce qui vient du texte et ce qui est supposé. Les formes sculptées (`3d/m/`) existent en trois niveaux de détail et les images de matières (`3d/t/`) en trois tailles, choisis selon l'appareil. Les programmes qui les fabriquent sont dans `3d/fabrique/` ; `node 3d/fabrique/versions.mjs` est à lancer avant chaque publication.
+- **Matières, ciels et objets numérisés du mode 3D** : Poly Haven et ambientCG, domaine public (CC0).
 - **three.js** : MIT (`lib/three/`, version 0.187 réduite aux parties utilisées).
 - **Leaflet** : BSD 2 clauses. **Polices Alegreya, Alegreya Sans et Noto Serif Hebrew** : SIL Open Font License.
 
