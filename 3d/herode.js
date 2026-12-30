@@ -1,8 +1,8 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=77f8a9f1';
-import{interieur}from'./matieres.js?v=77f8a9f1';
-import*as O from'./objets.js?v=77f8a9f1';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=a01c3b63';
+import{interieur}from'./matieres.js?v=a01c3b63';
+import*as O from'./objets.js?v=a01c3b63';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -24,7 +24,7 @@ function fut(l,m,r,H,fin,mc=m,sol=true){const hc=2.3*r,b=r*.95,n=fin?30:9;if(sol
 /* denticules et corniche le long de x, saillie vers +z */
 export function corniche(l,m,L,y,z,k,fin,mo=m){l.boite(m,L-.006,.28*k,.5*k,0,y,z+.05*k,0,false,.02*k,1);if(fin){const n=Math.round(L/(.34*k));for(let i=0;i<n;i++)l.boite(m,.18*k,.2*k,.2*k,-L/2+(i+.5)*L/n,y+.28*k,z+.32*k,0,false,.01,1)}l.boite(m,L-.006,.2*k,.45*k,0,y+.28*k,z,0,false,.01,.92);l.boite(m,L-.006,.2*k,.95*k,0,y+.48*k,z+.22*k,0,false,.03*k,1.03);l.boite(mo,L-.006,.14*k,1.12*k,0,y+.68*k,z+.3*k,0,false,.04*k,1.05);if(mo!==m)l.boite(m,L-.006,.05*k,1.06*k,0,y+.81*k,z+.28*k,0,false,.02*k,1)}
 /* même forme à plusieurs places, avec une version légère quand le visiteur est loin */
-export function etages(l,P,f,d,pas=8){for(let i=0;i<P.length;i+=pas){const p=P.slice(i,i+pas),v=new T.Vector3,c=new T.Vector3,M0=p.map(a=>l.la.clone().multiply(mtx(...a)));for(const m of M0)c.add(v.setFromMatrixPosition(m));c.multiplyScalar(1/p.length);let R=0;for(const m of M0)R=Math.max(R,v.setFromMatrixPosition(m).distanceTo(c));const a=(l.plus??=[]).length;l.repete(p,q=>f(q,true));const b=l.plus.length;l.repete(p,q=>{f(q,false);q.murs=[];q.feux=[]});(l.etages??=[]).push({x:c.x,z:c.z,d:d+R,A:l.plus.slice(a,b),B:l.plus.slice(b)})}}
+export function etages(l,P,f,d,pas=8){for(let i=0;i<P.length;i+=pas){const p=P.slice(i,i+pas),v=new T.Vector3,c=new T.Vector3,M0=p.map(a=>l.la.clone().multiply(mtx(...a)));for(const m of M0)c.add(v.setFromMatrixPosition(m));c.multiplyScalar(1/p.length);let R=0;for(const m of M0)R=Math.max(R,v.setFromMatrixPosition(m).distanceTo(c));const a=(l.plus??=[]).length;l.repete(p,q=>{f(q,true);q.pnj=null});const b=l.plus.length;l.repete(p,q=>{f(q,false);q.murs=[];q.feux=[]});(l.etages??=[]).push({x:c.x,z:c.z,d:d+R,A:l.plus.slice(a,b),B:l.plus.slice(b)})}}
 /* escalier qui descend vers +z ; bord haut en z = 0, à la hauteur y + n·r */
 export function marches(l,L,n,r,t,a){l.dans(a,()=>{const k=Math.max(1,Math.round(L/2.3)),w=L/k;for(let i=0;i<k;i+=60){const P=[];for(let q=i;q<Math.min(k,i+60);q++)P.push([-L/2+(q+.5)*w,0,0]);l.repete(P,s=>{for(let j=1;j<=n;j++)s.boite(M.dalle(),w-.01,r-.004,t+.05,0,(j-1)*r,(n-j)*t+t/2-.025,0,false,.012,.9+.16*((j*7+3)%5)/4)})}for(let j=1;j<=n;j++)l.obstacle(L,j*r,(n-j+1)*t,0,0,(n-j+1)*t/2)})}
 /* plaques d'or d'environ deux coudées, clouées ; trous : [x, y, largeur, hauteur] depuis le coin bas gauche */

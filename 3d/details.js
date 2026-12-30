@@ -1,7 +1,7 @@
 /* Explications affichées quand on clique sur un élément d'un modèle. Pour chacun : n nom, q ce que c'est, u à quoi il sert,
    s source ou part supposée, r passage [livre, chapitre, premier et dernier verset, comptés depuis 0], b boîtes [x0,y0,z0,x1,y1,z1] en mètres.
    La plus petite boîte qui contient le point touché l'emporte. g : partie générale (sol, mur) ; i : place des pastilles. */
-import{C}from'./outils.js?v=77f8a9f1';
+import{C}from'./outils.js?v=a01c3b63';
 const bo=(x,y,z,a,h,c=a)=>[x-a,y,z-c,x+a,y+h,z+c],deux=f=>[-1,1].map(f),pl=(L,f)=>L.map(f),de=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const MI='Mishna, Middot ',JO='Flavius Josèphe, ';
 const YF=6*C,YI=13.5*C,YP=16*C,YS=22*C,XM=148.5*C,AX=38*C,RO=214.9,ES=z=>153+27*(250-z)/483;
@@ -100,7 +100,7 @@ const TABERNACLE=[
 {n:'Le voile',q:'Un rideau de lin brodé de chérubins, porté par quatre colonnes.',u:'Il sépare le lieu saint du lieu très saint.',s:'Exode 26. Il est écarté pour la visite.',r:[1,25,30,33],b:[[-9.35,0,-2.25,-8.6,4.5,2.25]]},
 {n:'L\'arche de l\'alliance',q:'Un coffre d\'acacia couvert d\'or, fermé par le propitiatoire et ses deux chérubins.',u:'Elle contient les tables de la loi. C\'est là que Dieu parle à Moïse, dit le texte.',s:'Exode 25.',r:[1,24,20,21],b:[bo(-25*C,0,0,.75,1.3,1.4)]},
 {n:'L\'intérieur de la tente',g:1,q:'Deux pièces : le lieu saint, long de vingt coudées, et le lieu très saint, un cube de dix.',u:'Les prêtres servent dans la première. Le grand prêtre entre dans la seconde un seul jour par an.',s:'Exode 26 et Lévitique 16.',r:[2,15,33,33],b:[[-13.5,-.05,-2.2,-.1,4.6,2.2]]},
-{n:'Les prêtres',q:'Aaron et ses fils, en tunique de lin.',u:'Ils font le service de l\'autel et de la tente.',s:'Exode 28. Les visages sont imaginés.',r:[1,27,39,40],b:[bo(7.2,0,.72,.42,1.85),bo(14.67,0,1.98,.42,1.85)]},
+{n:'Les prêtres',mob:1,q:'Aaron et ses fils, en tunique de lin.',u:'Ils font le service de l\'autel et de la tente.',s:'Exode 28. Les visages sont imaginés.',r:[1,27,39,40],b:[bo(7.2,0,.72,.42,1.85),bo(14.67,0,1.98,.42,1.85)]},
 {n:'Les moutons',q:'Des bêtes sans défaut, prises dans le troupeau.',u:'Elles sont amenées pour l\'offrande.',s:'Lévitique 1.',r:[2,0,9,10],b:[bo(34.6*C,0,-2.8*C,.75,1.1),bo(36.4*C,0,-4.6*C,.75,1.1)]},
 {n:'La cour',g:1,q:'Un rectangle de cent coudées sur cinquante, à ciel ouvert.',u:'Les Israélites y apportent leurs offrandes.',s:'Exode 27.',r:[1,26,17,17],b:[[-22.4,-.4,-11.2,22.4,.25,11.2]]},
 {n:'Le camp',g:1,q:'Des tentes de poil de chèvre, autour du sanctuaire.',u:'Les tribus campent chacune à leur place, avec la tente de Dieu au milieu.',s:'Nombres 2. Le nombre et la forme des tentes sont supposés.',r:[3,1,1,1],b:[[-150,-6,-140,150,7,-13.2],[-150,-6,13.2,150,7,140],[-150,-6,-14,-23,7,14],[23.2,-6,-14,150,7,14]]}];

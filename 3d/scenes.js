@@ -1,17 +1,17 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=77f8a9f1';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=77f8a9f1';
-import{herode}from'./herode.js?v=77f8a9f1';
-import{capernaum}from'./capernaum.js?v=77f8a9f1';
-import{bethesda}from'./bethesda.js?v=77f8a9f1';
-import{navire}from'./navire.js?v=77f8a9f1';
-import*as O from'./objets.js?v=77f8a9f1';
+import{C}from'./outils.js?v=a01c3b63';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=a01c3b63';
+import{herode}from'./herode.js?v=a01c3b63';
+import{capernaum}from'./capernaum.js?v=a01c3b63';
+import{bethesda}from'./bethesda.js?v=a01c3b63';
+import{navire}from'./navire.js?v=a01c3b63';
+import*as O from'./objets.js?v=a01c3b63';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
 const FOI='Ni le texte ni l\'archéologie ne permettent de vérifier cette forme.';
 export const SCENES=[
-{id:'tabernacle',besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux"],visite:[31,0.75,1.571],g:'Lieux',n:'Le tabernacle',s:'La tente du désert et son parvis',slug:'sinai',ciel:'desert',fait:tabernacle,ouvre:['Enlever les couvertures','Remettre les couvertures'],
+{id:'tabernacle',pnj:1,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux"],visite:[31,0.75,1.571],g:'Lieux',n:'Le tabernacle',s:'La tente du désert et son parvis',slug:'sinai',ciel:'desert',fait:tabernacle,ouvre:['Enlever les couvertures','Remettre les couvertures'],
  vue:v(37,11.5,27,0,2.6,-2),vueO:v(5,13,16,-6,.5,0),max:240,
  t:'L\'Exode donne presque toutes les mesures de ce sanctuaire démontable : une cour de toile, une tente aux parois couvertes d\'or, et des objets de plus en plus précieux à mesure que l\'on avance vers l\'ouest.',
  d:[['Parvis','100 × 50 coudées','45 × 22,5 m'],['Clôture','5 coudées','2,25 m'],['Tente','30 × 10 × 10 coudées','13,5 × 4,5 × 4,5 m'],['Lieu très saint','10 × 10 × 10 coudées','4,5 m de côté']],
@@ -56,7 +56,7 @@ export const SCENES=[
  sait:'Les murs de l\'esplanade existent encore en partie, dont le Mur occidental. On a retrouvé l\'inscription de la balustrade, conservée à Istanbul, et des restes des accès du sud et de l\'ouest. Du sanctuaire lui-même, détruit en 70, il ne reste rien de reconnu. Sa description vient de Josèphe, qui l\'a vu, et de la Mishna, rédigée vers l\'an 200. Les deux ne s\'accordent pas toujours : l\'autel mesure 32 coudées dans la Mishna et 50 chez Josèphe.',
  sup:'Quand les textes se contredisent, le modèle suit la Mishna pour les cours, l\'autel et le sanctuaire, et Josèphe pour les portiques. Sont supposés : la place exacte du sanctuaire sur l\'esplanade, le nombre de portes latérales, les colonnes et les plaques d\'or de la façade, l\'épaisseur des murs des cours, la hauteur du portique royal, le dessin des chandeliers et des troncs, la forteresse Antonia, les maisons et le relief. Les six salles de la cour intérieure et les cellules autour du sanctuaire ne sont pas représentées.',
  src:[['Mishna, traité Middot, chapitres 2 à 5, Sefaria','https://www.sefaria.org/Mishnah_Middot.2'],['Flavius Josèphe, La Guerre des Juifs 5.5, Sefaria','https://www.sefaria.org/The_War_of_the_Jews.5.5'],['Flavius Josèphe, Antiquités juives 15.11, Sefaria','https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11'],['The Temple Mount in the Herodian Period, Biblical Archaeology Society','https://www.biblicalarchaeology.org/daily/biblical-sites-places/temple-at-jerusalem/the-temple-mount-in-the-herodian-period/'],['Temple Warning inscription, Wikipédia (en anglais)','https://en.wikipedia.org/wiki/Temple_Warning_inscription']]},
-{id:'arche-de-noe',besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier"],visite:[15.6,31,0.08],g:'Lieux',n:'L\'arche de Noé',s:'Sur les montagnes d\'Ararat',slug:'ararat',ciel:'montagne',fait:noe,ouvre:['Ouvrir le côté','Refermer le côté'],
+{id:'arche-de-noe',pnj:1,yeux:1.7,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier"],visite:[15.6,31,0.08],g:'Lieux',n:'L\'arche de Noé',s:'Sur les montagnes d\'Ararat',slug:'ararat',ciel:'montagne',fait:noe,ouvre:['Ouvrir le côté','Refermer le côté'],
  vue:v(98,24,112,6,9,0),vueO:v(26,22,60,4,5,0),max:480,
  t:'La Genèse décrit une caisse plus qu\'un navire : ni proue, ni voile, ni gouvernail. Elle donne trois mesures, trois étages, une porte sur le côté et une ouverture en haut.',
  d:[['Longueur','300 coudées','135 m'],['Largeur','50 coudées','22,5 m'],['Hauteur','30 coudées','13,5 m']],
@@ -68,7 +68,7 @@ export const SCENES=[
  sait:'Aucun vestige reconnu de l\'arche n\'a été trouvé. Le mot hébreu, téva, ne sert ailleurs que pour la corbeille de Moïse. Une tablette mésopotamienne d\'environ 4 000 ans, étudiée par Irving Finkel, décrit une arche ronde pour un récit de déluge voisin.',
  sup:'Le toit, la rampe, la charpente, les escaliers, les cellules, les bêtes et le paysage. '+FOI,
  src:[['Tablette de l\'arche ronde, PBS NewsHour','https://www.pbs.org/newshour/world/new-evidence-suggests-noahs-ark-may-have-been-round'],['Le mot téva, BibleHub','https://biblehub.com/hebrew/8392.htm'],T1]},
-{id:'tombe',besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[1.4,9,0.1],g:'Lieux',n:'Une tombe du Ier siècle',s:'Jardin et tombe taillée dans le roc',slug:'golgotha',ciel:'aube',fait:tombe,ouvre:['Voir en coupe','Remettre le rocher'],roule:['Fermer la tombe','Rouler la pierre'],
+{id:'tombe',pnj:1,yeux:.35,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[1.4,9,0.1],g:'Lieux',n:'Une tombe du Ier siècle',s:'Jardin et tombe taillée dans le roc',slug:'golgotha',ciel:'aube',fait:tombe,ouvre:['Voir en coupe','Remettre le rocher'],roule:['Fermer la tombe','Rouler la pierre'],
  vue:v(5.6,2.4,12.5,-.5,1.9,0),vueO:v(-1.1,4.9,3.5,.35,.1,-2.6),max:46,
  t:'Les évangiles parlent d\'un tombeau neuf, taillé dans le roc, dans un jardin, avec une grande pierre roulée devant l\'entrée. Ce modèle montre une tombe juive de cette époque. Ce n\'est pas le relevé d\'une tombe précise.',
  d:[['Entrée','sans mesure dans le texte','0,80 × 1,12 m'],['Pierre','sans mesure dans le texte','1,52 m de diamètre'],['Chambre','sans mesure dans le texte','3,20 × 3,20 m']],
@@ -79,7 +79,7 @@ export const SCENES=[
  sait:'Sous le Saint-Sépulcre se trouve une ancienne carrière avec des tombes juives du Ier siècle. Amos Kloner a compté les pierres rondes : elles deviennent courantes surtout après cette époque.',
  sup:'Les dimensions, la forme de la chambre, la banquette sous un arc plutôt qu\'un simple banc, et le jardin.',
  src:[['Did a Rolling Stone Close Jesus\' Tomb?, Amos Kloner, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/did-a-rolling-stone-close-jesus-tomb/']]},
-{id:'bethesda',besoin:["homme~","ancien~","femme~","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,portee:82,visite:[-6,61,0],g:'Lieux',n:'La piscine de Béthesda',s:'Jérusalem, vers 30 apr. J.-C.',slug:'betesda',ciel:'jour',fait:bethesda,ouvre:['Enlever les toits','Remettre les toits'],
+{id:'bethesda',pnj:1,besoin:["homme~","ancien~","femme~","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,portee:82,visite:[-6,61,0],g:'Lieux',n:'La piscine de Béthesda',s:'Jérusalem, vers 30 apr. J.-C.',slug:'betesda',ciel:'jour',fait:bethesda,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(64,44,92,0,-2,6),vueO:v(-6,46,78,-6,-3,14),max:420,
  t:'Deux grands bassins au nord du temple, séparés par une digue et entourés de portiques. Jésus y rencontre un homme malade depuis trente-huit ans.',
  d:[['Ensemble des bassins','environ 96 m de long','50 à 67 m de large selon le côté'],['Digue','environ 6 m de large','entre les deux bassins'],['Profondeur','environ 13 m','surtout remplie d\'eau de pluie'],['Portiques','cinq','quatre côtés et la digue']],
@@ -95,7 +95,7 @@ export const SCENES=[
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
  sup:'La hauteur et le style des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
-{id:'capernaum',besoin:["ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'jour',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
+{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'jour',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
  t:'Un village de maisons basses en basalte noir, au bord du lac de Galilée. Jésus s\'y est installé au début de son activité, et Matthieu l\'appelle « sa ville ».',
  d:[['Barque','8,20 × 2,30 m','bord à 1,30 m'],['Grande pièce','environ 7 m de côté','maison dite de Pierre'],['Synagogue','environ 24 × 18 m','mur de basalte daté du Ier siècle'],['Village','1 000 à 1 500 habitants','le long du rivage']],

@@ -1,7 +1,7 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=77f8a9f1';
-import{interieur}from'./matieres.js?v=77f8a9f1';
-import*as O from'./objets.js?v=77f8a9f1';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=a01c3b63';
+import{interieur}from'./matieres.js?v=a01c3b63';
+import*as O from'./objets.js?v=a01c3b63';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -201,7 +201,7 @@ export function tombe(){
  l.boite(M.vieux(),1.6,.08,.36,5.2,.42,3.1,-.35);for(const s of[-1,1])l.dans([5.2,0,3.1,0,-.35,0],()=>l.boite(R,.3,.44,.34,s*.55,-.02,0,0,false,.04));l.obstacle(1.6,.5,.4,5.2,0,3.1,-.35);O.jarre(l,3.3,h(3.3,1.6),1.6,.62,4);O.jarre(l,3.9,h(3.9,1.4),1.4,.5,7);
  const libre=(x,z)=>z>1.3+(Math.abs(x)/44)**2*20+(Math.abs(x)>2.6?.6:0)&&che(x,z)>1.15&&Math.hypot(x-3.4,(z-3.7)*1.3)>2.1;garnit(l,h,{g:33,cx:0,cz:9,r0:0,r1:19,p:.7,herbes:3600,buissons:56,pierres:150,branches:20,sec:.18,gros:1.4,libre});garnit(l,h,{g:34,cx:0,cz:14,r0:12,r1:42,p:.8,herbes:1500,buissons:70,pierres:120,sec:.35,gros:3,libre:(x,z)=>z>3+(Math.abs(x)/44)**2*20});
  {const r3=alea(77);for(let i=0;i<Math.round(260*Q.veg);i++){const x=(r3()-.5)*22,z=2+r3()*14;if(!libre(x,z))continue;const y=h(x,z),H=.16+r3()*.16,c=[0xb3261e,0xb3261e,0xe8d9d2][r3()*3|0];l.barre(M.feuille(),[x,y,z],[x+.02,y+H,z],.003,5);const m=FLEUR(c);for(let q=0;q<5;q++){const t=q*1.257;l.pose(m,new T.SphereGeometry(.5,7,5),[x+.02+Math.cos(t)*.018,y+H+.008,z+Math.sin(t)*.018,Math.sin(t)*.5,0,-Math.cos(t)*.5,.036,.008,.034])}l.boule(M.noir(),.007,x+.02,y+H+.008,z,1,.7,1,6)}}
- personne(l,'porteuse',2.3,h(2.3,3.8),3.8,PI*1.13,{robe:0xcdb58e,manteau:0x3f5a78,coiffe:0xdfd3ba,H:1.6});personne(l,'femme',3.5,h(3.5,4.6),4.6,PI*1.17,{robe:0x8b4438,coiffe:0xcbb48c,H:1.62});personne(l,'porteuse',4.4,h(4.4,3.4),3.4,PI*1.3,{robe:0x9a8a6a,manteau:0x6d3044,coiffe:0xe6dcc6,H:1.58});
+ personne(l,'porteuse',2.3,h(2.3,3.8),3.8,PI*1.13,{va:0,robe:0xcdb58e,manteau:0x3f5a78,coiffe:0xdfd3ba,H:1.6});personne(l,'femme',3.5,h(3.5,4.6),4.6,PI*1.17,{va:0,robe:0x8b4438,coiffe:0xcbb48c,H:1.62});personne(l,'porteuse',4.4,h(4.4,3.4),3.4,PI*1.3,{va:0,robe:0x9a8a6a,manteau:0x6d3044,coiffe:0xe6dcc6,H:1.58});
  const couvre=k.fin();g.add(l.fin(),couvre);roule(1);return{g,couvre,roule,pierre,murs:[...l.murs,...k.murs,bl],bl,sol:h,lim:[0,12,26],zones:[{a:[-ch-.3,yb-.2,zb-2.2],b:[ch+1.2,yh+.2,za+.35],k:.1,m:.5,e:1.5}],sondes:[{n:'tombe',p:[-.2,.9,-2.4]}],lampes:[[-.5,1.25,-2.2,0xfff0dc,1.2,6]]}}
 const FLEUR=c=>{const m=c===0xb3261e?M.belier():M.linge();return m};
 

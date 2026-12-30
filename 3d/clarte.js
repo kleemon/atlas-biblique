@@ -1,9 +1,14 @@
 /* Lumière indirecte calculée à l'avance : pour chaque lieu, une ou plusieurs grilles de points où l'on a mesuré la lumière qui arrive de tous les côtés (ciel, soleil renvoyé par les murs, lampes). Mesure : 3d/fabrique/clarte.js. Lecture : le programme des matières, ci-dessous. */
-import*as T from'../lib/three/three.min.js?v=77f8a9f1';
-/* a, b : coins de la boîte ; n : nombre de points ; m : largeur du fondu au bord ; dans : boîte d'un intérieur, éteinte quand on enlève le toit */
+import*as T from'../lib/three/three.min.js?v=a01c3b63';
+/* a, b : coins de la boîte ; n : nombre de points ; m : largeur du fondu au bord ; dans : boîte d'un intérieur, éteinte quand on enlève le toit ; 1 : salle d'or, 2 : autre */
 export const GRILLES={
  'temple-de-salomon':[{a:[-34,-3,-36],b:[66,20,36],n:[60,15,42],m:4},{a:[-14.1,2.4,-5.1],b:[14.7,17,5.1],n:[32,16,12],m:.5,dans:1}],
- 'temple-d-herode':[{a:[-137,-12,-243],b:[193,24,263],n:[47,7,72],m:8},{a:[-50,-3,-42],b:[118,54,42],n:[56,19,28],m:4},{a:[-38.1,0,-5.2],b:[-8,0,5.2],n:[31,20,12],m:.5,dans:1}]};
+ 'temple-d-herode':[{a:[-137,-12,-243],b:[193,24,263],n:[47,7,72],m:8},{a:[-50,-3,-42],b:[118,54,42],n:[56,19,28],m:4},{a:[-38.1,0,-5.2],b:[-8,0,5.2],n:[31,20,12],m:.5,dans:1}],
+ capernaum:[{a:[-24,-2,-56],b:[28,8,30],n:[36,7,58],m:3,dans:2},{a:[-12,-.6,-12],b:[12,5.6,12.5],n:[36,9,36],m:.6,dans:2}],
+ bethesda:[{a:[-48,-6,-62],b:[56,11,74],n:[50,10,66],m:4,dans:2}],
+ tabernacle:[{a:[-20,-1,-16],b:[36,8,16],n:[40,8,24],m:3},{a:[-13.6,0,-2.35],b:[-.1,4.6,2.35],n:[28,10,10],m:.3,dans:1}],
+ 'arche-de-noe':[{a:[-82,-3,-26],b:[82,20,34],n:[58,10,24],m:5},{a:[-67.4,0,-11.2],b:[67.4,14.5,11.2],n:[60,10,12],m:.4,dans:2}],
+ tombe:[{a:[-14,-1,-1],b:[14,8,20],n:[28,8,22],m:2},{a:[-3.4,-.7,-5.2],b:[3.4,2.6,.35],n:[24,11,20],m:.25,dans:2}]};
 export const NV=3,U={uLt:{value:null},uLa:{value:[...Array(NV)].map(()=>new T.Vector4)},uLb:{value:[...Array(NV)].map(()=>new T.Vector4)},uLn:{value:[...Array(NV)].map(()=>new T.Vector4)},uLh:{value:new T.Vector3(1,1,1)},uLo:{value:0},uCu:{value:0}};
 let vide=null,G=null;const rien=()=>vide||(vide=Object.assign(new T.Data3DTexture(new Uint16Array(4),1,1,1),{type:T.HalfFloatType,format:T.RGBAFormat,needsUpdate:true}));U.uLt.value=rien();
 /* toutes les grilles d'un lieu dans une seule texture en volume : rouge, vert, bleu l'un derrière l'autre */
@@ -14,7 +19,7 @@ export function remplit(i,V){const{L,D,w,h,t}=G,g=L[i],[nx,ny,nz]=g.n,H=T.DataUt
 export function eteint(){if(U.uLt.value!==vide)U.uLt.value.dispose();U.uLt.value=rien();for(const n of U.uLn.value)n.set(0,0,0,0);G=null}
 export const ouverte=o=>{U.uLo.value=o?1:0};
 /* clarté moyenne autour d'un point, pour régler l'exposition comme l'œil s'habitue ; null hors des grilles */
-export function clarteEn(p){if(!G||U.uLo.value)return null;let r=null;for(const g of G.L){const q=[p.x,p.y,p.z].map((v,k)=>(v-g.a[k])/(g.b[k]-g.a[k])*g.n[k]);if(q.some((v,k)=>v<0||v>=g.n[k]))continue;let s=0,F=T.DataUtils.fromHalfFloat;[.3,.6,.1].forEach((w,c)=>{s+=w*F(G.D[(((g.z0+c*g.n[2]+(q[2]|0))*G.h+(q[1]|0))*G.w+(q[0]|0))*4])});r=g.dans?Math.max(s,.62*1.35):s;/* salle d'or : on la garde un peu sombre */}return r}
+export function clarteEn(p){if(!G||U.uLo.value)return null;let r=null;for(const g of G.L){const q=[p.x,p.y,p.z].map((v,k)=>(v-g.a[k])/(g.b[k]-g.a[k])*g.n[k]);if(q.some((v,k)=>v<0||v>=g.n[k]))continue;let s=0,F=T.DataUtils.fromHalfFloat;[.3,.6,.1].forEach((w,c)=>{s+=w*F(G.D[(((g.z0+c*g.n[2]+(q[2]|0))*G.h+(q[1]|0))*G.w+(q[0]|0))*4])});r=g.dans===1?Math.max(s,.62*1.35):s;/* salle d'or : on la garde un peu sombre */}return r}
 /* fichier : par point et par couleur, la moyenne sur 16 bits et la direction sur 3 octets */
 export async function allume(id,ver=''){eteint();if(!GRILLES[id])return false;try{const r=await fetch(new URL(`./l/${id}.bin`,import.meta.url).href+ver);if(!r.ok)return false;const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;pose(L);L.forEach((g,i)=>{const N=g.n[0]*g.n[1]*g.n[2],V=new Float32Array(N*12),A=new Uint16Array(b.slice(o,o+N*6));o+=N*6;const B=new Int8Array(b,o,N*9);o+=N*9;for(let p=0;p<N;p++)for(let c=0;c<3;c++){const l=T.DataUtils.fromHalfFloat(A[c*N+p]);V[p*12+c*4]=l;for(let k=0;k<3;k++)V[p*12+c*4+1+k]=B[(c*3+k)*N+p]/127*l}remplit(i,V)});return true}catch(e){console.warn('lumière',e);return false}}
 /* lumE : lumière reçue par une surface tournée vers n, divisée par π. Reconstruction de Geomerics (« Reconstructing diffuse lighting from spherical harmonic data ») */

@@ -1,14 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=77f8a9f1';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=77f8a9f1';
-import{Rayons}from'./rayons.js?v=77f8a9f1';
-import{Foule}from'./foule.js?v=77f8a9f1';import{animeTout}from'./anime.js?v=77f8a9f1';import{vivants}from'./outils.js?v=77f8a9f1';
-import{T,M}from'./outils.js?v=77f8a9f1';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=77f8a9f1';
-import{SCENES}from'./scenes.js?v=77f8a9f1';
-import{DETAILS}from'./details.js?v=77f8a9f1';
-import{RECITS}from'./recits.js?v=77f8a9f1';
-import{Murs,Marcheur}from'./visite.js?v=77f8a9f1';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=a01c3b63';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=a01c3b63';
+import{Rayons}from'./rayons.js?v=a01c3b63';
+import{Foule}from'./foule.js?v=a01c3b63';import{animeTout}from'./anime.js?v=a01c3b63';import{vivants}from'./outils.js?v=a01c3b63';
+import{T,M}from'./outils.js?v=a01c3b63';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=a01c3b63';
+import{SCENES}from'./scenes.js?v=a01c3b63';
+import{DETAILS}from'./details.js?v=a01c3b63';
+import{RECITS}from'./recits.js?v=a01c3b63';
+import{Murs,Marcheur}from'./visite.js?v=a01c3b63';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -82,7 +82,7 @@ export async function entre(p,id){
   try{await charge(S.besoin||[],(a,b)=>{if(!perime())att.textContent=`Chargement des formes… ${Math.round(a/b*100)} %`});if(perime())return;await lumiere();if(perime())return;att.textContent='Construction du modèle…';await souffle();if(perime())return;
    vivants(!!S.pnj);const x=S.fait(),gens=vivants(false);await pret((a,b)=>{if(!perime())att.textContent=`Chargement des matières… ${Math.round(a/b*100)} %`});if(perime()){x.g.traverse(o=>o.isMesh&&o.geometry.dispose());return}att.textContent='Mise en lumière…';await souffle();if(perime())return;
    X=x;Sc.add(X.g);Ao?.setSceneClipBox(S.vaste?new T.Box3(new T.Vector3(-160,-45,-300),new T.Vector3(220,70,300)):new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Feux=false;X.g.traverse(o=>{if(o.userData.feu||o.material===M.eau())Feux=true;/* feuillages découpés, flammes : hors du calcul des creux, qui les verrait pleins */if(o.isMesh&&(o.material.alphaTest>0||o.material.transparent))o.isLine=true});if(Ra){const z=X.zones?.find(z=>!z.clair);if(z){Ra.u.dA.value.set(...z.a);Ra.u.dB.value.set(...z.b)}else{Ra.u.dA.value.set(0,-1e5,0);Ra.u.dB.value.set(0,-1e5,0)}}(X.lampes||[]).forEach((l,i)=>{const o=new T.PointLight(l[3],l[4],l[5]*1.7,1.7);o.position.set(l[0],l[1],l[2]);o.userData.i=l[4];if(Q.fx&&i<(S.vaste?1:2)){o.castShadow=true;o.shadow.mapSize.set(1024,1024);o.shadow.bias=-.003;o.shadow.normalBias=.02;o.shadow.radius=4;o.shadow.camera.near=.12}X.g.add(o)});X.L=X.g.children.filter(o=>o.isPointLight);
-   Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);X.g.add(X.foule.G);tF=performance.now()}large();await allume(S.id,new URL(import.meta.url).search);if(perime())return;reflets()}catch(e){if(!perime()){att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
+   Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);if(RECITS[S.id]){const C=RECITS[S.id].e.flatMap(e=>[...(e.par||[]),e.p]);X.foule.evite=C.slice(1).map((c,i)=>[C[i][0],C[i][2],c[0],c[2]])}X.g.add(X.foule.G);tF=performance.now()}large();await allume(S.id,new URL(import.meta.url).search);if(perime())return;reflets()}catch(e){if(!perime()){att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
   rep.innerHTML=S.pts.map((q,k)=>`<button data-k="${k}" aria-label="${P.esc(q.n)}"><i>${k+1}</i><span>${P.esc(q.n)}</span></button>`).join('');att.hidden=true;$('#t-cmd').hidden=false;Or.maxDistance=S.max;Or.minDistance=.25;lents=img=0;panneau()}
  else{tete();panneau()}
  cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle()}
@@ -181,14 +181,14 @@ function dessine(){if(!X||!actif)return;recul();Co?Co.render():R.render(Sc,Ca);i
  const pris=pl.map(p=>[p[2]-14,p[3]-14,p[2]+14,p[3]+14]);pl.sort((a,b)=>a[0]-b[0]).forEach(([,e,x,y,g])=>{const n=e._l??=e.lastChild.offsetWidth||0,q=g?[x-20-n,y-13,x-16,y+13]:[x+16,y-13,x+20+n,y+13],ko=pris.some(p=>q[0]<p[2]&&q[2]>p[0]&&q[1]<p[3]&&q[3]>p[1]);e.classList.toggle('m',ko);if(!ko)pris.push(q)});sale=false}
 /* l'œil s'habitue à la pénombre des intérieurs */
 /* l'œil se règle sur la lumière du lieu et, si elle est plus forte, sur celle de ce qu'il regarde */
-const Vu=new T.Vector3();function pupille(dt){let e=expo,cl=clarteEn(Ca.position);if(cl!=null){Ca.getWorldDirection(Vu).multiplyScalar(16).add(Ca.position);const v=clarteEn(Vu);if(v>cl)cl=Math.pow(Math.max(cl,.01),.35)*Math.pow(v,.65)}if(cl!=null)e*=Math.min(3,Math.max(.92,(.62/Math.max(cl,.01))**.52));else if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}
+const Vu=new T.Vector3();function pupille(dt){let e=expo,cl=clarteEn(Ca.position);if(cl!=null){Ca.getWorldDirection(Vu).multiplyScalar(16).add(Ca.position);const v=clarteEn(Vu);if(v>cl)cl=Math.pow(Math.max(cl,.01),.35)*Math.pow(v,.65)}if(cl!=null)e*=Math.min(3,Math.max(.92,(.62/Math.max(cl,.01))**.52))*(1+(S.yeux||0)*(1-Math.min(1,cl/.4)));else if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}
 /* si l'appareil peine, on baisse la finesse de l'image, puis le niveau de détail */
 function surveille(dt){if(document.hidden||dt>.5)return;img++;if(img<12)return;lents=lents*.94+dt*.06;if(img<70)return;if(lents>.042){img=0;lents=.02;if(px>.8){px=Math.max(.75,px*.8);taille()}else if(choix==='auto'&&Q.id!=='leger'){const o=Object.keys(NIVEAUX);change(o[o.indexOf(Q.id)-1])}}}
 function boucle(){if(raf||!actif)return;dernier=0;const f=t=>{raf=0;if(!actif)return;raf=requestAnimationFrame(f);if(!X)return;const dt=dernier?Math.min(.1,(t-dernier)/1000):.016,brut=dernier?(t-dernier)/1000:0;dernier=t;
   if(W){if(W.rot)W.regarde(-W.rot*dt*1.7,0);if(W.avance(dt)){sale=true;suit();loin();if(!$('#t-aide').hidden&&t-W.t0>3500)$('#t-aide').hidden=true}proche();}
   else if(G)suitRecit(dt);
   else{if(vol){const u=Math.min(1,(t-vol.t0)/vol.d),e=u<0?0:u*u*u*(u*(6*u-15)+10);Ca.position.lerpVectors(vol.c0,vol.c,e);Or.target.lerpVectors(vol.t0v,vol.t,e);if(u>=1)vol=null;sale=true}Or.update();if(Ca.position.y<.35&&S.ciel!=='montagne'&&S.id!=='tombe'){Ca.position.y=.35;sale=true}}
-  bouge?.(t);pupille(dt);const vite=sale;/* personnages */if(X.foule&&!P.doux&&(sale||t-tF>(Q.id==='leger'?50:33))){X.foule.avance((t-tF)/1000,Ca.position,!!W);suitGens();tF=t;TEMPS.value=t/1000%1000;sale=true;if(W)for(const o of X.foule.L){/* on ne traverse pas quelqu'un */const a=W.x-o.x,c=W.z-o.z,k=Math.hypot(a,c);if(k<.5&&k>1e-3&&Math.abs(W.y-o.y)<1){const[x,z]=W.degage(o.x+a/k*.5,o.z+c/k*.5);W.x=x;W.z=z;W.tourne=true}}}/* flammes et eau : animées en continu, à cadence réduite quand rien d'autre ne bouge */if(Feux&&!P.doux&&(sale||t-taches>(Q.id==='leger'?90:33))){taches=t;TEMPS.value=t/1000%1000;X.L.forEach((l,i)=>{l.intensity=l.userData.i*(1+.05*Math.sin(t*.011+i*2)+.04*Math.sin(t*.023+i))});sale=true}
+  bouge?.(t);pupille(dt);const vite=sale;/* personnages */if(X.foule&&!P.doux&&(sale||t-tF>(Q.id==='leger'?50:33))){X.foule.avance((t-tF)/1000,Ca.position,!!(W||G));suitGens();tF=t;TEMPS.value=t/1000%1000;sale=true;if(W)for(const o of X.foule.L){/* on ne traverse pas quelqu'un */const a=W.x-o.x,c=W.z-o.z,k=Math.hypot(a,c);if(k<.5&&k>1e-3&&Math.abs(W.y-o.y)<1){const[x,z]=W.degage(o.x+a/k*.5,o.z+c/k*.5);W.x=x;W.z=z;W.tourne=true}}}/* flammes et eau : animées en continu, à cadence réduite quand rien d'autre ne bouge */if(Feux&&!P.doux&&(sale||t-taches>(Q.id==='leger'?90:33))){taches=t;TEMPS.value=t/1000%1000;X.L.forEach((l,i)=>{l.intensity=l.userData.i*(1+.05*Math.sin(t*.011+i*2)+.04*Math.sin(t*.023+i))});sale=true}
   if(sale)dessine();if(W)pastilles(t);if(W&&document.pointerLockElement===R.domElement&&vite)survole(null,t);if(vite&&brut)surveille(brut)};raf=requestAnimationFrame(f)}
 
 /* ---------- textes ---------- */
