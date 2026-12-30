@@ -1,0 +1,19 @@
+# Atlas biblique
+
+Atlas biblique interactif en français : le texte à côté de la carte, 36 parcours, 15 époques, 183 fiches archéologiques, 13 versions, récits parallèles et concordances en français, hébreu et grec.
+
+Le site est fait de fichiers statiques : ni serveur particulier, ni base de données. Il doit être servi par un hébergeur web. Ouvrir `index.html` directement depuis le disque ne suffit pas.
+
+## Sources et licences
+
+- **Textes bibliques** : domaine public. Louis Segond 1910 (dépôt midvash/bible-data), autres versions (dépôt scrollmapper/bible_databases). La Berean Standard Bible est dans le domaine public depuis le 30 avril 2023.
+- **Mots grecs et hébreux** : STEPBible.org, CC BY 4.0.
+- **Dictionnaire de Strong** : Open Scriptures, CC BY-SA.
+- **Lieux, étendue des régions, références croisées** : OpenBible.info, CC BY 4.0.
+- **Pays actuels, côtes et fleuves** : Natural Earth, domaine public.
+- **Relief** : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1).
+- **Images satellite** : contient des données Copernicus Sentinel-2 modifiées.
+- **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo. Les images ont été recadrées.
+- **Leaflet** : BSD 2 clauses. **Polices Alegreya, Alegreya Sans et Noto Serif Hebrew** : SIL Open Font License.
+
+Les limites des royaumes, tribus et empires sont des tracés simplifiés dessinés pour cet atlas. Les données issues de ces sources gardent leur propre licence.
