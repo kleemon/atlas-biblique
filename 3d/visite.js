@@ -1,5 +1,5 @@
 /* Visite à pied : marche, regard, obstacles et marches d'escalier. Mètres et secondes. */
-import{T}from'./outils.js?v=6f355695';
+import{T}from'./outils.js?v=56718a46';
 const RAYON=.27,TAILLE=1.7,YEUX=1.6,MARCHE=.46,BAS=.92,VITESSE=1.9,COURSE=4.6,MAILLE=2.5;
 /* obstacles rangés par cases au sol ; chacun est une boîte orientée {m, i, x, y, z} : repère, inverse, demi-côtés */
 export class Murs{
@@ -32,5 +32,5 @@ export class Marcheur{
   addEventListener('keyup',x=>{const a=K[x.code];if(a)this.k[a]=0;if(R[x.code])this.rot=0},o);addEventListener('blur',()=>{this.k={};this.rot=0},o);
   const D=new Map;e.addEventListener('pointerdown',x=>{e.setPointerCapture?.(x.pointerId);D.set(x.pointerId,[x.clientX,x.clientY,0])},o);
   e.addEventListener('pointermove',x=>{if(document.pointerLockElement===e){this.regarde(x.movementX*.0022,x.movementY*.0022);return}const d=D.get(x.pointerId);if(!d)return;const s=x.pointerType==='touch'?.0052:.0038,dx=x.clientX-d[0],dy=x.clientY-d[1];d[0]=x.clientX;d[1]=x.clientY;d[2]+=Math.abs(dx)+Math.abs(dy);/* à la souris, le regard va où va la souris ; au doigt, le décor suit le doigt */const g=x.pointerType==='touch'?-s:s;this.regarde(dx*g,dy*g)},o);
-  const l=x=>{const d=D.get(x.pointerId);D.delete(x.pointerId);if(x.type==='pointerup'&&d&&d[2]<5&&x.pointerType==='mouse'&&document.pointerLockElement!==e){try{e.requestPointerLock()?.catch?.(()=>0)}catch(_){}}};e.addEventListener('pointerup',l,o);e.addEventListener('pointercancel',l,o)}
+  const l=x=>{const d=D.get(x.pointerId);D.delete(x.pointerId);if(x.type!=='pointerup'||!d||d[2]>(x.pointerType==='touch'?12:5)||x.button>0)return;/* un clic explique ce qu'il touche ; sinon il prend la souris */if(this.clic?.(x,document.pointerLockElement===e))return;if(x.pointerType==='mouse'&&document.pointerLockElement!==e){try{e.requestPointerLock()?.catch?.(()=>0)}catch(_){}}};e.addEventListener('pointerup',l,o);e.addEventListener('pointercancel',l,o)}
 }
