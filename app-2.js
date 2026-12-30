@@ -477,7 +477,7 @@ function volet(n,garde=true){
 /* ---------- mode 3D : chargé seulement quand on l'ouvre ---------- */
 let M3=null;const EN3D={ararat:'arche-de-noe',sinai:'tabernacle',jerusalem:'temple-de-salomon',golgotha:'tombe'};
 async function trois(){tour++;$('#tete').innerHTML='<h2>Modèles en 3D</h2>';$('#corps').innerHTML='<p class="note">Chargement du mode 3D…</p>';
- try{M3??=await import('./3d/mode3d.js?v=13b95906');if(E.mode!=='3d')return;await M3.entre({esc,refT,glob,dit,brut,doux,va:id=>{E.s3=id;ecrit();trois()}},E.s3)}
+ try{M3??=await import('./3d/mode3d.js?v=3c1bf0e7');if(E.mode!=='3d')return;await M3.entre({esc,refT,glob,dit,brut,doux,va:id=>{E.s3=id;ecrit();trois()}},E.s3)}
  catch(e){console.error(e);if(E.mode==='3d')$('#corps').innerHTML=e.message==='webgl'?'<p class="note">Ce navigateur ne peut pas afficher la 3D. Activez l\'accélération graphique ou essayez un autre navigateur.</p>':'<p class="note">Le mode 3D n\'a pas pu être chargé. Rechargez la page.</p>'}}
 
 /* ---------- modes et adresse ---------- */

@@ -1,6 +1,6 @@
 /* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
-import*as T from'../lib/three/three.min.js?v=13b95906';
-import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=13b95906';
+import*as T from'../lib/three/three.min.js?v=3c1bf0e7';
+import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=3c1bf0e7';
 export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
 export const C=.45;const PI=Math.PI;
@@ -73,7 +73,7 @@ export class Lot{
  /* même assemblage à plusieurs places : la carte graphique ne garde qu'une copie des formes */
  repete(P,f){const s=new Lot;f(s);const F=s.feux,W=s.murs;s.feux=[];const G=s.fin(),Ms=P.map(a=>this.la.clone().multiply(Array.isArray(a)?mtx(...a):a)),v=new T.Vector3;(this.plus??=[]);for(const o of G.children){const I=new T.InstancedMesh(o.geometry,o.material,Ms.length*(o.isInstancedMesh?o.count:1)),t=new T.Matrix4,u=new T.Matrix4;let n=0;for(const M0 of Ms)if(o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,t);I.setMatrixAt(n++,u.multiplyMatrices(M0,t))}else I.setMatrixAt(n++,M0);I.castShadow=o.castShadow;I.receiveShadow=true;I.computeBoundingSphere();this.plus.push(I)}for(const M0 of Ms){for(const x of F){v.set(x[0],x[1],x[2]).applyMatrix4(M0);this.feux.push([v.x,v.y,v.z,x[3]*M0.getMaxScaleOnAxis(),x[4]])}for(const w of W)this.murs.push({...w,m:M0.clone().multiply(w.m)})}return this}
  fin(){const G=new T.Group;for(const[m,L]of this.p){/* paquets de taille raisonnable, rangés par lieu, pour ne dessiner que ce qui est visible */const g=T.mergeGeometries(L);if(!g)throw Error('assemblage');for(const x of L)x.dispose();const o=new T.Mesh(g,m);o.castShadow=m.userData.ombre;o.receiveShadow=true;G.add(o)}this.p.clear();
-  for(const{m,nom,L,c:cc}of this.semis.values()){const s=MAILLES.get(nom);if(!s)throw Error('maille absente : '+nom);const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(s.pos,3));g.setAttribute('normal',new T.BufferAttribute(s.nor,3));if(s.uv)g.setAttribute('uv',new T.BufferAttribute(s.uv,2));else uvBoite(g,m.userData.m);if(m.vertexColors){const n=s.pos.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++)c.fill(s.col?s.col[i*4+1]/255:1,i*3,i*3+3);g.setAttribute('color',new T.BufferAttribute(c,3))}g.setIndex(new T.BufferAttribute(new Uint32Array(s.idx),1));const o=new T.InstancedMesh(g,m,L.length);L.forEach((x,i)=>{o.setMatrixAt(i,x);if(cc.length)o.setColorAt(i,cc[i]||new T.Color(1,1,1))});o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();G.add(o)}this.semis.clear();
+  for(const{m,nom,L,c:cc}of this.semis.values()){const s=MAILLES.get(nom);if(!s)throw Error('maille absente : '+nom);const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(s.pos,3));g.setAttribute('normal',new T.BufferAttribute(s.nor,3));if(s.uv)g.setAttribute('uv',new T.BufferAttribute(s.uv,2));else uvBoite(g,m.userData.m);if(m.vertexColors){const n=s.pos.length/3,c=new Float32Array(n*3);const pel=m===M.pelage();for(let i=0;i<n;i++)c.fill((s.col?s.col[i*4+1]/255:1)*(pel?nuance(nom,Math.round(s.col[i*4]/255*16),s.pos[i*3+1],s.pos[i*3+2]):1),i*3,i*3+3);g.setAttribute('color',new T.BufferAttribute(c,3))}g.setIndex(new T.BufferAttribute(new Uint32Array(s.idx),1));const o=new T.InstancedMesh(g,m,L.length);L.forEach((x,i)=>{o.setMatrixAt(i,x);if(cc.length)o.setColorAt(i,cc[i]||new T.Color(1,1,1))});o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();G.add(o)}this.semis.clear();
   if(this.plus){G.add(...this.plus);this.plus=null}if(this.feux.length)G.add(feu(this.feux));this.feux=[];return G}
 }
 /* flammes : panneaux verticaux tournés vers la caméra, bruit qui monte */
@@ -93,6 +93,8 @@ const PEAU=[0xa8734e,0x8f5d3c,0xb98259,0x7d4f33];
 /* nom : ancien, homme, pretre, femme, porteuse. H : taille */
 export function personne(l,nom,x,y,z,ry,o={}){const p={robe:0xe4d9c2,manteau:0x7a3b2a,coiffe:0xe9e1cf,ceinture:0x8c2f2a,barbe:0x2a1d15,raie:0x3d2c22,peau:PEAU[(Math.abs(x*7+z*3)|0)%4],...o},K={1:p.peau,2:p.robe,3:p.manteau,4:p.coiffe,5:p.ceinture,6:p.barbe,7:0x5a3b25,8:nom==='pretre'?0xb07a3c:0x5d432c,9:0xb06a42,10:0x24160e,11:0xcfc3b2},c={};for(const k in K)c[k]=co(K[k]);const raie=co(p.raie);
  l.maille(M.gens(),nom,[x,y,z,0,ry,0,(o.H||1.7)/1.72],(q,ao,mo)=>{let k=c[q]||c[2];if(q===3&&mo)k=raie;const a=.25+.75*ao;return q===1?[k[0]*(a*.8+.2),k[1]*a,k[2]*a]:[k[0]*a,k[1]*a,k[2]*a]});l.pilier(.24,1.7,x,y,z)}
+/* bêtes répétées : cornes claires, mufle, sabots et face du mouton sombres */
+function nuance(nom,q,Y,Z){return nom==='boeuf'?q===12?1.9:1-.7*borne(pente(.45,.12,Y)*.7+pente(1.34,1.44,Z)*.6):q===1?.4:1}
 /* bœuf ou mouton vivant */
 export function betail(l,nom,x,y,z,ry,c=0x8a5b38,s=1){const k=co(c),n=co(0x2a1a12),b=co(0xe6dac4);l.maille(M.pelage(),nom,[x,y,z,0,ry,0,s],(q,ao,mo,X,Y,Z)=>{const a=.3+.7*ao;let u=k;if(nom==='boeuf'){const t=pente(.45,.12,Y)*.7+pente(1.34,1.44,Z)*.6;u=k.map((v,i)=>mele(v,n[i],borne(t)));if(q===12)u=b.map(v=>v*.7)}else if(q===1)u=n.map(v=>v*1.8);return u.map(v=>v*a)});l.obstacle(.7*s,1.4*s,(nom==='boeuf'?2.1:1.1)*s,x,y,z,ry)}
 /* ---------- végétation ---------- */

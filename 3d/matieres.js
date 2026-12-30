@@ -1,6 +1,6 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=13b95906';
-import{MOY,TAILLES}from'./t/moyennes.js?v=13b95906';
+import*as T from'../lib/three/three.min.js?v=3c1bf0e7';
+import{MOY,TAILLES}from'./t/moyennes.js?v=3c1bf0e7';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -13,7 +13,7 @@ export const TEMPS={value:0};
 /* intérieurs : boîtes où la lumière du ciel n'entre presque pas. a = coin bas et force, b = coin haut et largeur du bord */
 const NZ=4,ZA={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))},ZB={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))};
 export function zones(L=[]){for(let i=0;i<NZ;i++){const z=L[i];if(z){ZA.value[i].set(z.a[0],z.a[1],z.a[2],z.k);ZB.value[i].set(z.b[0],z.b[1],z.b[2],z.m||.5)}else{ZA.value[i].set(0,-1e6,0,1);ZB.value[i].set(0,-1e6-1,0,1)}}}
-const base=new URL('./',import.meta.url).href,ATT=new Map(),FAITES=new Map();let suf='';
+const base=new URL('./',import.meta.url).href,ATT=new Map(),FAITES=new Map();const VER=new URL(import.meta.url).search;let suf='';
 /* images : une seule instance par fichier ; pret() attend celles qui sont demandées */
 function image(nom,q,coul,rep=true){const f=nom+'-'+q+Math.min(Q.t,(TAILLES[nom]??3)-1)+'.webp',k=f;let t=FAITES.get(k);if(!t){let ok;ATT.set(k,new Promise(r=>ok=r));t=new T.TextureLoader().load(base+'t/'+f,()=>ok(),undefined,()=>ok());if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Q.aniso;if(coul)t.colorSpace=T.SRGBColorSpace;FAITES.set(k,t)}return t}
 export async function pret(avance){const n=ATT.size;let f=0;await Promise.all([...ATT.values()].map(p=>p.then(()=>avance?.(++f,n))));ATT.clear()}
@@ -68,4 +68,4 @@ export const M={
  terrain:(nom,a,b,c)=>mat('terrain-'+nom,{terrain:[a,b,c],r:.96,v:.55})};
 /* ---------- mailles sculptées ---------- */
 export const MAILLES=new Map();
-export async function charge(noms,avance){let f=0;await Promise.all(noms.map(async n=>{if(!MAILLES.has(n)){const r=await fetch(base+'m/'+n.replace('~','')+'-'+(n.endsWith('~')?2/* vu de loin */:Math.min(2,Q.lod+(/^(rocher|panier|branche)/.test(n)?1:0)))+'.bin');if(!r.ok)throw Error('maille '+n);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L;const P=new Uint16Array(b,o,h.n*4);o+=h.n*8;const N=new Int8Array(b,o,h.n*4);o+=h.n*4;const p=new Float32Array(h.n*3),q=new Float32Array(h.n*3);for(let i=0;i<h.n;i++)for(let j=0;j<3;j++){p[i*3+j]=h.mn[j]+P[i*4+j]/65535*(h.mx[j]-h.mn[j]);q[i*3+j]=N[i*4+j]/127}const m={pos:p,nor:q,mn:h.mn,mx:h.mx};if(h.uv){m.uv=new Float32Array(b,o,h.n*2);o+=h.n*8}if(h.col){m.col=new Uint8Array(b,o,h.n*4);o+=h.n*4}m.idx=h.g?new Uint32Array(b,o,h.i):new Uint16Array(b,o,h.i);MAILLES.set(n,m)}avance?.(++f,noms.length)}))}
+export async function charge(noms,avance){let f=0;await Promise.all(noms.map(async n=>{if(!MAILLES.has(n)){const r=await fetch(base+'m/'+n.replace('~','')+'-'+(n.endsWith('~')?2/* vu de loin */:Math.min(2,Q.lod+(/^(rocher|panier|branche)/.test(n)?1:0)))+'.bin'+VER);if(!r.ok)throw Error('maille '+n);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L;const P=new Uint16Array(b,o,h.n*4);o+=h.n*8;const N=new Int8Array(b,o,h.n*4);o+=h.n*4;const p=new Float32Array(h.n*3),q=new Float32Array(h.n*3);for(let i=0;i<h.n;i++)for(let j=0;j<3;j++){p[i*3+j]=h.mn[j]+P[i*4+j]/65535*(h.mx[j]-h.mn[j]);q[i*3+j]=N[i*4+j]/127}const m={pos:p,nor:q,mn:h.mn,mx:h.mx};if(h.uv){m.uv=new Float32Array(b,o,h.n*2);o+=h.n*8}if(h.col){m.col=new Uint8Array(b,o,h.n*4);o+=h.n*4}m.idx=h.g?new Uint32Array(b,o,h.i):new Uint16Array(b,o,h.i);MAILLES.set(n,m)}avance?.(++f,noms.length)}))}

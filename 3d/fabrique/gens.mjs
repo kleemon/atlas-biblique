@@ -2,7 +2,7 @@
    Zones de couleur : 1 peau, 2 robe, 3 manteau, 4 coiffe, 5 ceinture, 6 barbe et cheveux, 7 cuir, 8 bois, 9 terre cuite, 10 iris, 11 blanc de l'œil */
 import{PI,H,borne,mix,pente,smin,smax,bruit,fbm,os,chaine,oeuf,pave,table,maille,bouge,tourne,suite,place,coupe}from'./sdf.mjs';import{lods,buste,fusionne}from'./commun.mjs';
 const[,,src,out,nom]=process.argv;
-const PROFIL=table([[0,.235,.2],[.05,.245,.205],[.4,.215,.18],[.7,.195,.16],[.92,.183,.142],[1.02,.158,.122],[1.1,.176,.138],[1.25,.187,.135],[1.36,.172,.112],[1.425,.115,.085],[1.47,.066,.066],[1.54,.05,.052]]);
+const PROFIL=table([[0,.235,.2],[.05,.245,.205],[.4,.215,.18],[.7,.195,.16],[.92,.183,.142],[1.02,.158,.122],[1.1,.176,.138],[1.25,.187,.135],[1.36,.172,.112],[1.425,.118,.092],[1.47,.086,.085],[1.54,.076,.078]]);
 /* plis : crêtes rondes, creux étroits */
 const pli=t=>Math.pow(Math.abs(Math.cos(t)),.65);
 export function corps(o){const A=o.bras,ex=[],q=o.graine||0,large=o.large||1;
@@ -27,13 +27,13 @@ export function corps(o){const A=o.bras,ex=[],q=o.graine||0,large=o.large||1;
   let d=r,k=2;const T=(e,c)=>{if(e<d){d=e;k=c}};if(mante)T(mante(x,y,z),3);if(o.ceinture!==0)T(cein(x,y,z),5);if(y>1.05){T(coif(x,y,z),4);if(tete==='bandeau')T(bandeau(x,y,z),5);T(barbe(x,y,z),6)}for(const f of mains)T(f(x,y,z),1);if(y<.25){T(pieds[0](x,y,z),1);T(pieds[1](x,y,z),1);for(let i=0;i<2;i++){T(semelle[i](x,y,z),7);T(lani[i](x,y,z),7)}}for(const[f,c]of ex)T(f(x,y,z),c);if(zone)return k;return d};
  return{F:tout,zone:(x,y,z)=>[tout(x,y,z,1),Math.max(0,Math.sin(Math.atan2(z,x)*(o.raies||14)+bruit(x*3,y*2,z*3)))>.8?1:0]}}
 /* yeux et sourcils : petites pièces posées sur le relief du buste, couleurs nettes sans texture */
-function regard(b){const P=b.pos,I=b.idx,T=[];for(let i=0;i<I.length;i+=3){const t=[I[i]*3,I[i+1]*3,I[i+2]*3];if(t.every(a=>P[a+2]>.08&&P[a+1]>.33&&P[a+1]<.4))T.push(t)}
+function regard(b,g){const P=b.pos,I=b.idx,T=[];for(let i=0;i<I.length;i+=3){const t=[I[i]*3,I[i+1]*3,I[i+2]*3];if(t.every(a=>P[a+2]>.08&&P[a+1]>.33&&P[a+1]<.4))T.push(t)}
  const prof=(x,y)=>{let m=0;for(const[a,c,d]of T){const D=(P[c]-P[a])*(P[d+1]-P[a+1])-(P[d]-P[a])*(P[c+1]-P[a+1]);if(!D)continue;const u=((x-P[a])*(P[d+1]-P[a+1])-(P[d]-P[a])*(y-P[a+1]))/D,v=((P[c]-P[a])*(y-P[a+1])-(x-P[a])*(P[c+1]-P[a+1]))/D;if(u>=-1e-6&&v>=-1e-6&&u+v<=1.000001)m=Math.max(m,P[a+2]+u*(P[c+2]-P[a+2])+v*(P[d+2]-P[a+2]))}return m};
  const piece=(nx,ny,pt,zone,e)=>{const pos=[],nor=[],col=[],idx=[],n=nx+1;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const[x,y]=pt(i/nx,j/ny),h=.0015,z=prof(x,y),a=(prof(x-h,y)-prof(x+h,y))/2/h,c=(prof(x,y-h)-prof(x,y+h))/2/h,l=H(a,c,1);pos.push(x,y,z+e);nor.push(a/l,c/l,1/l);col.push(zone(x,y)/16,1,0);if(i<nx&&j<ny){const q=j*n+i;idx.push(q,q+1,q+n+1,q,q+n+1,q+n)}}const m={pos:new Float32Array(pos),nor:new Float32Array(nor),col:new Float32Array(col),idx:new Uint32Array(idx)};if(pt(1,0)[0]<pt(0,0)[0])for(let i=0;i<m.idx.length;i+=3){const t=m.idx[i];m.idx[i]=m.idx[i+1];m.idx[i+1]=t}return m};
- return[1,-1].flatMap(k=>[piece(26,9,(u,v)=>{const s=u*2-1;return[k*(.0318+.0112*s),.3592-.0008*s+(v*2-1)*.0046*Math.sqrt(Math.max(0,1-s*s))]},(x,y)=>H(Math.abs(x)-.0312,y-.3597)<.0045?10:11,.0005),
-  piece(16,3,(u,v)=>[k*(.0115+.036*u),.3795+.0065*Math.sin(u*2.5)-.0075*u*u+(v-.5)*.0062*Math.pow(Math.sin(PI*Math.min(1,.18+u*.8)),.6)],()=>6,.0009)])}
+ return[1,-1].flatMap(k=>[piece([28,20,12][g],[10,8,5][g],(u,v)=>{const s=u*2-1;return[k*(.0318+.0112*s),.3592-.0008*s+(v*2-1)*.0046*Math.sqrt(Math.max(0,1-s*s))]},(x,y)=>H(Math.abs(x)-.0312,y-.3597)<.0045?10:11,.0005),
+  piece([16,10,6][g],2,(u,v)=>[k*(.0115+.036*u),.3795+.0065*Math.sin(u*2.5)-.0075*u*u+(v-.5)*.0062*Math.pow(Math.sin(PI*Math.min(1,.18+u*.8)),.6)],()=>6,.0009)])}
 /* visage repris du buste numérisé (Poly Haven, CC0), sans le socle ni les épaules */
-export function visage(o={}){const b=buste(src),f=suite(tourne('y',o.t||.0),([x,y,z])=>[x*.9*(o.l||1),(y-.355)*.93,(z-.0)*.93],tourne('x',o.p||0),place(0,1.592,o.z||0));return bouge(fusionne([coupe(b,p=>p[1]>.165&&(!o.v||p[1]<.41)&&(p[1]>.262||H(p[0],p[2]+.01)<.077||p[1]>.215&&p[2]>.045),p=>o.nu?0:p[1]>.418-Math.max(0,.055-p[2])*1.15&&!(p[1]<.36&&p[2]>-.02)?6:1),...regard(b)]),f)}
+export function visage(o={}){const b=buste(src),f=suite(tourne('y',o.t||.0),([x,y,z])=>[x*.9*(o.l||1),(y-.355)*.93,(z-.0)*.93],tourne('x',o.p||0),place(0,1.592,o.z||0));return bouge(o.yeux!=null?fusionne(regard(b,o.yeux)):coupe(b,p=>p[1]>.165&&(p[1]>.247||p[2]>.045)&&(!o.v||p[1]<.41)&&(p[1]>.3||H(p[0],p[2]+.01)<(p[1]>.215?.082:.075)||p[1]>.215&&p[2]>.045),p=>o.nu?0:p[1]>.418-Math.max(0,.055-p[2])*1.15&&!(p[1]<.36&&p[2]>-.02)?6:1),f)}
 const bol=(c,r)=>(x,y,z)=>{const d=H(x-c[0],(y-c[1])*1.25,z-c[2]);return smax(Math.abs(d-r)-.004,y-c[1],.004)*.8},jarre=(c,s)=>{const P=table([[0,.03,.03],[.05,.075,.075],[.2,.135,.135],[.3,.12,.12],[.36,.055,.055],[.42,.048,.048],[.45,.062,.062]]);return(x,y,z)=>{const Y=(y-c[1])/s,r=H(x-c[0],z-c[2])/s;const an=Math.min(...[1,-1].map(k=>{const X=((x-c[0])*k)/s-.09;return H(H(X,Y-.35)-.045,(z-c[2])/s)-.01}));return Math.min(smax((r-PZ(P,Y))*.8,Math.max(-Y,Y-.45),.01),smax(-(r-PZ(P,Y))-.02,an,.005))*s}};const PZ=(P,Y)=>P(borne(Y,0,.45))[0];
 const G={
  /* berger ou ancien, appuyé sur un bâton */
@@ -45,6 +45,6 @@ const G={
  femme:{coiffe:'voile',manteau:0,large:.96,graine:13,bras:[{p:[[.155,1.37,-.005],[.26,1.42,.05],[.225,1.6,.06]],ample:.9,main:{d:[-.35,.9,.0],n:[-.9,-.3,0],ferme:.3,pouce:-1}},{p:[[-.155,1.37,-.005],[-.22,1.12,-.01],[-.17,.89,.1]],ample:.7,main:{d:[.1,-.93,.3],n:[1,0,0],ferme:.4,pouce:-1}}],ajout:[[jarre([.215,1.44,-.075],.95),9]]},
  /* femme portant des aromates */
  porteuse:{coiffe:'voile',manteau:'ouvert',large:.95,graine:21,bras:[{p:[[.155,1.37,-.005],[.225,1.12,.05],[.07,1.07,.24]],ample:1,main:{d:[-.85,.05,.5],n:[-.2,.9,-.3],ferme:.6,pouce:1}},{p:[[-.155,1.37,-.005],[-.225,1.12,.05],[-.05,1.05,.23]],ample:1,main:{d:[.85,.0,.5],n:[.2,.9,-.3],ferme:.6,pouce:-1}}],ajout:[[(x,y,z)=>oeuf([.01,1.16,.255],[.1,.075,.075])(x,y,z)*.85-.006*pli(Math.atan2(x,z-.25)*6+y*9)-.004*bruit(x*30,y*30,z*30),4]]}};
-if(nom&&G[nom]){const o=G[nom],c=corps(o),h=+process.env.PAS||.0042,t=Date.now(),m=maille(c.F,[[-.42,-.02,-.3],[.42,1.98,.5]],h,c.zone,.75),v=visage({v:nom!=='pretre',l:/fem|por/.test(nom)?.92:1,p:nom==='porteuse'?.2:.04,z:nom==='porteuse'?.012:.004});
+if(nom&&G[nom]){const o=G[nom],c=corps(o),h=+process.env.PAS||.0042,t=Date.now(),m=maille(c.F,[[-.42,-.02,-.3],[.42,1.98,.5]],h,c.zone,.75),ov={v:nom!=='pretre',l:/fem|por/.test(nom)?.92:1,p:nom==='porteuse'?.2:.04,z:nom==='porteuse'?.012:.004},v=visage(ov);
  /* regard : iris sombre posé sur l'œil du buste */
- console.log(nom,m.idx.length/3|0,'triangles sculptés',Date.now()-t,'ms');lods(out,nom,fusionne([m,v]),[56000,16000,4000],[.0015,.006,.03])}
+ console.log(nom,m.idx.length/3|0,'triangles sculptés',Date.now()-t,'ms');lods(out,nom,fusionne([m,v]),[56000,16000,9000],[.0015,.006,.03],i=>visage({...ov,yeux:i}))}
