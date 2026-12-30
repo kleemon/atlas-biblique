@@ -243,3 +243,7 @@ body.plein header,body.plein #tete{display:none!important}body.plein #corps{padd
 @media(max-width:640px){.bplein span{display:none}}
 
 body.roman #corps{overflow-anchor:none}#debr{max-width:36em;margin:0 auto}#debr:not(:empty){padding:20px 0 0}
+/* Septante dans la concordance grecque */
+.corpus{margin:10px 0 14px}.corpus button{padding:6px;line-height:1.25}.corpus small{display:block;font-size:13px;font-weight:400}
+.liv.eq{grid-template-columns:minmax(9em,1.3fr) 1fr 2.8em}.liv.eq b{font:19px Alegreya,"Noto Serif Hebrew",serif}.liv.eq small{color:var(--doux);font-size:14px}
+.res .giguet{font-style:italic}#sep{margin:10px 0}#sep .ori{font:21px/1.6 Alegreya,serif;margin:6px 0}
