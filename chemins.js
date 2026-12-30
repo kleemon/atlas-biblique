@@ -29,7 +29,10 @@ export function creer(donnees){
   if(droit){const Q=[R[0]];for(let i=0;i<R.length-1;){let j=R.length-1;while(j>i+1&&droit(R[i],R[j])>(cu[j]-cu[i])*1.005)j--;Q.push(R[j]);i=j}R=Q}
   for(let n=0;n<1&&R.length>2;n++){const Q=[R[0]];for(let i=0;i<R.length-1;i++){const a=R[i],b=R[i+1];if(i)Q.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25]);if(i<R.length-2)Q.push([a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75])}Q.push(R[R.length-1]);R=Q}
   return R.map(q=>[+q[0].toFixed(tol>.01?3:4),+q[1].toFixed(tol>.01?3:4)])}
- return{chemin(a,b,via=[],mer=0){const Q=[a,...(mer?via:via.map(cale)),b];let R=[a];for(let i=1;i<Q.length;i++)R=R.concat(tronc(Q[i-1],Q[i],mer).slice(1));return R}}}
+ /* la mer traversée au départ d'Égypte : on y entre par la rive ouest, on en sort par la rive est, tout droit. [lieu, ouest, est] pour chaque emplacement proposé */
+ const RIVES=[[[29.89,32.54],[29.89,32.455],[29.89,32.65]],[[30.338,32.378],[30.338,32.275],[30.338,32.485]],[[30.578,32.289],[30.578,32.25],[30.578,32.33]],[[30.717,32.333],[30.717,32.29],[30.717,32.375]],[[28.75,34.75],[28.75,34.64],[28.75,34.865]],[[31.043,32.546],[31.043,32.5],[31.043,32.59]]];
+ const rive=([y,x])=>RIVES.find(r=>Math.hypot(r[0][0]-y,r[0][1]-x)<.01);
+ return{chemin(a,b,via=[],mer=0){const ra=rive(a),rb=rive(b),Q=[ra?ra[2]:a,...(mer?via:via.map(cale)),rb?rb[1]:b];let R=ra?[a,Q[0]]:[a];for(let i=1;i<Q.length;i++)R=R.concat(tronc(Q[i-1],Q[i],mer).slice(1));if(rb)R.push(b);return R}}}
 /* dans le navigateur */
 let prets=null;
 export const charge=()=>prets??=Promise.all(Object.entries(DEF).map(async([k,d])=>{const m=new Image;m.src=`img/${k}.png`;await m.decode();const c=document.createElement('canvas');c.width=d.w;c.height=d.h;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(m,0,0);const D=x.getImageData(0,0,d.w,d.h).data,v=new Uint8Array(d.w*d.h);for(let i=0;i<v.length;i++)v[i]=D[i*4];return[k,v]})).then(L=>creer(Object.fromEntries(L))).catch(e=>{prets=null;throw e});
