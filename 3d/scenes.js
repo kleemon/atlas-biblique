@@ -1,10 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=c06ea0e5';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=c06ea0e5';
-import{herode}from'./herode.js?v=c06ea0e5';
-import{capernaum}from'./capernaum.js?v=c06ea0e5';
-import{bethesda}from'./bethesda.js?v=c06ea0e5';
-import*as O from'./objets.js?v=c06ea0e5';
+import{C}from'./outils.js?v=827c1f75';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=827c1f75';
+import{herode}from'./herode.js?v=827c1f75';
+import{capernaum}from'./capernaum.js?v=827c1f75';
+import{bethesda}from'./bethesda.js?v=827c1f75';
+import{navire}from'./navire.js?v=827c1f75';
+import*as O from'./objets.js?v=827c1f75';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -110,6 +111,22 @@ export const SCENES=[
  sait:'Les fouilles ont dégagé des maisons de basalte autour de cours, des fours, des moulins, des pressoirs et des hameçons. Un mur de basalte daté du Ier siècle se trouve sous la synagogue de calcaire que l\'on visite aujourd\'hui. La coque de la barque est conservée au musée de Ginosar.',
  sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
  src:[['Simon Peter in Capernaum, Brigham Young University','https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village'],['La barque de Galilée, Wikipédia (en)','https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat'],['Capernaum, Wikipédia (en)','https://en.wikipedia.org/wiki/Capernaum'],['La synagogue de Capernaüm, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/synagogue-where-jesus-preached-found-at-capernaum/']]},
+{id:'bateau-de-paul',besoin:["homme","ancien","femme","homme~","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
+ vue:v(-30,13,33,-1,3.2,0),vueO:v(-9,17,17,0,-1,0),max:230,
+ t:'Le navire d\'Alexandrie qui emmène Paul prisonnier vers Rome. Après quatorze jours de tempête, il est ancré par l\'arrière devant une côte que personne ne reconnaît : Malte.',
+ d:[['À bord','276 personnes','Actes 27.37'],['Coque','sans mesure dans le texte','42 × 11 m'],['Fond de la mer','20 puis 15 brasses','environ 37 puis 28 m'],['Ancres jetées','4, depuis la poupe','Actes 27.29']],
+ pts:[
+ {n:'Les ancres de la poupe',pied:[18.4,.7,2],p:v(19.4,3.9,0),vue:v(31,7.5,13,18,2.6,0),r:[43,26,28,28],t:'On ancre d\'habitude par la proue. Ici, l\'arrière est retenu : la proue reste tournée vers la terre, prête à y courir au lever du jour.'},
+ {n:'Les câbles autour de la coque',pied:[-6.4,3.9,2],p:v(-6.2,1.7,5.4),vue:v(-9,5.4,17,-4.5,1,5),r:[43,26,16,16],t:'Des câbles passés sous le navire serrent les planches que les vagues écartent. Luc parle seulement de « moyens de secours » pour ceindre le navire.'},
+ {n:'Paul et le pain',pied:[-6.3,2.7,2],p:v(-6.8,4,-.3),vue:v(-4.2,5,5.4,-6.8,3,0),ferme:1,r:[43,26,32,35],t:'Personne n\'a vraiment mangé depuis quatorze jours. Paul prend du pain, remercie Dieu devant tous et le rompt.'},
+ {n:'Le blé jeté à la mer',pied:[5,-2.6,2],p:v(6.8,3.7,-3.3),vue:v(3.5,8.4,-15.5,5.6,2.4,-3),ferme:1,r:[43,26,37,37],t:'L\'Égypte nourrissait Rome. Plus le navire est léger, plus il s\'approchera du rivage avant de toucher le fond.'},
+ {n:'La cale',pied:[1.2,.2,-2.4],p:v(3.4,.4,0),vue:v(-3,9.5,6.5,2.4,-1.6,0),dans:1,r:[43,26,17,17],t:'Le reste de la cargaison : des sacs de blé et des amphores. Une partie a déjà été jetée.'},
+ {n:'La voile de proue',pied:[-14.6,.2,2],p:v(-22.3,9.4,0),vue:v(-33,8,12,-21,6.4,0),r:[43,26,39,39],t:'Une petite voile à l\'avant, qui aide à diriger le navire. « Hisser la voile de proue » la montre comme au verset 40.'},
+ {n:'Les deux gouvernails',pied:[14.4,1.5,4.46],p:v(15.6,4.3,5),vue:v(24,5.5,14,16,2,4),r:[43,26,39,39],t:'Pas de gouvernail central à l\'époque, mais deux grandes rames, une de chaque côté. On les attache quand le navire est à l\'ancre.'},
+ {n:'La chaloupe',pied:[-9.3,3.2,2],p:v(-15,1.6,27),vue:v(-20,6,16,-15,0,27),r:[43,26,29,31],t:'Des marins veulent s\'enfuir avec elle. Les soldats coupent ses cordes et la laissent partir.'}],
+ sait:'Le récit de Luc est l\'un des plus précis de l\'Antiquité sur la navigation. L\'épave de la Madrague de Giens, un navire marchand romain, mesure environ 40 m. Lucien décrit un navire à blé d\'Alexandrie d\'environ 55 m, l\'Isis. De nombreux jas d\'ancre romains en plomb ont été trouvés à Malte.',
+ sup:'La taille et la forme de ce navire, sa cabine, ses couleurs, son col de cygne et la place de chaque personne. Des jas de plomb trouvés à Malte ont été attribués à ce naufrage, sans preuve. Le lieu exact reste débattu, et la côte est imaginée.',
+ src:[['Épave de la Madrague de Giens, Wikipédia (en)','https://en.wikipedia.org/wiki/Madrague_de_Giens_(shipwreck)'],['L\'Isis, Wikipédia (en)','https://en.wikipedia.org/wiki/Isis_(ship)'],['Ancres anciennes de Malte et Gozo, Université de Malte','https://www.um.edu.mt/library/oar/handle/123456789/25824']]},
 {id:'arche-de-l-alliance',besoin:["pretre","cherubin-genoux"],g:'Objets',n:'L\'arche de l\'alliance',s:'Le coffre et ses deux chérubins',ciel:'salle',fait:objet(O.archeAlliance,3,-1.9,-.6,.9),vue:v(1.5,1.45,2.5,-.1,.62,0),max:9,
  t:'Un coffre de bois couvert d\'or, fermé par un couvercle d\'or, le propitiatoire. Deux chérubins s\'y font face.',
  d:[['Longueur','2,5 coudées','1,12 m'],['Largeur et hauteur','1,5 coudée','0,67 m']],
