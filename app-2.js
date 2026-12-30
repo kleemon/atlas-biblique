@@ -318,6 +318,17 @@ let media='photo';
 /* case i d'une planche carrée n x n, recadrée en 4:3 ou montrée entière */
 const decoupe=(el,u,n,i,entier)=>{const k=entier?1:.75;el.style.backgroundImage=`url(img/${u}.${/^[PS]/.test(u)?'webp':'jpg'})`;el.style.backgroundSize=`${n*100}% ${n/k*100}%`;el.style.backgroundPosition=`${i%n/(n-1)*100}% ${((i/n|0)+(1-k)/2)/(n-k)*100}%`};
 const fondP=(el,s,e)=>decoupe(el,'P'+s.photo.p[0],2,s.photo.p[1],e),fondF=(el,s,e)=>decoupe(el,'S'+s.sat[0],2,s.sat[1],e),fondL=(el,p,e)=>decoupe(el,'q'+p.img[3][0],5,p.img[3][1],e);
+/* nom hébreu ou grec du lieu et numéro de Strong, avec la forme du verset quand on vient du texte */
+let NLX,xLu=null;
+async function nomOrigine(id){
+ const x=xLu?.id===id?xLu.x:null,el=$('#nomo');if(!el)return;
+ try{const[N,S]=await Promise.all([NLX??=js('noms-lieux.json').catch(e=>{NLX=null;throw e}),strongs()]);if(!el.isConnected)return;
+  let L=(N[id]||[]).map(k=>S.get(k)).filter(Boolean),ici='';if(!L.length)return el.remove();
+  const bl=(s,f)=>{const he=s.id[0]==='H';return`<button class="nomo" data-st="${s.id}"><span class="o" lang="${he?'he':'grc'}">${esc(f||s.m)}</span><span><i>${esc(s.t)}</i><br><small>${he?'Hébreu':'Grec'}, Strong ${s.id}, ${s.n.toLocaleString('fr')} emploi${s.n>1?'s':''}</small></span></button>`};
+  if(x!=null){await oris(gdu(loc(x)[0]));if(!el.isConnected)return;const h=x<off[39][0]?'H':'G',M=mots0(x),A=L.filter(s=>s.id[0]===h&&M.some(m=>h+m[1]===s.id));if(A.length){const[b,c,v]=loc(x);ici=`<p class="note">Dans ${refT(b,c,v)} : ${M.filter(m=>A.some(s=>h+m[1]===s.id)).map(m=>`<b lang="${h==='H'?'he':'grc'}">${esc(m[0].replace(/[,.;·:]+$/,''))}</b>`).join(' ')}</p>`;L=[...A,...L.filter(s=>!A.includes(s))]}}
+  el.innerHTML=`<h3>Nom dans le texte original</h3>${ici}${L.map(s=>bl(s)).join('')}<p class="note">Touchez un nom pour ouvrir sa fiche Strong.</p>`;
+ }catch(e){console.error(e);el.innerHTML='<p class="note">Le nom original n\'a pas pu être chargé.</p>'}
+}
 function fiche(id,slug){
  const p=PID[id],s=slug&&SITES[slug],F=$('#fiche'),neuf=F.hidden;F.hidden=false;const refs=p.r,sc=p.c[0]?.[2]||0;
  const dep=s&&choix(slug)!=null,LL=dep?posL(slug):s?s.ll:p.c[0]?.slice(0,2),grand=!s&&/region|natural|water|river|valley|mountain/.test(p.t),pays=LL&&quelle('actuel',LL),tribu=LL&&p.r[0]<23145&&quelle('tribus',LL);
@@ -327,14 +338,16 @@ function fiche(id,slug){
  F.innerHTML=`<button id="ffermer">Fermer</button>${s?`<button class="media" data-z="${slug}" aria-label="Agrandir l'image">${ph&&media==='photo'?'':'<span class="mire"></span>'}</button>`:p.img?.[3]?`<button class="media" data-zl="${id}" aria-label="Agrandir la photo"></button>`:''}
  <div class="corpsf">${s?`${ph?`<div class="seg" style="margin-top:0"><button data-md="photo" aria-pressed="${media==='photo'}">Photo</button><button data-md="sat" aria-pressed="${media==='sat'}">Satellite</button></div>`:''}<p class="note">${ph&&media==='photo'?`${esc(ph.d)}. <a href="${esc(ph.u)}">${esc(ph.c)}, Wikimedia Commons</a>, ${esc(LIC(ph.l))}, image recadrée.`:`${dep?'Vue du point d\'origine, et non de l\'emplacement choisi. ':''}Vue satellite du ${dateF(s.sat[2])}, 5,6 km de côté. Données Copernicus Sentinel modifiées.`}${lien&&!ph?` <a href="${esc(lien[0])}">Photo du lieu sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))}).`:''}</p>`:p.img?.[3]?`<p class="note"><a href="${esc(p.img[0])}">${esc(p.img[1]||'Auteur sur la page')}, Wikimedia Commons</a>, ${esc(LIC(p.img[2]))}, image recadrée.</p>`:'<div style="height:44px"></div>'}
  ${LL?lienG(LL,grand?9:15):''}<h2>${esc(s?s.n:p.n)}</h2><p>${esc(s?s.m:(TYPES[p.t]||'Lieu'))}<br>Localisation <span class="cert ${cert}">${cert}</span>${(n=>n>1?`, ${n-1} autre${n>2?'s':''} emplacement${n>2?'s':''} proposé${n>2?'s':''}`:'')(s&&OPT[id]?.length||p.c.length)}${pays&&!s?`<br>Pays actuel : ${esc(pays[0])}`:''}${tribu?`<br>Territoire de tribu : ${esc(tribu[0])}`:''}${ETEND[id]?'<br>Étendue approximative dessinée en jaune sur la carte':''}</p>
+ <div id="nomo"></div>
  ${EN3D[slug]?`<button class="bt fort" data-t3="${EN3D[slug]}">Voir en 3D</button>`:''}
  ${s?`<h3>Ce que montre l'archéologie</h3><p>${esc(s.a)}</p>${s.new?`<p class="neuf">${esc(s.new)}</p>`:''}${s.d?`<h3>Ce qui reste discuté</h3><p>${esc(s.d)}</p>`:''}`:`<p class="note">Pas encore de fiche archéologique pour ce lieu. La localisation vient d'OpenBible.info, qui compare les avis de nombreux atlas et dictionnaires.</p>${lien&&!p.img[3]?`<p><a href="${esc(lien[0])}">Photo sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))})</p>`:''}`}
   ${s&&OPT[id]?`<h3>Emplacements proposés</h3>${E.mode==='voyage'?'<p class="note">Choisissez-en un pour déplacer le lieu et redessiner le voyage. Rien n\'est enregistré.</p>':''}<ul class="opt">${OPT[id].map((o,n)=>{const x=`${esc(o[0])}${pct(o)?`, ${pct(o)}`:''}`,or=o[2]&&map.distance([o[2],o[3]],s.ll)<1500,ici=o[2]&&map.distance([o[2],o[3]],LL)<1500;return`<li>${E.mode==='voyage'&&o[2]?`<button data-ox="${n}" data-ok="${slug}" aria-pressed="${!!ici}">${x}${or?' <small>(tracé d\'origine)</small>':''}</button>`:x+(or?' <b>(retenu ici)</b>':'')}</li>`}).join('')}</ul><p class="note">Indices d'OpenBible.info arrondis. Ils résument l'avis des ouvrages consultés et servent surtout à comparer les options entre elles.</p>`:''}${objetsLieu(id).length?`<h3>Objets trouvés ici</h3>${rangO(objetsLieu(id))}`:''}${blocG('Personnages passés ici',gensLieu(id))}<h3>Dans le texte</h3><div class="puces">${refs.slice(0,8).map(n=>{const[b,c,v]=loc(n);return`<button data-g="${n}">${refT(b,c,v)}</button>`}).join('')}</div>${refs.length>8?`<button class="bt" data-cl="${id}">Voir les ${refs.length} versets</button>`:''}
  ${(MEME[id]||[]).length>1?`<h3>Au même point sur la carte</h3><div class="puces">${MEME[id].filter(x=>x.id!==id).map(x=>`<button data-l="${x.id}">${esc(x.n)}</button>`).join('')}</div>`:''}
  <h3>Sources</h3><ul>${s?s.src.map(x=>`<li><a href="${esc(x[1])}">${esc(x[0])}</a></li>`).join(''):''}<li><a href="https://www.openbible.info/geo/ancient/${p.id}">OpenBible.info, dossier de localisation</a></li></ul>${s&&!s.src.length?'<p class="note">Cette notice est une synthèse de connaissances générales. Aucune source propre au site n\'a encore été vérifiée.</p>':''}</div>`;
- if(!s&&p.img?.[3])fondL(F.querySelector('.media'),p);if(s)(ph&&media==='photo'?fondP:fondF)(F.querySelector('.media'),s);F.scrollTop=0;if(neuf&&innerWidth>1080)setTimeout(()=>map.invalidateSize(),0);
+ if(!s&&p.img?.[3])fondL(F.querySelector('.media'),p);if(s)(ph&&media==='photo'?fondP:fondF)(F.querySelector('.media'),s);F.scrollTop=0;nomOrigine(id);if(neuf&&innerWidth>1080)setTimeout(()=>map.invalidateSize(),0);
 }
 $('#fiche').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||gestesG(b))return;
+ if(b.dataset.st){fermeSiPetit();return motO(b.dataset.st)}
  if(b.id==='ffermer'){$('#fiche').hidden=true;E.lieu=null;cAlt.clearLayers();if(E.mode==='voyage'){const k=V().stops[E.i].s;E.lieu=site(k).id;E.slug=k;if(OPT[E.lieu])autres(E.lieu,posL(k))}map.invalidateSize();return}
  if(b.dataset.md){media=b.dataset.md;return fiche(E.lieu,SLUG[E.lieu]===undefined?null:(E.mode==='voyage'?E.slug:SLUG[E.lieu]))}
  if(b.dataset.o)return objet(b.dataset.o);if(b.dataset.l)return ouvre(b.dataset.l);
@@ -439,7 +452,7 @@ $('#corps').addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(gestesR(d.a)||gestesG(b))return;if(d.o)return objet(d.o);if(d.a==='lobj')return objet(null);if(d.zo){const o=OK[d.zo],z=$('#zimg');z.style.cssText='';z.innerHTML=`<img src="${esc(srcO(o))}" alt="">`;$('#zleg').textContent=`${o.n}. ${o.ph.c}${o.ph.q?'':', Wikimedia Commons'}, ${o.ph.l}`;$('#zoom').showModal();return}if(d.par!=null)return recit(+d.par);if(d.a==='plusl'){E.nl=99;return liens()}if(d.a==='cadrel'){if(E.pl?.length)cadre([...E.pl,...marques.map(m=>m.m.getLatLng())],8);return}
  if(d.voy){stop();E.j=VOY.findIndex(v=>v.id===d.voy);E.i=0;mode('voyage')}
- else if(d.l){stop();ouvre(d.l)}
+ else if(d.l){stop();const vv=b.classList.contains('pl')&&b.closest('#corps [id^="v"]');xLu=vv&&/^v\d+$/.test(vv.id)?{id:d.l,x:glob(E.b,E.c,+vv.id.slice(1))}:null;ouvre(d.l)}
  else if(d.v){stop();E.nl=6;defil=$('#corps').scrollTop;E.ouv=E.ouv===+d.v?null:+d.v;if(E.ouv==null){const y=defil;texte().then(()=>$('#corps').scrollTop=y)}else texte()}
  else if(d.corp){E.corp=d.corp;E.filtre=E.f2=null;E.n=60;E.y0=$('#corps').scrollTop;index(true)}
  else if(d.s)motO(d.s)
