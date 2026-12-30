@@ -1,0 +1,21 @@
+/* mode 3D */
+#trois{position:absolute;inset:0;z-index:3;background:#17323c;overflow:hidden}
+#trois canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0;cursor:grab}#trois canvas:active{cursor:grabbing}
+#t-att{position:absolute;left:0;right:0;top:45%;margin:0;text-align:center;color:#fff;font-size:18px;pointer-events:none}
+#t-rep{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#t-rep button{position:absolute;left:-15px;top:-15px;display:flex;align-items:center;gap:6px;height:30px;padding:0;pointer-events:auto;white-space:nowrap;color:#fff}
+#t-rep button.g{left:auto;right:calc(100% - 15px);flex-direction:row-reverse}
+#t-rep i,.t-pts i{flex:none;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#fff;color:#132a33;font:700 14px/1 "Alegreya Sans",sans-serif;box-shadow:0 1px 5px #0008}
+#t-rep span{font-weight:700;font-size:15px;line-height:1;padding:5px 8px;border-radius:5px;background:#0f3949d9}
+#t-rep button[aria-pressed=true] i{background:#ffd66b}#t-rep button:hover span{background:#0f3949}
+#t-cmd{position:absolute;left:10px;right:10px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+#t-cmd button{pointer-events:auto;min-height:44px;padding:0 14px;border-radius:6px;background:#fff;color:#132a33;font-weight:700;box-shadow:0 1px 5px #0006}
+#t-cmd button[aria-pressed=true]{background:#17495b;color:#fff}
+.t-pts{list-style:none;padding:0;margin:4px 0}.t-pts li{border-bottom:1px solid var(--trait)}
+.t-pts li>button{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;text-align:left;font-weight:500}
+.t-pts li>button:hover,.t-pts [aria-expanded=true]{color:var(--vif)}.t-pts i{background:var(--teinte);color:var(--ink);box-shadow:none}.t-pts [aria-expanded=true]{font-weight:700}.t-pts [aria-expanded=true] i{background:#ffd66b;color:#132a33}
+.t-pts li>div{padding:0 0 14px 36px}.t-pts li>div>p{margin:2px 0 8px}
+.t-dim{width:100%;border-collapse:collapse}.t-dim th,.t-dim td{text-align:left;font-weight:400;padding:6px 8px 6px 0;border-bottom:1px solid var(--trait);vertical-align:top}.t-dim th{font-weight:700}
+#corps ul a{color:var(--vif);overflow-wrap:anywhere}
+@media(max-width:640px){#t-rep button:not([aria-pressed=true]) span{display:none}#t-cmd{bottom:10px}#t-cmd button{padding:0 10px;font-size:15px;min-height:42px}}
+#t-rep button.m:not(:hover):not([aria-pressed=true]) span{visibility:hidden}

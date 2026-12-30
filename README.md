@@ -14,6 +14,8 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Relief** : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1).
 - **Images satellite** : contient des données Copernicus Sentinel-2 modifiées.
 - **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo. Les images ont été recadrées.
+- **Modèles en 3D** (dossier `3d/`) : dessinés par le code de cet atlas d'après les mesures du texte biblique, sans image ni modèle extérieur. Chaque modèle indique ce qui vient du texte et ce qui est supposé.
+- **three.js** : MIT (`lib/three/`, version 0.187 réduite aux parties utilisées).
 - **Leaflet** : BSD 2 clauses. **Polices Alegreya, Alegreya Sans et Noto Serif Hebrew** : SIL Open Font License.
 
 Les limites des royaumes, tribus et empires sont des tracés simplifiés dessinés pour cet atlas. Les données issues de ces sources gardent leur propre licence.

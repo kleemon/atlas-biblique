@@ -252,6 +252,7 @@ function fiche(id,slug){
  F.innerHTML=`<button id="ffermer">Fermer</button>${s?`<button class="media" data-z="${slug}" aria-label="Agrandir l'image">${ph&&media==='photo'?'':'<span class="mire"></span>'}</button>`:p.img?.[3]?`<button class="media" data-zl="${id}" aria-label="Agrandir la photo"></button>`:''}
  <div class="corpsf">${s?`${ph?`<div class="seg" style="margin-top:0"><button data-md="photo" aria-pressed="${media==='photo'}">Photo</button><button data-md="sat" aria-pressed="${media==='sat'}">Satellite</button></div>`:''}<p class="note">${ph&&media==='photo'?`${esc(ph.d)}. <a href="${esc(ph.u)}">${esc(ph.c)}, Wikimedia Commons</a>, ${esc(LIC(ph.l))}, image recadrée.`:`Vue satellite du ${dateF(s.sat[2])}, 5,6 km de côté. Données Copernicus Sentinel modifiées.`}${lien&&!ph?` <a href="${esc(lien[0])}">Photo du lieu sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))}).`:''}</p>`:p.img?.[3]?`<p class="note"><a href="${esc(p.img[0])}">${esc(p.img[1]||'Auteur sur la page')}, Wikimedia Commons</a>, ${esc(LIC(p.img[2]))}, image recadrée.</p>`:'<div style="height:44px"></div>'}
  ${LL?lienG(LL,grand?9:15):''}<h2>${esc(s?s.n:p.n)}</h2><p>${esc(s?s.m:(TYPES[p.t]||'Lieu'))}<br>Localisation <span class="cert ${cert}">${cert}</span>${p.c.length>1?`, ${p.c.length-1} autre${p.c.length>2?'s':''} emplacement${p.c.length>2?'s':''} proposé${p.c.length>2?'s':''}`:''}${pays&&!s?`<br>Pays actuel : ${esc(pays[0])}`:''}${tribu?`<br>Territoire de tribu : ${esc(tribu[0])}`:''}${ETEND[id]?'<br>Étendue approximative dessinée en jaune sur la carte':''}</p>
+ ${EN3D[slug]?`<button class="bt fort" data-t3="${EN3D[slug]}">Voir en 3D</button>`:''}
  ${s?`<h3>Ce que montre l'archéologie</h3><p>${esc(s.a)}</p>${s.new?`<p class="neuf">${esc(s.new)}</p>`:''}${s.d?`<h3>Ce qui reste discuté</h3><p>${esc(s.d)}</p>`:''}`:`<p class="note">Pas encore de fiche archéologique pour ce lieu. La localisation vient d'OpenBible.info, qui compare les avis de nombreux atlas et dictionnaires.</p>${lien&&!p.img[3]?`<p><a href="${esc(lien[0])}">Photo sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))})</p>`:''}`}
  <h3>Dans le texte</h3><div class="puces">${refs.slice(0,8).map(n=>{const[b,c,v]=loc(n);return`<button data-g="${n}">${refT(b,c,v)}</button>`}).join('')}</div>${refs.length>8?`<button class="bt" data-cl="${id}">Voir les ${refs.length} versets</button>`:''}
  ${(MEME[id]||[]).length>1?`<h3>Au même point sur la carte</h3><div class="puces">${MEME[id].filter(x=>x.id!==id).map(x=>`<button data-l="${x.id}">${esc(x.n)}</button>`).join('')}</div>`:''}
@@ -264,7 +265,7 @@ $('#fiche').addEventListener('click',e=>{const b=e.target.closest('button');if(!
  if(b.dataset.l)return ouvre(b.dataset.l);
  if(b.dataset.zl){const p=PID[b.dataset.zl],z=$('#zimg');z.style.cssText='';z.innerHTML='';fondL(z,p,1);$('#zleg').textContent=`${p.n}. ${p.img[1]||''}, Wikimedia Commons, ${LIC(p.img[2])}`;$('#zoom').showModal()}
  if(b.dataset.z){const s=SITES[b.dataset.z],z=$('#zimg');z.style.cssText='';z.innerHTML='';if(s.photo&&media==='photo'){fondP(z,s,1);$('#zleg').textContent=`${s.photo.d}. ${s.photo.c}, Wikimedia Commons, ${LIC(s.photo.l)}`}else{fondF(z,s,1);z.innerHTML='<span class="mire"></span>';$('#zleg').textContent=`${s.n}, ${s.m}. Sentinel-2, ${dateF(s.sat[2])}. Le cercle marque le point retenu. `;$('#zleg').insertAdjacentHTML('beforeend',lienG(s.ll))}$('#zoom').showModal()}
- if(b.dataset.g)verse(+b.dataset.g);
+ if(b.dataset.g)verse(+b.dataset.g);if(b.dataset.t3){E.s3=b.dataset.t3;return mode('3d')}
  if(b.dataset.cl){E.idx='lieux';E.lieuR=b.dataset.cl;E.filtre=null;E.n=60;mode('index')}});
 $('#tous').onclick=()=>{E.tous=!E.tous;garde();basculeTous()};
 $('#zones').onchange=e=>{E.zone=e.target.value;garde();zones()};
@@ -373,7 +374,7 @@ function motO(id){stop();raz();E.toutF=false;E.strong=id;E.idx=id[0];E.q='';mode
 function cherche(m){stop();E.idx='mots';E.q=m.toLowerCase();E.mot=[E.q];E.filtre=null;E.n=60;mode('index')}
 
 /* ---------- téléphone : la carte occupe l'écran, le texte est dans un volet à trois hauteurs (0 bas, 1 milieu, 2 haut) ---------- */
-const tel=matchMedia('(max-width:640px)'),POS={voyage:1,temps:1,lire:1,par:2,index:2};let pos=1,avant=null,tVolet=0;
+const tel=matchMedia('(max-width:640px)'),POS={voyage:1,temps:1,lire:1,par:2,index:2,'3d':1};let pos=1,avant=null,tVolet=0;
 const hauteurs=()=>{const H=$('main').clientHeight;return[Math.min(H*.4,36+$('#tete').offsetHeight),Math.round(H*.4),H-8]};
 function enVue(){if(!VOY?.length||vol||E.mode!=='voyage'&&!E.lieu)return;const s=E.mode==='voyage'&&V()?site(V().stops[E.i].s):null,ll=s&&(!E.lieu||s.id===E.lieu)?s.ll:PID[E.lieu]?.c[0]?.slice(0,2);if(!ll)return;const o=map.getSize(),p=map.latLngToContainerPoint(ll),bas=o.y-($('#frise').hidden?0:$('#frise').offsetHeight);if(p.x<20||p.x>o.x-20||p.y<60||p.y>bas-20)map.panBy([p.x-o.x/2,p.y-(60+bas)/2],{animate:!doux})}
 function volet(n,garde=true){
@@ -395,24 +396,31 @@ function volet(n,garde=true){
  let H=0;new ResizeObserver(()=>{if(!tel.matches||$('main').classList.contains('tire'))return;const h=hauteurs(),k=h[0]+','+h[2];if(k===H)return;H=k;volet(pos,false)}).observe($('#tete'));
  addEventListener('resize',()=>volet(pos,false));tel.addEventListener('change',()=>volet(pos,false))}
 
+/* ---------- mode 3D : chargé seulement quand on l'ouvre ---------- */
+let M3=null;const EN3D={ararat:'arche-de-noe',sinai:'tabernacle',jerusalem:'temple-de-salomon',golgotha:'tombe'};
+async function trois(){tour++;$('#tete').innerHTML='<h2>Modèles en 3D</h2>';$('#corps').innerHTML='<p class="note">Chargement du mode 3D…</p>';
+ try{M3??=await import('./3d/mode3d.js?v=0cb0d2da');if(E.mode!=='3d')return;await M3.entre({esc,refT,glob,dit,brut,doux,va:id=>{E.s3=id;ecrit();trois()}},E.s3)}
+ catch(e){console.error(e);if(E.mode==='3d')$('#corps').innerHTML=e.message==='webgl'?'<p class="note">Ce navigateur ne peut pas afficher la 3D. Activez l\'accélération graphique ou essayez un autre navigateur.</p>':'<p class="note">Le mode 3D n\'a pas pu être chargé. Rechargez la page.</p>'}}
+
 /* ---------- modes et adresse ---------- */
 function mode(m,go=true,tient=false){
- stop();E.cleV=null;E.tient=false;E.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===m));$('#frise').hidden=m!=='voyage'&&m!=='temps';$('#zones').hidden=$('#tous').hidden=m==='temps';basculeTous();cAlt.clearLayers();
- if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);avant=null;volet(POS[m]);map.invalidateSize();
- if(!go)return;if(m==='par'){ecrit();return recits()}if(m==='voyage')etape(E.i);else if(m==='temps')temps(E.t,{vue:true});else if(m==='lire'){ecrit();texte()}else{ecrit();index()}}
+ stop();E.cleV=null;E.tient=false;E.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===m));$('#frise').hidden=m!=='voyage'&&m!=='temps';$('#zones').hidden=$('#tous').hidden=m==='temps';if(m!=='3d')M3?.quitte();basculeTous();cAlt.clearLayers();
+ if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps'||m==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);avant=null;volet(POS[m]);map.invalidateSize();
+ if(!go)return;if(m==='3d'){ecrit();return trois()}if(m==='par'){ecrit();return recits()}if(m==='voyage')etape(E.i);else if(m==='temps')temps(E.t,{vue:true});else if(m==='lire'){ecrit();texte()}else{ecrit();index()}}
 $('#modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){if(m==='index'&&E.mode==='index')raz();if(m==='par')E.par=null;if(m==='lire')E.v=E.mode==='voyage'?E.v:null;mode(m)}});
 let moi='';
-function ecrit(){moi=E.mode==='par'?(E.par==null?'paralleles':`recit-${E.par+1}`):E.mode==='temps'?`epoque-${E.t+1}`:E.mode==='voyage'?`${V().id}-etape-${E.i+1}`:E.mode==='lire'?`lire-${E.b+1}-${E.c+1}`:E.strong||{H:'hebreu',G:'grec'}[E.idx]||'index';try{history.replaceState(null,'','#'+moi)}catch(e){location.hash=moi}}
+function ecrit(){moi=E.mode==='3d'?'3d'+(E.s3?'-'+E.s3:''):E.mode==='par'?(E.par==null?'paralleles':`recit-${E.par+1}`):E.mode==='temps'?`epoque-${E.t+1}`:E.mode==='voyage'?`${V().id}-etape-${E.i+1}`:E.mode==='lire'?`lire-${E.b+1}-${E.c+1}`:E.strong||{H:'hebreu',G:'grec'}[E.idx]||'index';try{history.replaceState(null,'','#'+moi)}catch(e){location.hash=moi}}
 function lit(){const h=location.hash.slice(1);if(h===moi&&h)return;let m;
  if(m=h.match(/^(.+)-etape-(\d+)$/)){const j=VOY.findIndex(x=>x.id===m[1]);if(j>=0){E.j=j;E.i=Math.min(m[2]-1,VOY[j].stops.length-1)}return mode('voyage')}
  if((m=h.match(/^lire-(\d+)-(\d+)$/))&&grille[m[1]-1]?.[m[2]-1]){E.b=m[1]-1;E.c=m[2]-1;E.v=null;return mode('lire')}
  if(m=h.match(/^epoque-(\d+)$/)){E.t=Math.min(EPO.length,Math.max(1,+m[1]))-1;return mode('temps')}
  if(h==='paralleles'||(m=h.match(/^recit-(\d+)$/))&&PAR[m[1]-1]){E.par=h==='paralleles'?null:m[1]-1;return mode('par')}
  if(/^[HG]\d+$/.test(h))return motO(h);if(h==='hebreu'||h==='grec'){E.idx=h==='grec'?'G':'H';raz();return mode('index')}
+ if(m=h.match(/^3d(?:-([a-z-]+))?$/)){E.s3=m[1]||null;return mode('3d')}
  mode(h==='index'?'index':'voyage')}
 addEventListener('hashchange',lit);
-function versions(){const o=s=>GVER.map(([t,L])=>`<optgroup label="${t}">${L.map(k=>`<option value="${k}" ${k===s?'selected':''}>${VER[k]}</option>`).join('')}</optgroup>`).join('');$('#v1').innerHTML=o(E.v1);$('#v2').innerHTML=o(E.v2);$('#cote').hidden=E.mode==='par'||E.mode==='temps';$('#v2').hidden=!E.duo||$('#cote').hidden;$('#cote').setAttribute('aria-pressed',E.duo);$('main').classList.toggle('duo',E.duo);map.invalidateSize()}
-const relit=()=>{garde();versions();E.mode==='temps'?0:E.mode==='par'?recits():E.mode==='index'?index(true):texte()};
+function versions(){const o=s=>GVER.map(([t,L])=>`<optgroup label="${t}">${L.map(k=>`<option value="${k}" ${k===s?'selected':''}>${VER[k]}</option>`).join('')}</optgroup>`).join('');$('#v1').innerHTML=o(E.v1);$('#v2').innerHTML=o(E.v2);$('#cote').hidden=E.mode==='par'||E.mode==='temps'||E.mode==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('#cote').setAttribute('aria-pressed',E.duo);$('main').classList.toggle('duo',E.duo);map.invalidateSize()}
+const relit=()=>{garde();versions();E.mode==='temps'?0:E.mode==='3d'?M3?.relit():E.mode==='par'?recits():E.mode==='index'?index(true):texte()};
 $('#v1').onchange=e=>{const a=E.v1;E.v1=e.target.value;if(E.v1===E.v2)E.v2=a;relit()};$('#v2').onchange=e=>{const a=E.v2;E.v2=e.target.value;if(E.v1===E.v2)E.v1=a;relit()};$('#cote').onclick=()=>{E.duo=!E.duo;relit()};
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.target.closest?.('#map')||$('#zoom').open)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;if(E.mode==='temps'){stop();temps(E.t+d)}else if(E.mode==='voyage'){stop();etape(E.i+d)}else if(E.mode==='par'){if(PAR[E.par+d]&&E.par!=null)recit(E.par+d)}else if(E.mode==='lire')$(`[data-a=${d>0?'csuiv':'cprec'}]`)?.click()});
 const borne=()=>{map.invalidateSize({pan:!tel.matches});const o=map.getSize();if(!o.x||!o.y)return;const k=Math.max(o.x/2540,o.y/2020),z=Math.ceil((5+Math.log2(k))*2)/2;map.setMinZoom(Math.max(3,Math.min(6,z)))};new ResizeObserver(borne).observe($('#carte'));borne();
