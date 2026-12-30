@@ -9,7 +9,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="lib/leaflet/leaflet.css">
 <link rel="stylesheet" href="lib/polices/polices.css">
-<link rel="preload" as="image" href="img/fond.webp"><link rel="stylesheet" href="style-2.css"></head>
+<link rel="preload" as="image" href="img/fond.webp"><link rel="stylesheet" href="style-2.css?v=6211943e"></head>
 <body>
 <header>
   <h1>Atlas biblique</h1>
@@ -25,9 +25,10 @@
 <main>
   <section id="texte" aria-label="Texte"><div id="tete"></div><div id="corps" tabindex="-1"><p class="note">Chargement du texte…</p></div></section>
   <section id="carte" aria-label="Carte"><div id="map"></div><div id="outils"><button id="tous" aria-pressed="true" hidden>Tous les lieux</button><select id="zones" aria-label="Zones affichées sur la carte" hidden></select><details id="legende" hidden></details></div><div id="frise" hidden></div></section>
+  <div id="poignee" hidden><button data-p="-1">Plus de carte</button><i></i><button data-p="1">Plus de texte</button></div>
   <section id="fiche" aria-label="Fiche du lieu" hidden></section>
 </main>
 <dialog id="zoom" aria-label="Image agrandie"><button id="zfermer">Fermer</button><div id="zimg"></div><p id="zleg"></p></dialog>
 <script src="lib/leaflet/leaflet.js"></script>
-<script src="app-2.js"></script>
+<script src="app-2.js?v=87183c2d"></script>
 </body></html>

@@ -370,10 +370,33 @@ $('#corps').addEventListener('click',e=>{
 function motO(id){stop();raz();E.toutF=false;E.strong=id;E.idx=id[0];E.q='';mode('index')}
 function cherche(m){stop();E.idx='mots';E.q=m.toLowerCase();E.mot=[E.q];E.filtre=null;E.n=60;mode('index')}
 
+/* ---------- téléphone : la carte occupe l'écran, le texte est dans un volet à trois hauteurs (0 bas, 1 milieu, 2 haut) ---------- */
+const tel=matchMedia('(max-width:640px)'),POS={voyage:1,temps:1,lire:1,par:2,index:2};let pos=1,avant=null,tVolet=0;
+const hauteurs=()=>{const H=$('main').clientHeight;return[Math.min(H*.4,36+$('#tete').offsetHeight),Math.round(H*.4),H-8]};
+function enVue(){if(!VOY?.length||vol||E.mode!=='voyage'&&!E.lieu)return;const s=E.mode==='voyage'&&V()?site(V().stops[E.i].s):null,ll=s&&(!E.lieu||s.id===E.lieu)?s.ll:PID[E.lieu]?.c[0]?.slice(0,2);if(!ll)return;const o=map.getSize(),p=map.latLngToContainerPoint(ll),bas=o.y-($('#frise').hidden?0:$('#frise').offsetHeight);if(p.x<20||p.x>o.x-20||p.y<60||p.y>bas-20)map.panBy([p.x-o.x/2,p.y-(60+bas)/2],{animate:!doux})}
+function volet(n,garde=true){
+ const M=$('main'),K=$('#poignee');K.hidden=!tel.matches;if(!tel.matches){M.style.removeProperty('--h');M.style.removeProperty('--c');return}
+ const h=hauteurs(),c=h[Math.min(n,1)],c0=parseFloat(M.style.getPropertyValue('--c'));pos=n;if(garde)POS[E.mode]=n;M.style.setProperty('--h',h[n]+'px');
+ K.children[0].disabled=!n;K.children[2].disabled=n===2;clearTimeout(tVolet);
+ const fin=()=>{M.style.setProperty('--c',c+'px');map.invalidateSize({pan:false});enVue()};
+ /* la carte grandit avant que le volet descende, et rétrécit après qu'il est monté : elle n'est jamais vide */
+ if(c>c0&&!doux)tVolet=setTimeout(fin,240);else fin()}
+{const K=$('#poignee');let g=null,fait=0;
+ K.addEventListener('pointerdown',e=>{g={y:e.clientY,h:$('#poignee').parentNode.clientHeight-K.offsetTop,id:e.pointerId,l:[[e.timeStamp,e.clientY]]}});
+ K.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;if(!g.ok){if(Math.abs(e.clientY-g.y)<6)return;g.ok=1;K.setPointerCapture(g.id);clearTimeout(tVolet);const M=$('main');M.classList.add('tire');M.style.setProperty('--c',hauteurs()[0]+'px');map.invalidateSize({pan:false})}
+  g.l.push([e.timeStamp,e.clientY]);if(g.l.length>5)g.l.shift();const h=hauteurs();$('main').style.setProperty('--h',Math.max(h[0],Math.min(h[2],g.h+g.y-e.clientY))+'px')});
+ const lache=e=>{if(!g||e.pointerId!==g.id)return;const G=g;g=null;if(!G.ok)return;fait=e.timeStamp;$('main').classList.remove('tire');const a=G.l[0],b=G.l.at(-1),v=(a[1]-b[1])/Math.max(1,b[0]-a[0]),x=G.h+G.y-b[1]+v*80,h=hauteurs();avant=null;volet([0,1,2].sort((i,j)=>Math.abs(h[i]-x)-Math.abs(h[j]-x))[0])};
+ K.addEventListener('pointerup',lache);K.addEventListener('pointercancel',lache);
+ K.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||e.timeStamp-fait<300)return;avant=null;volet(Math.max(0,Math.min(2,pos+ +b.dataset.p)))});
+ /* une fiche s'ouvre à mi-hauteur pour garder le lieu visible, puis le volet reprend sa place */
+ new MutationObserver(()=>{if(!tel.matches)return;if(!$('#fiche').hidden){if(pos!==1){avant=pos;volet(1,false)}}else if(avant!=null){const n=avant;avant=null;volet(n,false)}}).observe($('#fiche'),{attributes:true,attributeFilter:['hidden']});
+ let H=0;new ResizeObserver(()=>{if(!tel.matches||$('main').classList.contains('tire'))return;const h=hauteurs(),k=h[0]+','+h[2];if(k===H)return;H=k;volet(pos,false)}).observe($('#tete'));
+ addEventListener('resize',()=>volet(pos,false));tel.addEventListener('change',()=>volet(pos,false))}
+
 /* ---------- modes et adresse ---------- */
 function mode(m,go=true,tient=false){
  stop();E.cleV=null;E.tient=false;E.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===m));$('#frise').hidden=m!=='voyage'&&m!=='temps';$('#zones').hidden=$('#tous').hidden=m==='temps';basculeTous();cAlt.clearLayers();
- if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);map.invalidateSize();
+ if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);avant=null;volet(POS[m]);map.invalidateSize();
  if(!go)return;if(m==='par'){ecrit();return recits()}if(m==='voyage')etape(E.i);else if(m==='temps')temps(E.t,{vue:true});else if(m==='lire'){ecrit();texte()}else{ecrit();index()}}
 $('#modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){if(m==='index'&&E.mode==='index')raz();if(m==='par')E.par=null;if(m==='lire')E.v=E.mode==='voyage'?E.v:null;mode(m)}});
 let moi='';
@@ -390,7 +413,7 @@ function versions(){const o=s=>GVER.map(([t,L])=>`<optgroup label="${t}">${L.map
 const relit=()=>{garde();versions();E.mode==='temps'?0:E.mode==='par'?recits():E.mode==='index'?index(true):texte()};
 $('#v1').onchange=e=>{const a=E.v1;E.v1=e.target.value;if(E.v1===E.v2)E.v2=a;relit()};$('#v2').onchange=e=>{const a=E.v2;E.v2=e.target.value;if(E.v1===E.v2)E.v1=a;relit()};$('#cote').onclick=()=>{E.duo=!E.duo;relit()};
 addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.target.closest?.('#map')||$('#zoom').open)return;const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;if(E.mode==='temps'){stop();temps(E.t+d)}else if(E.mode==='voyage'){stop();etape(E.i+d)}else if(E.mode==='par'){if(PAR[E.par+d]&&E.par!=null)recit(E.par+d)}else if(E.mode==='lire')$(`[data-a=${d>0?'csuiv':'cprec'}]`)?.click()});
-const borne=()=>{map.invalidateSize();const o=map.getSize();if(!o.x||!o.y)return;const k=Math.max(o.x/2540,o.y/2020),z=Math.ceil((5+Math.log2(k))*2)/2;map.setMinZoom(Math.max(3,Math.min(6,z)))};new ResizeObserver(borne).observe($('#carte'));borne();
+const borne=()=>{map.invalidateSize({pan:!tel.matches});const o=map.getSize();if(!o.x||!o.y)return;const k=Math.max(o.x/2540,o.y/2020),z=Math.ceil((5+Math.log2(k))*2)/2;map.setMinZoom(Math.max(3,Math.min(6,z)))};new ResizeObserver(borne).observe($('#carte'));borne();
 
 map.setView([37,30],5);versions();
 Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa])=>{EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
