@@ -9,6 +9,7 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Textes bibliques** : domaine public. Louis Segond 1910 (dépôt midvash/bible-data), autres versions (dépôt scrollmapper/bible_databases). La Berean Standard Bible est dans le domaine public depuis le 30 avril 2023.
 - **Mots grecs et hébreux** : STEPBible.org, CC BY 4.0.
 - **Dictionnaire de Strong** : Open Scriptures, CC BY-SA.
+- **Septante grecque** (`data/sept-*.json`) : édition de Swete, projet First1KGreek, copie nathans/lxx-swete, CC BY-SA 4.0. Ces fichiers dérivés gardent la même licence. Mots rattachés aux numéros de Strong grâce aux lemmes de l'Open Scriptures Septuagint Project, CC BY 4.0.
 - **Lieux, étendue des régions, références croisées** : OpenBible.info, CC BY 4.0.
 - **Pays actuels, côtes et fleuves** : Natural Earth, domaine public.
 - **Relief** : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1).
