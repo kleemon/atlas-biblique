@@ -193,3 +193,17 @@ path.vient{animation:vient .4s ease-out}path.part{transition:opacity .4s;opacity
 /* choix d'un autre emplacement */
 .opt:has(button){list-style:none;padding:0}.opt button{width:100%;text-align:left;min-height:44px;padding:8px 12px;border-radius:6px;background:var(--teinte);color:var(--ink);border:2px solid transparent}.opt button:hover{border-color:#8d0a31}.opt button[aria-pressed=true]{border-color:#8d0a31;font-weight:700}
 .modif[hidden]{display:none}.modif{position:absolute;left:10px;z-index:700;display:flex;align-items:center;gap:10px;background:#fff;color:#132a33;border-radius:6px;padding:6px 6px 6px 12px;font:15px/1.25 'Alegreya Sans',sans-serif;box-shadow:0 1px 5px #0006;max-width:calc(100% - 20px)}.modif button{min-height:40px;padding:0 12px;border-radius:5px;background:#17495b;color:#fff;font-weight:700}
+
+/* mode roman */
+.brom{white-space:nowrap}.brom[aria-pressed=true]{background:#ffd66b;color:#132a33}.tailles{display:flex;gap:4px}
+main{position:relative}body.roman #cote,body.roman #v2,body.roman #poignee,body.roman #fiche{display:none!important}
+body.roman #carte{grid-column:2;visibility:hidden}
+body.roman #texte{position:absolute;inset:0;width:auto;height:auto;z-index:8;transition:none}
+body.roman #tete .rang{max-width:720px;margin:0 auto}
+body.roman #corps{padding:0 20px 90px;scrollbar-gutter:stable}
+#livre,#finr{max-width:36em;margin:0 auto;font:var(--gros,19px)/1.65 Alegreya,Georgia,serif}#finr{padding:20px 0}
+.chr h2{font-size:1.9em;text-align:center;margin:1.4em 0 0}.chr h3{font-size:1.15em;font-weight:500;text-align:center;color:var(--doux);margin:2.4em 0 1.2em}.chr h2+h3{margin-top:.8em}
+.chr p{margin:0;text-indent:1.4em;text-align:justify;hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word}.chr h3+p,.chr p.note{text-indent:0}
+.chr.poeme p{text-indent:0;text-align:left;hyphens:manual;white-space:pre-line;margin:0 0 .75em;padding-left:1em}
+.chr .ici{background:var(--surl);box-shadow:0 0 0 2px var(--surl);border-radius:2px}
+@media(max-width:640px){body.roman #tete .rang{gap:6px}body.roman #tete [data-a=cprec],body.roman #tete [data-a=csuiv]{display:none}.brom span{display:none}.brom{text-transform:capitalize;padding:0 9px}#tete .rang:has(.brom) select{flex-basis:60px;padding:0 4px}#tete .rang:has(.brom){flex-wrap:nowrap;gap:6px}#tete .rang:has(.brom) #sc{flex:0 0 58px!important}.tailles .bt{min-width:40px;padding:0}.chr p{text-align:left}}
