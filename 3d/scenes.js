@@ -1,8 +1,9 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=dd808ad9';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=dd808ad9';
-import{herode}from'./herode.js?v=dd808ad9';
-import*as O from'./objets.js?v=dd808ad9';
+import{C}from'./outils.js?v=3566fb0a';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=3566fb0a';
+import{herode}from'./herode.js?v=3566fb0a';
+import{capernaum}from'./capernaum.js?v=3566fb0a';
+import*as O from'./objets.js?v=3566fb0a';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -76,6 +77,22 @@ export const SCENES=[
  sait:'Sous le Saint-Sépulcre se trouve une ancienne carrière avec des tombes juives du Ier siècle. Amos Kloner a compté les pierres rondes : elles deviennent courantes surtout après cette époque.',
  sup:'Les dimensions, la forme de la chambre, la banquette sous un arc plutôt qu\'un simple banc, et le jardin.',
  src:[['Did a Rolling Stone Close Jesus\' Tomb?, Amos Kloner, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/did-a-rolling-stone-close-jesus-tomb/']]},
+{id:'capernaum',besoin:["ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'jour',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
+ vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
+ t:'Un village de maisons basses en basalte noir, au bord du lac de Galilée. Jésus s\'y est installé au début de son activité, et Matthieu l\'appelle « sa ville ».',
+ d:[['Barque','8,20 × 2,30 m','bord à 1,30 m'],['Grande pièce','environ 7 m de côté','maison dite de Pierre'],['Synagogue','environ 24 × 18 m','mur de basalte daté du Ier siècle'],['Village','1 000 à 1 500 habitants','le long du rivage']],
+ pts:[
+ {n:'Le rivage',pied:[1.2,24.2],p:v(-4.5,.2,24),vue:v(4.5,3.4,33,-3,-.2,22),r:[40,0,15,19],t:'C\'est ici que se passent les appels des premiers disciples. On tire les barques au sec, on lave les filets et on les raccommode.'},
+ {n:'La barque de Galilée',pied:[8.6,31.5,-.5],p:v(5.4,.3,33.4),vue:v(12.6,3.4,38,5,-.3,33),r:[41,4,1,2],t:'Une coque de cette taille a été retrouvée dans la vase du lac en 1986, près de Ginosar. Elle date d\'entre le Ier siècle avant et le Ier siècle après Jésus-Christ.'},
+ {n:'La pêche au filet',pied:[-16.3,37,-.5],p:v(-18.3,-.4,62),vue:v(-8,4,73,-18.3,-.4,62),r:[41,4,3,6],t:'Deux barques remontent le même filet, comme dans le récit de la pêche abondante.'},
+ {n:'Le poste de péage',pied:[20.4,20],p:v(21.5,1.2,16.5),vue:v(17.6,2.6,23,21.5,.8,16.6),r:[40,1,12,13],t:'Capernaüm se trouvait près d\'une frontière. Lévi, assis au bureau des taxes, y est appelé par Jésus.'},
+ {n:'La cour des maisons',pied:[1.5,-1.2,.05],p:v(-2,.9,-3.4),vue:v(5,6.4,3,-1.6,0,-3.4),dans:1,r:[40,0,28,30],t:'Plusieurs familles parentes vivent autour de la même cour. On y cuit le pain, on y moud le grain et on y range les réserves.'},
+ {n:'La maison dite de Pierre',pied:[5.3,6.3,.05],p:v(7.35,1.5,3.4),vue:v(3.3,7.6,8.8,7.4,1.2,3.3),dans:1,r:[40,1,2,4],t:'La tradition place ici la maison de Pierre. La scène montre l\'homme paralysé que quatre porteurs descendent par une ouverture faite dans le toit.'},
+ {n:'Le toit',pied:[10.1,3.45,3.3],p:v(7.4,3.4,3.4),vue:v(12.6,7.4,9,7.3,3,3.4),ferme:1,r:[40,1,3,3],t:'Un escalier de pierre monte de la cour. Des poutres et des roseaux portent une couche de terre battue : on peut y creuser un trou, puis le reboucher.'},
+ {n:'La synagogue',pied:[1.6,-31.6,.56],p:v(0,1.6,-40.5),vue:v(5.5,4.6,-30.4,-.6,1.2,-42),dans:1,r:[40,0,20,21],t:'Jésus enseigne ici le jour du sabbat. Jean y situe aussi le discours sur le pain de vie (Jean 6.59).'}],
+ sait:'Les fouilles ont dégagé des maisons de basalte autour de cours, des fours, des moulins, des pressoirs et des hameçons. Un mur de basalte daté du Ier siècle se trouve sous la synagogue de calcaire que l\'on visite aujourd\'hui. La coque de la barque est conservée au musée de Ginosar.',
+ sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
+ src:[['Simon Peter in Capernaum, Brigham Young University','https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village'],['La barque de Galilée, Wikipédia (en)','https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat'],['Capernaum, Wikipédia (en)','https://en.wikipedia.org/wiki/Capernaum'],['La synagogue de Capernaüm, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/synagogue-where-jesus-preached-found-at-capernaum/']]},
 {id:'arche-de-l-alliance',besoin:["pretre","cherubin-genoux"],g:'Objets',n:'L\'arche de l\'alliance',s:'Le coffre et ses deux chérubins',ciel:'salle',fait:objet(O.archeAlliance,3,-1.9,-.6,.9),vue:v(1.5,1.45,2.5,-.1,.62,0),max:9,
  t:'Un coffre de bois couvert d\'or, fermé par un couvercle d\'or, le propitiatoire. Deux chérubins s\'y font face.',
  d:[['Longueur','2,5 coudées','1,12 m'],['Largeur et hauteur','1,5 coudée','0,67 m']],

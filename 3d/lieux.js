@@ -1,11 +1,11 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=dd808ad9';
-import{interieur}from'./matieres.js?v=dd808ad9';
-import*as O from'./objets.js?v=dd808ad9';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=3566fb0a';
+import{interieur}from'./matieres.js?v=3566fb0a';
+import*as O from'./objets.js?v=3566fb0a';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
-function garnit(l,h,o){const r=alea(o.g||3),n=k=>Math.round(k*Q.veg),R0=o.r0||0,R1=o.r1||60,pt=()=>{for(let i=0;i<9;i++){const a=r()*6.283,R=R0+(R1-R0)*Math.pow(r(),o.p||.8),x=(o.cx||0)+Math.cos(a)*R,z=(o.cz||0)+Math.sin(a)*R;if(o.libre(x,z))return[x,z]}return null};
+export function garnit(l,h,o){const r=alea(o.g||3),n=k=>Math.round(k*Q.veg),R0=o.r0||0,R1=o.r1||60,pt=()=>{for(let i=0;i<9;i++){const a=r()*6.283,R=R0+(R1-R0)*Math.pow(r(),o.p||.8),x=(o.cx||0)+Math.cos(a)*R,z=(o.cz||0)+Math.sin(a)*R;if(o.libre(x,z))return[x,z]}return null};
  for(let i=0;i<n(o.pierres||0);i++){const p=pt();if(!p)continue;const s=.25+Math.pow(r(),5)*(o.gros||4);l.seme(M.rocher(),'rocher-'+'ab'[i%2],[p[0],h(...p)-.13*s,p[1],(r()-.5)*.22,r()*6.3,(r()-.5)*.22,s]);if(s>1.4)l.pilier(.2*s,.25*s,p[0],h(...p),p[1])}
  for(let i=0;i<n(o.herbes||0);i++){const p=pt();if(!p)continue;const s=.7+.7*r();l.seme(o.sec&&r()<o.sec?M.herbeS():M.herbe(),'herbe-'+'abcde'[i%5],[p[0],h(...p)-.02,p[1],0,r()*6.3,0,s])}
  for(let i=0;i<n(o.buissons||0);i++){const p=pt();if(!p)continue;const s=.35+.6*r();for(let k=0;k<3;k++)l.seme(M.feuille(),'buisson-'+'abcd'[(i+k)%4],[p[0]+(r()-.5)*.3*s,h(...p)+.12*s,p[1]+(r()-.5)*.3*s,(r()-.5)*.5,r()*6.3,(r()-.5)*.5,s])}
