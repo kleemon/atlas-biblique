@@ -247,3 +247,9 @@ body.roman #corps{overflow-anchor:none}#debr{max-width:36em;margin:0 auto}#debr:
 .corpus{margin:10px 0 14px}.corpus button{padding:6px;line-height:1.25}.corpus small{display:block;font-size:13px;font-weight:400}
 .liv.eq{grid-template-columns:minmax(9em,1.3fr) 1fr 2.8em}.liv.eq b{font:19px Alegreya,"Noto Serif Hebrew",serif}.liv.eq small{color:var(--doux);font-size:14px}
 .res .giguet{font-style:italic}#sep{margin:10px 0}#sep .ori{font:21px/1.6 Alegreya,serif;margin:6px 0}
+/* carte du mot original, dans la lecture */
+#motc{position:fixed;z-index:1500;background:var(--bg);color:inherit;border:1px solid var(--trait);border-radius:12px;box-shadow:0 8px 30px #0005;padding:12px 14px;max-height:70vh;overflow:auto}#motc[hidden]{display:none}
+#motc p{margin:0 0 8px}#motc .mt{padding-right:40px;font-weight:700}#motc .mx{position:absolute;top:4px;right:4px;width:40px;height:40px;font-size:24px;border-radius:8px}#motc .mx:hover{background:var(--surl)}
+#motc .mo{font:30px/1.3 Alegreya,"Noto Serif Hebrew",serif}#motc .ml{font-size:15px;color:var(--doux)}#motc .ml b{font:19px Alegreya,"Noto Serif Hebrew",serif}#motc .ms{font-size:17px}
+#motc .ma{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}#motc .ma .bt{margin:0}#motc .fort{background:var(--mer);color:#fff;font-weight:700}#motc .mq{text-decoration:underline;padding:4px 2px}#motc .mq span{font:18px Alegreya,"Noto Serif Hebrew",serif}#motc p:last-child,#motc .ma:last-child{margin-bottom:0}
+.w.lie{background:var(--surl);box-shadow:0 0 0 2px var(--surl);border-radius:3px}
