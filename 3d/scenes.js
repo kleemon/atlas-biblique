@@ -1,10 +1,10 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=eb792edb';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=eb792edb';
-import{herode}from'./herode.js?v=eb792edb';
-import{capernaum}from'./capernaum.js?v=eb792edb';
-import{bethesda}from'./bethesda.js?v=eb792edb';
-import*as O from'./objets.js?v=eb792edb';
+import{C}from'./outils.js?v=c7e15085';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=c7e15085';
+import{herode}from'./herode.js?v=c7e15085';
+import{capernaum}from'./capernaum.js?v=c7e15085';
+import{bethesda}from'./bethesda.js?v=c7e15085';
+import*as O from'./objets.js?v=c7e15085';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -84,7 +84,7 @@ export const SCENES=[
  d:[['Ensemble des bassins','environ 96 m de long','50 à 67 m de large selon le côté'],['Digue','environ 6 m de large','entre les deux bassins'],['Profondeur','environ 13 m','surtout remplie d\'eau de pluie'],['Portiques','cinq','quatre côtés et la digue']],
  pts:[
  {n:'Les cinq portiques',pied:[-6,55],p:v(0,7.6,50.5),vue:v(14,12,82,0,2,40),r:[42,4,1,1],t:'Pendant longtemps, on n\'a pas compris comment une piscine pouvait avoir cinq portiques. Les deux bassins l\'expliquent : un portique sur chaque côté, et un cinquième sur la digue du milieu.'},
- {n:'L\'homme malade',pied:[-29.7,20.9],p:v(-30.9,1.3,18),vue:v(-29.15,2.15,22.4,-30.6,.85,17.6),r:[42,4,4,8],t:'Il est malade depuis trente-huit ans, et personne ne l\'aide à descendre dans l\'eau. Jésus lui dit de se lever, de prendre son lit et de marcher.'},
+ {n:'L\'homme malade',pied:[-29.7,20.9],p:v(-31.1,.7,18),vue:v(-29.15,2.15,22.4,-30.6,.85,17.6),r:[42,4,4,8],t:'Il est malade depuis trente-huit ans, et personne ne l\'aide à descendre dans l\'eau. Jésus lui dit de se lever, de prendre son lit et de marcher.'},
  {n:'Les malades',pied:[-29.6,38],p:v(-31,1.8,33),vue:v(-28.4,2.6,46,-31,1,30),r:[42,4,2,3],t:'Des aveugles, des boiteux et des paralysés attendent à l\'ombre. La phrase sur l\'ange qui agite l\'eau manque dans les plus anciens manuscrits de Jean.'},
  {n:'Les marches',pied:[-23.6,24,-1.3],p:v(-20,-1.2,30),vue:v(-6,6,42,-21,-2,26),r:[42,4,6,6],t:'De larges marches, coupées de paliers, descendent dans le bassin du sud. On pouvait s\'y arrêter à la hauteur voulue, selon le niveau de l\'eau.'},
  {n:'Le bassin du nord',pied:[2,-1.6],p:v(0,-1.8,-23),vue:v(20,10,6,0,-2.4,-24),t:'Le plus ancien des deux. Ce réservoir recueillait l\'eau de pluie de la vallée et alimentait le bassin du sud.'},

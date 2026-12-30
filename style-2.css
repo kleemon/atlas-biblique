@@ -219,3 +219,14 @@ body.roman #corps{padding:0 20px 90px;scrollbar-gutter:stable}
 #qr [aria-selected=true]{background:var(--teinte);box-shadow:inset 3px 0 var(--vif)}@media(hover:hover){#qr [role=option]:hover{background:var(--teinte)}}#qr .qplus{min-height:40px;padding:0 10px;color:var(--vif);font-weight:700}
 @media(max-width:1300px){#rech span{display:none}#rech{padding:0 9px}}@media(max-width:1500px){body:has(main.duo) :is(#rech span,.ver label){display:none}body:has(main.duo) #rech{padding:0 9px}body:has(main.duo) .ver select{max-width:165px}}
 @media(max-width:640px){#cherche{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0}.chh{padding:8px}#qr{padding:0 6px 24px}.ver #rech{order:9;padding:0 9px}}
+
+/* personnages */
+.arbre{display:flex;flex-direction:column;align-items:stretch;margin:4px 0 12px}.gen{padding:8px 10px;border:1px solid var(--trait);border-radius:8px;text-align:center}.gen .puces{justify-content:center;margin:4px 0 0;align-items:center}.gen small{color:var(--doux);font-size:14px}.gen+.gen{margin-top:16px;position:relative}.gen+.gen::before{content:"";position:absolute;left:50%;top:-17px;height:17px;border-left:2px solid var(--doux)}
+.gen.moi{border:2px solid var(--mer2);background:var(--teinte)}.gen.moi b{font:700 20px Alegreya,Georgia,serif}.gen.moi .puces button{background:var(--bg)}.libre{padding:4px 8px;font-size:15px;color:var(--doux)}
+.mom{margin:4px 0 12px;padding-left:22px}.mom li{margin:0 0 10px}.mom .puces{margin:4px 0 0}.mom .li{background:none;border:1px solid var(--trait)}.gens b{font-size:17px}.gens button{justify-content:flex-start}
+#modes button *{pointer-events:none}.ct{display:none}
+@media(max-width:1360px){nav button{padding:0 10px}}
+@media(max-width:640px){.lg{display:none}.ct{display:inline}#modes button{padding:0 2px}}
+@media(max-height:500px) and (min-width:641px){.lg{display:none}.ct{display:inline}#modes button{padding:0 6px;font-size:15px}.ver{gap:5px}.ver select{max-width:118px}#rech{padding:0 7px}}
+@media(max-width:1500px){body:has(main.duo) :is(.ver label,#rech span){display:none}body:has(main.duo) #modes button{padding:0 7px}body:has(main.duo) .ver select{max-width:150px}}
+@media(max-width:1400px){#rech span{display:none}#rech{padding:0 9px}}
