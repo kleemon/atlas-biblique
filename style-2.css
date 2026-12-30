@@ -209,3 +209,13 @@ body.roman #corps{padding:0 20px 90px;scrollbar-gutter:stable}
 @media(max-width:640px){body.roman #tete .rang{gap:6px}body.roman #tete [data-a=cprec],body.roman #tete [data-a=csuiv]{display:none}.brom span{display:none}.brom{text-transform:capitalize;padding:0 9px}#tete .rang:has(.brom) select{flex-basis:60px;padding:0 4px}#tete .rang:has(.brom){flex-wrap:nowrap;gap:6px}#tete .rang:has(.brom) #sc{flex:0 0 58px!important}.tailles .bt{min-width:40px;padding:0}.chr p{text-align:left}}
 .bche{white-space:nowrap}.bche[aria-pressed=true]{background:#ffd66b;color:#132a33}
 @media(max-width:640px){.bche span{display:none}#tete .rang:has(.bche){flex-wrap:nowrap}#tete .rang:has(.bche) select{min-width:0}}
+
+/* recherche unique */
+#rech{display:inline-flex;align-items:center;gap:7px;padding:0 12px;white-space:nowrap;flex:none}
+#cherche{width:min(94vw,660px);margin:min(9vh,80px) auto auto;max-height:min(80vh,760px);overflow:hidden}#cherche[open]{display:flex;flex-direction:column}
+.chh{flex:none;display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--trait)}#qg{flex:1;min-height:46px;font-size:18px;padding:0 12px;border:2px solid var(--trait);border-radius:8px;background:var(--bg);color:var(--ink)}#qx{min-height:46px;padding:0 12px;color:var(--vif);font-weight:700}
+#qr{overflow-y:auto;overscroll-behavior:contain;padding:0 12px 14px}#qr h3{font-size:15px;color:var(--doux);margin:14px 0 4px;padding:0 10px}
+#qr [role=option]{display:block;width:100%;text-align:left;min-height:44px;padding:6px 10px;border-radius:7px;line-height:1.3}#qr [role=option] b{display:block;font-size:17px}#qr [role=option] span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;color:var(--doux);font-size:15px}
+#qr [aria-selected=true]{background:var(--teinte);box-shadow:inset 3px 0 var(--vif)}@media(hover:hover){#qr [role=option]:hover{background:var(--teinte)}}#qr .qplus{min-height:40px;padding:0 10px;color:var(--vif);font-weight:700}
+@media(max-width:1300px){#rech span{display:none}#rech{padding:0 9px}}@media(max-width:1500px){body:has(main.duo) :is(#rech span,.ver label){display:none}body:has(main.duo) #rech{padding:0 9px}body:has(main.duo) .ver select{max-width:165px}}
+@media(max-width:640px){#cherche{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border-radius:0}.chh{padding:8px}#qr{padding:0 6px 24px}.ver #rech{order:9;padding:0 9px}}
