@@ -207,3 +207,5 @@ body.roman #corps{padding:0 20px 90px;scrollbar-gutter:stable}
 .chr.poeme p{text-indent:0;text-align:left;hyphens:manual;white-space:pre-line;margin:0 0 .75em;padding-left:1em}
 .chr .ici{background:var(--surl);box-shadow:0 0 0 2px var(--surl);border-radius:2px}
 @media(max-width:640px){body.roman #tete .rang{gap:6px}body.roman #tete [data-a=cprec],body.roman #tete [data-a=csuiv]{display:none}.brom span{display:none}.brom{text-transform:capitalize;padding:0 9px}#tete .rang:has(.brom) select{flex-basis:60px;padding:0 4px}#tete .rang:has(.brom){flex-wrap:nowrap;gap:6px}#tete .rang:has(.brom) #sc{flex:0 0 58px!important}.tailles .bt{min-width:40px;padding:0}.chr p{text-align:left}}
+.bche{white-space:nowrap}.bche[aria-pressed=true]{background:#ffd66b;color:#132a33}
+@media(max-width:640px){.bche span{display:none}#tete .rang:has(.bche){flex-wrap:nowrap}#tete .rang:has(.bche) select{min-width:0}}
