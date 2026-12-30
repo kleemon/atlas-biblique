@@ -1,8 +1,8 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=56718a46';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=56718a46';
-import{herode}from'./herode.js?v=56718a46';
-import*as O from'./objets.js?v=56718a46';
+import{C}from'./outils.js?v=86946435';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=86946435';
+import{herode}from'./herode.js?v=86946435';
+import*as O from'./objets.js?v=86946435';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -58,7 +58,7 @@ export const SCENES=[
  t:'La Genèse décrit une caisse plus qu\'un navire : ni proue, ni voile, ni gouvernail. Elle donne trois mesures, trois étages, une porte sur le côté et une ouverture en haut.',
  d:[['Longueur','300 coudées','135 m'],['Largeur','50 coudées','22,5 m'],['Hauteur','30 coudées','13,5 m']],
  pts:[{n:'La porte',pied:[14.6,22],p:v(13.5,5,11.8),vue:v(20,2.4,33,13.5,3,11),r:[0,5,15,15],t:'Une seule porte, « sur le côté ». Les personnes à côté donnent l\'échelle.'},
-  {n:'La fenêtre d\'une coudée',pied:[-14,27],p:v(-14,13.6,11.6),vue:v(-22,15,31,-14,12.8,11),r:[0,5,15,15],ferme:1,t:'Le mot hébreu, tsohar, est rare et son sens discuté : ouverture, lucarne ou toit. Elle est montrée ici comme un jour continu sous le toit.'},
+  {n:'La fenêtre d\'une coudée',pied:[-14,27],p:v(-14,13.5,11.8),vue:v(-22,15,31,-14,12.8,11),r:[0,5,15,15],ferme:1,t:'Le mot hébreu, tsohar, est rare et son sens discuté : ouverture, lucarne ou toit. Elle est montrée ici comme un jour continu sous le toit.'},
   {n:'Les trois étages',pied:[13.4,-1.7,0.2],p:v(-8,7,8),vue:v(-2,9,34,-4,6.5,0),dans:1,r:[0,5,15,15],t:'Chaque étage a dix coudées de haut, soit 4,50 m, si on divise la hauteur en trois parts égales.'},
   {n:'Les cellules',pied:[22,0,0.2],p:v(30,2.4,6),vue:v(27,3.4,19,31,1.8,3),dans:1,r:[0,5,13,13],t:'Le texte parle de cellules, littéralement de « nids ». Leur nombre et leur taille sont supposés.'},
   {n:'Les eaux baissent',pied:[60,27],p:v(66,15,-11),vue:v(118,30,58,20,2,-10),r:[0,7,3,4],t:'L\'arche s\'arrête sur « les montagnes d\'Ararat », au pluriel, puis les sommets apparaissent.'}],

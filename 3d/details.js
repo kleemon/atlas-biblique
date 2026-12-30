@@ -1,7 +1,7 @@
 /* Explications affichées quand on clique sur un élément d'un modèle. Pour chacun : n nom, q ce que c'est, u à quoi il sert,
    s source ou part supposée, r passage [livre, chapitre, premier et dernier verset, comptés depuis 0], b boîtes [x0,y0,z0,x1,y1,z1] en mètres.
    La plus petite boîte qui contient le point touché l'emporte. g : partie générale (sol, mur) ; i : place des pastilles. */
-import{C}from'./outils.js?v=56718a46';
+import{C}from'./outils.js?v=86946435';
 const bo=(x,y,z,a,h,c=a)=>[x-a,y,z-c,x+a,y+h,z+c],deux=f=>[-1,1].map(f),pl=(L,f)=>L.map(f),de=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const MI='Mishna, Middot ',JO='Flavius Josèphe, ';
 const YF=6*C,YI=13.5*C,YP=16*C,YS=22*C,XM=148.5*C,AX=38*C,RO=214.9,ES=z=>153+27*(250-z)/483;
@@ -109,8 +109,8 @@ const NOE=[
 {n:'La porte',q:'La seule porte que le texte mentionne, « sur le côté ».',u:'Tous entrent par là. Dieu lui-même la ferme derrière Noé, dit le récit.',s:'Genèse 6 et 7. Sa taille est supposée.',r:[0,6,15,15],b:[[11.1,0,10.9,15.9,4.4,12.4],[15.7,.1,11.5,20.1,4.1,12.7]]},
 {n:'La passerelle',q:'Un plan incliné en bois.',u:'Elle permet aux gens et aux bêtes de monter.',s:'Supposée : le texte n\'en parle pas.',b:[[11.6,-.4,12.4,15.4,.5,21]]},
 {n:'La poix',g:1,q:'Un enduit noir, étalé sur le bois au dedans et au dehors.',u:'Il empêche l\'eau d\'entrer. Au Proche-Orient, on protégeait ainsi les bateaux avec du bitume.',s:'Genèse 6.',r:[0,5,13,13],b:[...deux(s=>[-68.2,-.1,s*11.6-.6,68.2,12.9,s*11.6+.6]),...deux(s=>[s*67.9-.6,-.1,-12,s*67.9+.6,12.9,12])],i:[[8,2,11.9],[19,2,11.9]]},
-{n:'L\'ouverture d\'une coudée',q:'Un jour laissé en haut des murs, sous le toit.',u:'Il laisse passer l\'air et la lumière.',s:'Genèse 6. Le mot hébreu, tsohar, est rare et son sens discuté.',r:[0,5,15,15],b:deux(s=>[-68,12.95,s*11.25-.8,68,13.55,s*11.25+.8])},
-{n:'Le toit',g:1,q:'Une couverture de bois.',u:'Après le déluge, Noé enlève « la couverture de l\'arche » et voit que la terre sèche.',s:'Genèse 8. Sa forme est supposée.',r:[0,7,12,12],b:[[-70,13.4,-13.6,70,17.5,13.6]]},
+{n:'L\'ouverture d\'une coudée',q:'Un jour laissé en haut des murs, sous le toit.',u:'Il laisse passer l\'air et la lumière.',s:'Genèse 6. Le mot hébreu, tsohar, est rare et son sens discuté.',r:[0,5,15,15],b:deux(s=>[-68.2,13.2,s*11.42-.5,68.2,13.75,s*11.42+.5]).concat(deux(s=>[s*67.67-.5,13.2,-11.9,s*67.67+.5,13.75,11.9]))},
+{n:'Le toit',g:1,q:'Une couverture de bois à deux pentes, portée par les murs et par une charpente.',u:'Après le déluge, Noé enlève « la couverture de l\'arche » et voit que la terre sèche.',s:'Genèse 8. Sa forme est supposée.',r:[0,7,12,12],b:[[-70,13.72,-13.6,70,17.5,13.6]]},
 {n:'Les cellules',q:'Des compartiments de bois. Le mot hébreu veut dire « nids ».',u:'Ils séparent les animaux et gardent les réserves.',s:'Genèse 6. Leur nombre et leur taille sont supposés.',r:[0,5,13,13],b:[0,1,2].flatMap(f=>deux(s=>[-67,.2+f*4.5,s>0?3.35:-10.9,67,3.9+f*4.5,s>0?10.9:-3.35]))},
 {n:'Les mangeoires',q:'Des auges de bois garnies de paille.',u:'Noé doit emporter la nourriture de sa famille et des bêtes.',s:'Genèse 6. Leur forme est supposée.',r:[0,5,20,20],b:[0,1].flatMap(f=>deux(s=>[-67,.13+f*4.5,s*3.75-.28,67,.85+f*4.5,s*3.75+.28]))},
 {n:'Les escaliers',q:'Des marches droites, dans l\'allée centrale.',u:'Elles relient les trois étages.',s:'Le texte donne trois étages, mais pas d\'escalier.',r:[0,5,15,15],b:[[1.9,.2,-1.1,10.6,5.9,1.1],[-20.1,4.7,-1.1,-11.4,10.4,1.1]]},
