@@ -1,134 +1,100 @@
-/* Outils du mode 3D : tirages reproductibles, matières dessinées par le code, assemblage de formes. Unités : mètres. */
-import * as T from '../lib/three/three.min.js';
-export {T};
+/* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
+import*as T from'../lib/three/three.min.js';
+import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js';
+export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
-export const C=.45;
+export const C=.45;const PI=Math.PI;
 export const alea=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
-const lisse=t=>t*t*(3-2*t),borne=(x,a=0,b=1)=>x<a?a:x>b?b:x;
+const lisse=t=>t*t*(3-2*t);export const borne=(x,a=0,b=1)=>x<a?a:x>b?b:x,mele=(a,b,t)=>a+(b-a)*t;
 export const pente=(a,b,x)=>lisse(borne((x-a)/(b-a)));
-
-/* bruit de valeur qui se répète tous les px, py : les textures se raccordent */
 function grille(px,py,graine){const r=alea(graine),g=new Float32Array(px*py);for(let i=0;i<g.length;i++)g[i]=r();
  return(x,y)=>{const X=Math.floor(x),Y=Math.floor(y),u=lisse(x-X),v=lisse(y-Y),a=((X%px)+px)%px,b=((Y%py)+py)%py,c=(a+1)%px,d=(b+1)%py;return(g[b*px+a]*(1-u)+g[b*px+c]*u)*(1-v)+(g[d*px+a]*(1-u)+g[d*px+c]*u)*v}}
-/* somme d'octaves, entre 0 et 1, sur un carré unité */
-export function fbm(px,py,graine,oct=5){const G=[];let s=0;for(let o=0;o<oct;o++){G.push([grille(px<<o,py<<o,graine+o*17),px<<o,py<<o,.5**o]);s+=.5**o}return(x,y)=>{let t=0;for(const[g,a,b,k]of G)t+=g(x*a,y*b)*k;return t/s}}
-/* bruit pour les terrains : ne se répète qu'au bout de 64 mailles */
-export function relief(graine,oct=5){const G=[];let s=0;for(let o=0;o<oct;o++){G.push([grille(64,64,graine+o*31),2**o,.5**o]);s+=.5**o}return(x,y)=>{let t=0;for(const[g,f,k]of G)t+=g(x*f+o7*f,y*f)*k;return t/s}}
-const o7=.37;
-
-/* ---------- matières ---------- */
-const N=512,FAITES=new Map();
-function toile(n,peint,couleur){const c=document.createElement('canvas');c.width=c.height=n;peint(c.getContext('2d',{willReadFrequently:true}),n);const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(couleur)t.colorSpace=T.SRGBColorSpace;return t}
-/* f(x,y) renvoie [r,g,b,hauteur], x et y entre 0 et 1 */
-function parPoint(f){const A=new Uint8ClampedArray(N*N*4),B=new Uint8ClampedArray(N*N*4);for(let j=0,k=0;j<N;j++)for(let i=0;i<N;i++,k+=4){const p=f(i/N,j/N);A[k]=p[0];A[k+1]=p[1];A[k+2]=p[2];B[k]=B[k+1]=B[k+2]=p[3]*255;A[k+3]=B[k+3]=255}
- const pose=D=>(x)=>x.putImageData(new ImageData(D,N,N),0,0);return{map:toile(N,pose(A),true),bumpMap:toile(N,pose(B),false)}}
-function mat(nom,m,fait){let x=FAITES.get(nom);if(!x){x=new T.MeshStandardMaterial(fait());x.userData.m=m;x.userData.garde=true;FAITES.set(nom,x)}return x}
-const teinte=(c,k)=>[c[0]*k,c[1]*k,c[2]*k];
-
-/* planches horizontales de largeur 1/n */
-const planches=(c,n,graine,contraste=.35)=>()=>{const g=fbm(3,64,graine,4),h=fbm(4,4,graine+5,3),r=alea(graine),ton=[...Array(n)].map(()=>.82+r()*.32),dec=[...Array(n)].map(()=>r());
- return{...parPoint((x,y)=>{const v=y*n,i=Math.floor(v)%n,f=v-Math.floor(v),bord=Math.min(f,1-f)*n/n,joint=pente(0,.045,bord),bout=pente(0,.004,Math.abs(((x+dec[i])%1)-.5)),gr=g(x+dec[i],y),k=ton[i]*(1-contraste/2+contraste*gr)*(.9+.2*h(x,y))*(.3+.7*joint)*(.45+.55*bout);return[...teinte(c,k),(.35+.5*gr)*joint*bout]}),bumpScale:2.2,roughness:.86}};
-/* pierres de taille : rangs réguliers, joints fins, bordure en retrait */
-const taille=(c,rangs,graine,marge=.07)=>()=>{const g=fbm(8,8,graine,5),r=alea(graine),P=[];for(let i=0;i<rangs;i++){const L=[0];let x=0;while(x<1){x+=.22+r()*.2;if(x>.86)x=1;L.push(x)}P.push({L,d:r(),t:L.map(()=>.86+r()*.2)})}
- return{...parPoint((x,y)=>{const v=y*rangs,i=Math.floor(v)%rangs,f=v-Math.floor(v),R=P[i],u=(x+R.d)%1;let j=0;while(R.L[j+1]<=u)j++;const bx=Math.min(u-R.L[j],R.L[j+1]-u)*rangs,by=Math.min(f,1-f),b=Math.min(bx,by),joint=pente(.004,.022,b),bosse=pente(marge*.75,marge,b),n=g(x,y);return[...teinte(c,R.t[j]*(.78+.36*n)*(.5+.5*joint)*(.96+.04*bosse)),joint*(.45+.18*bosse+.32*n*(.4+.6*bosse))]}),bumpScale:2.6,roughness:.93}};
-const grain=(c1,c2,p,graine,b=2,rough=.96)=>()=>{const g=fbm(p,p,graine,p>12?4:6),h=fbm(32,32,graine+9,3);return{...parPoint((x,y)=>{const n=g(x,y),k=pente(.3,.7,n),d=.86+.28*h(x,y);return[(c1[0]+(c2[0]-c1[0])*k)*d,(c1[1]+(c2[1]-c1[1])*k)*d,(c1[2]+(c2[2]-c1[2])*k)*d,.6*n+.4*h(x,y)]}),bumpScale:b,roughness:rough}};
-const metal=(c,graine,rough,b=.5)=>()=>{const g=fbm(24,24,graine,3),h=fbm(4,4,graine+3,4);return{...parPoint((x,y)=>{const n=g(x,y),m=h(x,y);return[...teinte(c,.86+.2*m),.5*n+.3*m]}),bumpScale:b,metalness:1,roughness:rough}};
-const tissu=(c,graine,b=.45)=>()=>{const h=fbm(6,6,graine,4),f=fbm(64,8,graine+4,2);return{...parPoint((x,y)=>{const w=.5+.25*Math.sin(x*N*Math.PI/2)+.25*Math.sin(y*N*Math.PI/2);return[...teinte(c,(.84+.2*h(x,y))*(.93+.07*w)*(.95+.1*f(x,y))),.5*w+.3*f(x,y)]}),bumpScale:b,roughness:.95,side:T.DoubleSide}};
-/* chérubin stylisé : deux grandes ailes levées, une robe, une tête */
-function ange(x,cx,cy,s,coul){x.save();x.translate(cx,cy);x.scale(s,s);x.strokeStyle=x.fillStyle=coul;x.lineCap='round';x.beginPath();x.arc(0,-.3,.075,0,7);x.fill();x.beginPath();x.moveTo(-.075,-.2);x.lineTo(.075,-.2);x.lineTo(.06,.05);x.lineTo(.15,.5);x.lineTo(-.15,.5);x.lineTo(-.06,.05);x.fill();
- for(const k of[-1,1]){x.lineWidth=.04;x.beginPath();x.moveTo(k*.08,-.15);x.quadraticCurveTo(k*.2,-.5,k*.46,-.48);x.stroke();x.lineWidth=.03;for(let i=0;i<8;i++){const t=i/7,a=k*(.12+.33*t),b=-.24-.24*Math.sqrt(t);x.beginPath();x.moveTo(a,b);x.quadraticCurveTo(a+k*.04,b+.2,k*(.15+.33*t),b+.36-.1*t);x.stroke()}}x.restore()}
-function palme(x,cx,cy,s,coul){x.save();x.translate(cx,cy);x.scale(s,s);x.strokeStyle=coul;x.lineCap='round';x.lineWidth=.06;x.beginPath();x.moveTo(0,.5);x.lineTo(0,-.15);x.stroke();x.lineWidth=.035;for(const k of[-1,1])for(let i=0;i<5;i++){x.beginPath();x.moveTo(0,-.15);x.quadraticCurveTo(k*(.12+i*.05),-.5+i*.1,k*(.12+i*.075),-.36+i*.13);x.stroke()}x.restore()}
-function fleur(x,cx,cy,r,coul){x.fillStyle=coul;for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.ellipse(cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6,r*.42,r*.18,a,0,7);x.fill()}x.beginPath();x.arc(cx,cy,r*.2,0,7);x.fill()}
-const BLEU='#24408f',POURPRE='#6a2464',CRAMOISI='#a3202c',FIL='#e2b95a';
-const brode=(anges)=>()=>{const map=toile(1024,(x,n)=>{const B=[BLEU,POURPRE,CRAMOISI,POURPRE];x.fillStyle=BLEU;x.fillRect(0,0,n,n);const h=n/8;for(let i=0;i<8;i++){x.fillStyle=B[i%4];x.fillRect(0,i*h,n,h);x.fillStyle='#e9e2d0';x.fillRect(0,i*h-3,n,6);x.fillStyle=FIL;for(let k=0;k<32;k++)x.fillRect(k*n/32+6,i*h+9,n/64,4)}
-  if(anges)for(let j=0;j<2;j++)for(let i=0;i<4;i++)ange(x,(i+.5+(j%2)*.5)%4*n/4||n,(j+.5)*n/2,n*.21,FIL);else for(let j=0;j<8;j++)for(let i=0;i<8;i++)fleur(x,(i+.5)*n/8,(j+.55)*n/8,n*.028,FIL);
-  const r=alea(3);x.globalAlpha=.07;for(let i=0;i<n;i+=2){x.fillStyle=r()>.5?'#000':'#fff';x.fillRect(i,0,1,n);x.fillRect(0,i,n,1)}},true);return{map,roughness:.9,side:T.DoubleSide}};
-const sculpte=()=>{const des=(x,n,fond,trait)=>{x.fillStyle=fond;x.fillRect(0,0,n,n);x.fillStyle=x.strokeStyle=trait;x.lineWidth=n*.008;x.strokeRect(n*.02,n*.02,n*.96,n*.96);ange(x,n*.27,n*.42,n*.42,trait);palme(x,n*.75,n*.42,n*.5,trait);for(let i=0;i<8;i++){fleur(x,(i+.5)*n/8,n*.86,n*.042,trait);fleur(x,(i+.5)*n/8,n*.09,n*.03,trait)}};
- return{map:toile(1024,(x,n)=>des(x,n,'#eabb68','#ffe3a4'),true),bumpMap:toile(1024,(x,n)=>{x.filter='blur(2px)';des(x,n,'#555','#fff')},false),bumpScale:5,metalness:1,roughness:.36}};
-
-export const M={
- bois:()=>mat('bois',2.4,planches([150,104,62],8,11)),
- poix:()=>mat('poix',3.2,planches([92,66,46],8,23,.5)),
- pont:()=>mat('pont',2.4,planches([176,132,86],8,31)),
- cedre:()=>mat('cedre',3,planches([158,88,52],8,41)),
- pierre:()=>mat('pierre',3.2,taille([226,208,172],5,51)),
- dalle:()=>mat('dalle',5,taille([205,190,160],5,61,.03)),
- enduit:()=>mat('enduit',3,grain([228,216,190],[206,190,160],4,71,1)),
- sable:()=>mat('sable',7,grain([212,180,134],[196,162,114],18,81,2.2)),
- roche:()=>mat('roche',4,grain([210,194,164],[182,164,134],13,91,6)),
- rocheI:()=>{const a=M.roche();return mat('rocheI',4,()=>({map:a.map,bumpMap:a.bumpMap,bumpScale:5,roughness:.96,color:0xa89c8c}))},
- feu:()=>mat('feu',1,()=>({color:0x401000,emissive:0xff5208,emissiveIntensity:1.5,roughness:1})),
- mont:()=>mat('mont',13,grain([200,188,164],[176,162,138],18,95,3.5)),
- terre:()=>mat('terre',5,grain([170,146,106],[138,126,82],18,101,3)),
- or:()=>mat('or',1.2,metal([255,214,138],111,.27)),
- orS:()=>mat('orS',3.6,sculpte),
- orP:()=>{const n=!FAITES.has('orP'),x=mat('orP',.88,()=>{const a=M.orS();return{map:a.map,bumpMap:a.bumpMap,bumpScale:3,metalness:1,roughness:.32}});return x},
- bronze:()=>mat('bronze',1.6,metal([214,166,112],121,.38,1)),
- argent:()=>mat('argent',1,metal([222,222,226],131,.3)),
- lin:()=>mat('lin',1.4,tissu([240,232,214],141)),
- chevre:()=>mat('chevre',1.6,tissu([74,60,50],151,1.4)),
- belier:()=>mat('belier',2.4,grain([150,52,38],[118,36,28],6,161,1.2,.8)),
- peau:()=>mat('peau',2.4,grain([128,112,96],[98,84,72],6,171,1.4,.8)),
- rideau:()=>mat('rideau',2.25,brode(false)),
- voile:()=>mat('voile',2.25,brode(true)),
- blanc:()=>mat('blanc',1,tissu([236,228,210],181)),
- brun:()=>mat('brun',1,tissu([134,92,62],191)),
- bleu:()=>mat('bleuT',1,tissu([72,92,128],201)),
- rouge:()=>mat('rougeT',1,tissu([146,66,52],211)),
- chair:()=>mat('chair',1,()=>({color:0xa9744f,roughness:.75})),
- noir:()=>mat('noir',1,()=>({color:0x1c1512,roughness:.9})),
- pain:()=>mat('pain',.5,grain([216,164,98],[176,116,60],4,221,1.5,.9)),
- braise:()=>mat('braise',.8,()=>{const p=grain([255,120,30],[60,20,10],10,231,4)();return{...p,emissiveMap:p.map,emissive:0xff5a14,emissiveIntensity:1.6}}),
- flamme:()=>mat('flamme',1,()=>({color:0x604010,emissive:0xffa030,emissiveIntensity:2.2,roughness:1})),
- eau:()=>mat('eau',3,()=>({...grain([70,120,130],[50,96,110],6,241,.6,.08)(),metalness:.1})),
- ocean:()=>mat('ocean',60,()=>({...grain([46,84,98],[36,70,86],10,251,3,.16)(),metalness:.05})),
- feuille:()=>mat('feuille',2,grain([112,124,82],[70,86,52],8,261,5)),
- tronc:()=>mat('tronc',1,grain([120,104,84],[84,70,54],6,271,4)),
- neige:()=>mat('neige',6,grain([236,240,244],[206,214,222],5,281,1.5,.8))
-};
-
-/* ---------- assemblage : une seule maille par matière ---------- */
+/* bruit entre 0 et 1, qui ne se répète qu'au bout de 64 mailles */
+export function relief(graine,oct=5){const G=[];let s=0;for(let o=0;o<oct;o++){G.push([grille(64,64,graine+o*31),2**o,.5**o]);s+=.5**o}return(x,y)=>{let t=0;for(const[g,f,k]of G)t+=g(x*f+.37*f,y*f)*k;return t/s}}
 const v3=new T.Vector3,q4=new T.Quaternion,eu=new T.Euler,s3=new T.Vector3;
 export const mtx=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(v3.set(x,y,z),q4.setFromEuler(eu.set(rx,ry,rz)),s3.set(sx,sy,sz));
+/* bloc à arêtes adoucies : les normales tournent sur le chanfrein, qui accroche la lumière */
+export function bloc(w,h,d,b){const H=[w/2,h/2,d/2],m=Math.min(b,H[0]*.6,H[1]*.6,H[2]*.6),P=[],N=[],U=[],I=[],id={};
+ for(let a=0;a<3;a++)for(const s of[-1,1]){const u=(a+1)%3,v=(a+2)%3;for(const i of[-1,1])for(const j of[-1,1]){const p=[0,0,0],n=[0,0,0];p[a]=s*H[a];p[u]=i*(H[u]-m);p[v]=j*(H[v]-m);n[a]=s;const k=[0,0,0];k[a]=s;k[u]=i;k[v]=j;id[a+':'+k.join()]=P.length/3;P.push(...p);N.push(...n);U.push(0,0)}}
+ const t=(a,b,c)=>{const A=[a,b,c].map(i=>P.slice(i*3,i*3+3)),e=[0,1,2].map(i=>A[1][i]-A[0][i]),f=[0,1,2].map(i=>A[2][i]-A[0][i]),n=[e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0]],c0=[0,1,2].map(i=>A[0][i]+A[1][i]+A[2][i]);n[0]*c0[0]+n[1]*c0[1]+n[2]*c0[2]>0?I.push(a,b,c):I.push(a,c,b)},q=(a,b,c,d)=>{t(a,b,c);t(b,d,c)};
+ for(let a=0;a<3;a++)for(const s of[-1,1]){const u=(a+1)%3,v=(a+2)%3,g=(i,j)=>{const k=[0,0,0];k[a]=s;k[u]=i;k[v]=j;return id[a+':'+k.join()]};q(g(-1,-1),g(1,-1),g(-1,1),g(1,1))}
+ for(let a=0;a<3;a++){const u=(a+1)%3,v=(a+2)%3;for(const i of[-1,1])for(const j of[-1,1]){const g=(f,k)=>{const x=[0,0,0];x[a]=k;x[u]=i;x[v]=j;return id[f+':'+x.join()]};q(g(u,-1),g(u,1),g(v,-1),g(v,1))}}
+ for(const i of[-1,1])for(const j of[-1,1])for(const k of[-1,1]){const x=[i,j,k].join();t(id['0:'+x],id['1:'+x],id['2:'+x])}
+ const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('uv',new T.Float32BufferAttribute(U,2));g.setIndex(I);return g}
+/* matière à plat selon la face dominante */
+function uvBoite(g,t,fil=0,du=0,dv=0){const p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv||new T.BufferAttribute(new Float32Array(p.count*2),2);for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));let U,V;if(a>=b&&a>=c){U=Z;V=Y}else if(b>=c){U=X;V=Z;if(fil===2)[U,V]=[V,U]}else{U=X;V=Y}if(fil===1&&!(b>a&&b>c))[U,V]=[V,U];u.setXY(i,(U+du)/t,(V+dv)/t)}g.setAttribute('uv',u);return g}
+const EAU=new Set;
 export class Lot{
- constructor(){this.p=new Map;this.pile=[new T.Matrix4]}
+ constructor(){this.p=new Map;this.pile=[new T.Matrix4];this.murs=[];this.solide=false;this.feux=[];this.semis=new Map;this.n=0;this.r=alea(991)}
  get la(){return this.pile[this.pile.length-1]}
- /* tout ce que fait f est placé dans ce repère */
  dans(a,f){this.pile.push(this.la.clone().multiply(Array.isArray(a)?mtx(...a):a));f();this.pile.pop();return this}
- /* ku, kv : nombre de mètres couverts par la forme, pour garder l'échelle de la matière */
- pose(m,g,a=[],ku=0,kv=ku){const rond=g.type==='CylinderGeometry';g=g.index?g.toNonIndexed():g;const t=m.userData.m||1;if(rond){/* les bouts d'un cylindre ont leur matière à plat */const u=g.attributes.uv,n=g.attributes.normal,p=g.attributes.position;for(let i=0;i<u.count;i++)Math.abs(n.getY(i))>.99?u.setXY(i,p.getX(i)/t,p.getZ(i)/t):u.setXY(i,u.getX(i)*ku/t,u.getY(i)*kv/t)}else if(ku){const u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*ku/t,u.getY(i)*kv/t)}
-  g.applyMatrix4(Array.isArray(a)?mtx(...a):a);g.applyMatrix4(this.la);for(const k of Object.keys(g.attributes))if(!/^(position|normal|uv)$/.test(k))g.deleteAttribute(k);const L=this.p.get(m);L?L.push(g):this.p.set(m,[g]);return this}
- /* bloc posé sur y ; sa matière suit ses dimensions. debout : le fil du bois est vertical */
- boite(m,w,h,d,x=0,y=0,z=0,ry=0,debout=false){const g=new T.BoxGeometry(w,h,d).toNonIndexed(),p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,t=m.userData.m||1;
-  for(let i=0;i<p.count;i++){const X=p.getX(i)+x,Y=p.getY(i)+y+h/2,Z=p.getZ(i)+z,a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i));let U=a>.5?Z:X,V=b>.5?Z:Y;if(b>.5&&d>w)[U,V]=[V,U];if(debout)[U,V]=[V,U];u.setXY(i,U/t,V/t)}
-  return this.pose(m,g,[x,y+h/2,z,0,ry,0])}
- cyl(m,r1,r2,h,x=0,y=0,z=0,n=20){return this.pose(m,new T.CylinderGeometry(r2,r1,h,n),[x,y+h/2,z],Math.PI*2*Math.max(r1,r2),h)}
- /* barre entre deux points */
- barre(m,a,b,r,n=10){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),L=d.length(),g=new T.CylinderGeometry(r,r,L,n);return this.pose(m,g,new T.Matrix4().compose(A.clone().add(B).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1)),6.28*r,L)}
- boule(m,r,x=0,y=0,z=0,sx=1,sy=1,sz=1,n=14){return this.pose(m,new T.SphereGeometry(r,n,Math.max(6,n*.7|0)),[x,y,z,0,0,0,sx,sy,sz],6.28*r,3.14*r)}
- tore(m,R,r,x=0,y=0,z=0,rx=0,ry=0,rz=0,arc=Math.PI*2,n=24){return this.pose(m,new T.TorusGeometry(R,r,8,n,arc),[x,y,z,rx,ry,rz],R*arc,6.28*r)}
- /* profil tourné : liste de [rayon, hauteur] */
- tour(m,P,x=0,y=0,z=0,n=24){const g=new T.LatheGeometry(P.map(p=>new T.Vector2(Math.max(p[0],.0001),p[1])),n);return this.pose(m,g,[x,y,z],6.28*Math.max(...P.map(p=>p[0])),Math.max(...P.map(p=>p[1]))-Math.min(...P.map(p=>p[1])))}
- /* mur le long de x, de x0 à x0+L, épaisseur e centrée sur z, avec des ouvertures [x, y, largeur, hauteur] triées */
- mur(m,x0,y0,L,H,e,z,trous=[]){let x=0;for(const[a,b,w,h]of trous){if(a>x)this.boite(m,a-x,H,e,x0+(x+a)/2,y0,z);if(b>0)this.boite(m,w,b,e,x0+a+w/2,y0,z);if(b+h<H)this.boite(m,w,H-b-h,e,x0+a+w/2,y0+b+h,z);x=a+w}if(x<L)this.boite(m,L-x,H,e,x0+(x+L)/2,y0,z);return this}
- /* étoffe à plis, bord haut en y+h, dans le plan xy */
- tenture(m,w,h,x=0,y=0,z=0,ry=0,plis=w*2.2,amp=.05,graine=1){const n=Math.min(160,Math.ceil(plis*7)),g=new T.PlaneGeometry(w,h,n,6),p=g.attributes.position,r=relief(graine,2);for(let i=0;i<p.count;i++){const u=p.getX(i)/w+.5,v=.5-p.getY(i)/h;p.setZ(i,amp*(.45+.55*v)*(Math.sin(u*plis*6.283+3*r(u*4,1))+.5*(r(u*9,v)-.5)))}g.computeVertexNormals();return this.pose(m,g,[x,y+h/2,z,0,ry,0],w,h)}
- fin(){const G=new T.Group;for(const[m,L]of this.p){const o=new T.Mesh(T.mergeGeometries(L),m);o.castShadow=m!==M.flamme()&&m!==M.eau()&&m!==M.feu();o.receiveShadow=true;G.add(o);for(const g of L)g.dispose()}this.p.clear();return G}
+ /* ce que f construit arrête le visiteur */
+ dur(f){const s=this.solide;this.solide=true;f();this.solide=s;return this}
+ mou(f){const s=this.solide;this.solide=false;f();this.solide=s;return this}
+ obstacle(w,h,d,x=0,y=0,z=0,ry=0){this.murs.push({m:this.la.clone().multiply(mtx(x,y+h/2,z,0,ry,0)),x:w/2,y:h/2,z:d/2});return this}
+ pilier(r,h,x=0,y=0,z=0){this.murs.push({m:this.la.clone().multiply(mtx(x,y+h/2,z)),x:r,y:h/2,z:r,rond:true});return this}
+ /* ku, kv : nombre de mètres couverts par la forme. ton : teinte de la pièce */
+ pose(m,g,a=[],ku=0,kv=ku,ton=1){const rond=g.type==='CylinderGeometry',t=m.userData.m||1,u=g.attributes.uv;if(rond){const n=g.attributes.normal,p=g.attributes.position;for(let i=0;i<u.count;i++)Math.abs(n.getY(i))>.99?u.setXY(i,p.getX(i)/t,p.getZ(i)/t):u.setXY(i,u.getX(i)*ku/t,u.getY(i)*kv/t)}else if(ku)for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*ku/t,u.getY(i)*kv/t);
+  g.applyMatrix4(Array.isArray(a)?mtx(...a):a);g.applyMatrix4(this.la);if(!g.index){const I=new Uint32Array(g.attributes.position.count);for(let i=0;i<I.length;i++)I[i]=i;g.setIndex(new T.BufferAttribute(I,1))}
+  if(m.vertexColors&&!g.attributes.color){const c=new Float32Array(g.attributes.position.count*3),k=Array.isArray(ton)?ton:[ton,ton,ton];for(let i=0;i<c.length;i++)c[i]=k[i%3];g.setAttribute('color',new T.BufferAttribute(c,3))}
+  for(const k of Object.keys(g.attributes))if(!(k==='position'||k==='normal'||k==='uv'||k==='color'&&m.vertexColors))g.deleteAttribute(k);const L=this.p.get(m);L?L.push(g):this.p.set(m,[g]);return this}
+ /* bloc posé sur y. debout : le fil du bois est vertical */
+ boite(m,w,h,d,x=0,y=0,z=0,ry=0,debout=false,b=.012,ton){const g=bloc(w,h,d,b),r=this.r;uvBoite(g,m.userData.m||1,debout?1:d>w?2:0,x+(this.n++*.618%1)*3,y+z*.37);if(this.solide)this.obstacle(w,h,d,x,y,z,ry);return this.pose(m,g,[x,y+h/2,z,0,ry,0],0,0,ton??(.9+.2*r()))}
+ cyl(m,r1,r2,h,x=0,y=0,z=0,n=24,ton){if(this.solide)this.pilier(Math.max(r1,r2),h,x,y,z);return this.pose(m,new T.CylinderGeometry(r2,r1,h,seg(n,8)),[x,y+h/2,z],PI*2*Math.max(r1,r2),h,ton)}
+ barre(m,a,b,r,n=12,r2=r){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),L=d.length(),g=new T.CylinderGeometry(r2,r,L,seg(n,5));return this.pose(m,g,new T.Matrix4().compose(A.clone().add(B).multiplyScalar(.5),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),d.normalize()),new T.Vector3(1,1,1)),6.28*r,L)}
+ boule(m,r,x=0,y=0,z=0,sx=1,sy=1,sz=1,n=18){n=seg(n,6);return this.pose(m,new T.SphereGeometry(r,n,Math.max(4,n*.7|0)),[x,y,z,0,0,0,sx,sy,sz],6.28*r,3.14*r)}
+ tore(m,R,r,x=0,y=0,z=0,rx=0,ry=0,rz=0,arc=PI*2,n=36){return this.pose(m,new T.TorusGeometry(R,r,seg(12,6),seg(n,10),arc),[x,y,z,rx,ry,rz],R*arc,6.28*r)}
+ tube(m,P,r,n=24,k=10){return this.pose(m,new T.TubeGeometry(new T.CatmullRomCurve3(P.map(p=>new T.Vector3(...p))),seg(n,6),r,seg(k,5)),[],1,6.28*r)}
+ /* profil tourné : liste de [rayon, hauteur], arrondi entre les points ; cote(a,h) module le rayon (godrons, pétales) */
+ tour(m,P,x=0,y=0,z=0,n=40,cote,lissage=2){const c=[];const k=Math.max(1,Math.round(lissage*Q.g));for(let i=0;i<P.length-1;i++){const p=P[Math.max(0,i-1)],a=P[i],b=P[i+1],q=P[Math.min(P.length-1,i+2)];for(let j=0;j<k;j++){const u=j/k,w=.55;const f=s=>{const m0=(b[s]-p[s])*w*.8,m1=(q[s]-a[s])*w*.8,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a[s]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*b[s]+(u3-u2)*m1};c.push(new T.Vector2(Math.max(f(0),.0001),f(1)))}}c.push(new T.Vector2(Math.max(P[P.length-1][0],.0001),P[P.length-1][1]));const g=new T.LatheGeometry(c,seg(n,10));if(cote){const p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),R=Math.hypot(X,Z);if(R<1e-3)continue;const e=cote(Math.atan2(Z,X),p.getY(i),R);p.setX(i,X*e);p.setZ(i,Z*e);if(cote.length>3)p.setY(i,p.getY(i)+cote(Math.atan2(Z,X),p.getY(i),R,1))}g.computeVertexNormals();/* couture */const N=g.attributes.normal,w=c.length,f=(g.parameters.segments)*w;for(let i=0;i<w;i++){const a=[N.getX(i)+N.getX(f+i),N.getY(i)+N.getY(f+i),N.getZ(i)+N.getZ(f+i)],l=Math.hypot(...a)||1;for(const o of[i,f+i])N.setXYZ(o,a[0]/l,a[1]/l,a[2]/l)}}
+  const h=P.map(p=>p[1]);return this.pose(m,g,[x,y,z],6.28*Math.max(...P.map(p=>p[0])),Math.max(...h)-Math.min(...h))}
+ /* mur plein le long de x avec des ouvertures [x, y, largeur, hauteur] triées */
+ mur(m,x0,y0,L,H,e,z,trous=[],debout){let x=0;for(const[a,b,w,h]of trous){if(a>x)this.boite(m,a-x,H,e,x0+(x+a)/2,y0,z,0,debout);if(b>0)this.boite(m,w,b,e,x0+a+w/2,y0,z,0,debout);if(b+h<H)this.boite(m,w,H-b-h,e,x0+a+w/2,y0+b+h,z,0,debout);x=a+w}if(x<L)this.boite(m,L-x,H,e,x0+(x+L)/2,y0,z,0,debout);return this}
+ /* pierres de taille posées une à une le long de x, de x0 à x0+L ; faces : 1 vers +z, -1 vers -z, 0 les deux */
+ appareil(m,x0,y0,L,H,e,z,trous=[],o={}){const hr=o.h||.5,lb=o.l||1.05,faces=o.f===undefined?[1,-1]:o.f?[o.f]:[1,-1];if(!Q.blocs){this.mur(o.fond||M.blocs(),x0,y0,L,H,e,z,trous);return this}
+  this.mur(M.joint(),x0+.02,y0,L-.04,H-.02,e-.05,z,trous.map(([a,b,w,h])=>[a-.02,b,w,h]));const r=alea((x0*13+z*71+y0*7|0)+L*100|0),n=Math.max(1,Math.round(H/hr)),h=H/n;this.mou(()=>{for(const f of faces)for(let j=0;j<n;j++){const y=j*h,I=[[0,L]];for(const[a,b,w,q]of trous)if(y<b+q-.01&&y+h>b+.01)for(let i=I.length-1;i>=0;i--){const[s,t]=I[i];if(a>=t||a+w<=s)continue;I.splice(i,1,...[[s,a],[a+w,t]].filter(k=>k[1]-k[0]>.02))}
+   for(const[s,t]of I){let x=s;const dec=(j%2)*lb*.5;while(x<t-.001){let w=lb*(.72+.6*r());if(x===s&&dec)w*=.55;if(x+w>t-lb*.4)w=t-x;const p=.018*r()+(o.bosse||0)*(r()*.5+.5),k=.84+.26*r(),j2=.007,pr=e*.5+p;const g=bloc(w-j2,h-j2,.16+p,.014+.01*r());if(o.bosse&&Q.g>.7)0;uvBoite(g,m.userData.m,0,r()*9,r()*9);this.pose(m,g,[x0+x+w/2,y0+y+h/2,z+f*(e/2-.08+p/2)],0,0,[k,k*(.98+.03*r()),k*(.94+.07*r())]);x+=w}}}
+   /* bouts du mur */if(o.bouts)for(const xb of[x0+.07,x0+L-.07])for(let j=0;j<n;j++){const k=.86+.24*r(),g=bloc(.17,h-.007,e+.02,.016);uvBoite(g,m.userData.m,0,r()*9,r()*9);this.pose(m,g,[xb,y0+(j+.5)*h,z],0,0,k)}
+   /* tableaux des ouvertures */for(const[a,b,w,q]of trous){for(const[xa,s]of[[a,1],[a+w,-1]])for(let j=0,nn=Math.max(1,Math.round(q/h));j<nn;j++){const k=.86+.2*r(),g=bloc(.12,q/nn-.007,e+.02,.014);uvBoite(g,m.userData.m,0,r()*9,r()*9);this.pose(m,g,[x0+xa-s*.055,y0+b+(j+.5)*q/nn,z],0,0,k)}if(b+q<H-.05){const g=bloc(w+.7,h*1.05,e+.05,.018);uvBoite(g,m.userData.m,0,r()*9,r()*9);this.pose(m,g,[x0+a+w/2,y0+b+q+h*.52,z],0,0,.98)}if(b>.05){const g=bloc(w+.2,.12,e+.1,.018);uvBoite(g,m.userData.m,0,r()*9,3);this.pose(m,g,[x0+a+w/2,y0+b-.05,z],0,0,1.02)}}});return this}
+ /* sol dallé : dalles inégales, légèrement gondolées ; un obstacle unique les porte */
+ dallage(m,x0,z0,L,W,y=0,t=1.1,graine=1){this.murs.push({m:this.la.clone().multiply(mtx(x0+L/2,y-.5,z0+W/2)),x:L/2,y:.5,z:W/2});if(!Q.blocs){this.mou(()=>this.boite(M.paves(),L,.3,W,x0+L/2,y-.3,z0+W/2,0,false,.01));return this}const r=alea(graine*7+3);this.mou(()=>this.boite(M.joint(),L-.1,.3,W-.1,x0+L/2,y-.36,z0+W/2));let z=z0,i=0;while(z<z0+W-.01){let d=t*(.75+.5*r());if(z+d>z0+W-t*.4)d=z0+W-z;let x=x0;while(x<x0+L-.01){let w=t*(.8+.9*r());if(x+w>x0+L-t*.45)w=x0+L-x;const k=.82+.3*r(),g=bloc(w-.012,.12,d-.012,.012);uvBoite(g,m.userData.m,0,r()*9,r()*9);this.pose(m,g,[x+w/2,y-.06+(r()-.5)*.008,z+d/2,(r()-.5)*.004,0,(r()-.5)*.004],0,0,[k,k*(.97+.05*r()),k*(.93+.1*r())]);x+=w}z+=d;i++}return this}
+ /* bordage : planches posées une à une sur un plan vertical le long de x (ou couchées, plat = true) */
+ bordage(m,x0,y0,L,H,z,o={}){const w=o.w||.3,lp=o.l||6,e=o.e||.07,r=alea((x0*17+z*31+y0*5|0)+(o.g||1)),n=Math.max(1,Math.round(H/w)),h=H/n,tr=o.trous||[];for(let j=0;j<n;j++){let I=[[0,L]];for(const[a,b,q,k]of tr)if(j*h<b+k-.02&&(j+1)*h>b+.02)for(let i=I.length-1;i>=0;i--){const[s,t]=I[i];if(a>=t||a+q<=s)continue;I.splice(i,1,...[[s,a],[a+q,t]].filter(v=>v[1]-v[0]>.03))}
+  for(const[s,t]of I){let x=s-(s===0?r()*lp*.7:0);while(x<t-.01){let q=lp*(.8+.4*r()),a=Math.max(x,s),b=Math.min(x+q,t);if(t-b<.5)b=t;if(b-a>.02){const k=.72+.5*r(),g=bloc(b-a-.008,h-.006,e,.01);uvBoite(g,m.userData.m,0,r()*20,r()*20);const p=(r()-.5)*.012;this.pose(m,g,o.plat?[x0+(a+b)/2,y0+p*.4,z+(j+.5)*h,-PI/2]:[x0+(a+b)/2,y0+(j+.5)*h,z+p,(r()-.5)*.008],0,0,k)}x=b===t?t:x+q}}}return this}
+ /* étoffe à plis, bord haut en y+h, dans le plan xy ; acc : nombre de points d'accroche entre lesquels le bord retombe */
+ tenture(m,w,h,x=0,y=0,z=0,ry=0,plis=w*2.4,amp=.05,graine=1,acc=0){const n=Math.min(260,Math.ceil(plis*(Q.g<.45?4:Q.g<.7?6:Q.g<1?9:12))),nv=seg(acc?18:12,4),g=new T.PlaneGeometry(w,h,n,nv),p=g.attributes.position,r=relief(graine,2),uv=g.attributes.uv;for(let i=0;i<p.count;i++){const u=p.getX(i)/w+.5,v=borne(.5-p.getY(i)/h),ph=u*plis*6.283+3.4*r(u*4,1+v*.6),k=.35+.65*Math.pow(v,.7),s=Math.sin(ph);let a=amp*k*(s*.8+.35*Math.sin(ph*.5+1)+.5*(r(u*9,v*1.5)-.5));let dy=0;if(acc){const q=Math.abs(Math.sin(u*acc*PI));dy=-.055*q*(1-v)**2*Math.min(1,w);a+=amp*.8*q*(1-v)**3*Math.cos(u*acc*PI*2)}p.setZ(i,a);p.setX(i,p.getX(i)+amp*.35*Math.cos(ph)*k);p.setY(i,p.getY(i)+dy+(v>.95?.012*r(u*7,3):0))}g.computeVertexNormals();if(this.solide)this.obstacle(w,h,.08,x,y,z,ry);return this.pose(m,g,[x,y+h/2,z,0,ry,0],w,h)}
+ /* sculpture chargée ; coul(zone, ombre, motif) -> [r,v,b] linéaire, ou rien pour ne garder que l'ombre des creux */
+ maille(m,nom,a=[],coul,ku=1){const s=MAILLES.get(nom);if(!s)throw Error('maille absente : '+nom);const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(s.pos.slice(),3));g.setAttribute('normal',new T.BufferAttribute(s.nor.slice(),3));if(s.uv)g.setAttribute('uv',new T.BufferAttribute(s.uv.slice(),2));else uvBoite(g,(m.userData.m||1)/ku);g.setIndex(new T.BufferAttribute(new Uint32Array(s.idx),1));if(m.vertexColors){const n=s.pos.length/3,c=new Float32Array(n*3),K=s.col;for(let i=0;i<n;i++){const o=K?K[i*4+1]/255:1,k=coul?coul(K?Math.round(K[i*4]/255*16):0,o,K?K[i*4+2]>127:false,s.pos[i*3],s.pos[i*3+1],s.pos[i*3+2]):[o,o,o];c.set(k,i*3)}g.setAttribute('color',new T.BufferAttribute(c,3))}
+  const A=(Array.isArray(a)?mtx(...a):a);if(A.determinant()<0){const I=g.index.array;for(let i=0;i<I.length;i+=3){const t=I[i];I[i]=I[i+1];I[i+1]=t}}return this.pose(m,g,A)}
+ /* flamme : dessinée face au visiteur et animée ; g : 0 lampe, 1 feu */
+ flamme(x,y,z,h,g=0){const p=new T.Vector3(x,y,z).applyMatrix4(this.la);this.feux.push([p.x,p.y,p.z,h*this.la.getMaxScaleOnAxis(),g]);return this}
+ /* copies d'une même maille (rochers, rameaux, herbes) */
+ seme(m,nom,a,c){const k=nom+m.uuid;let s=this.semis.get(k);if(!s)this.semis.set(k,s={m,nom,L:[],c:[]});s.L.push(this.la.clone().multiply(Array.isArray(a)?mtx(...a):a));if(c!=null)s.c[s.L.length-1]=new T.Color(c);return this}
+ /* même assemblage à plusieurs places : la carte graphique ne garde qu'une copie des formes */
+ repete(P,f){const s=new Lot;f(s);const F=s.feux,W=s.murs;s.feux=[];const G=s.fin(),Ms=P.map(a=>this.la.clone().multiply(Array.isArray(a)?mtx(...a):a)),v=new T.Vector3;(this.plus??=[]);for(const o of G.children){const I=new T.InstancedMesh(o.geometry,o.material,Ms.length*(o.isInstancedMesh?o.count:1)),t=new T.Matrix4,u=new T.Matrix4;let n=0;for(const M0 of Ms)if(o.isInstancedMesh)for(let i=0;i<o.count;i++){o.getMatrixAt(i,t);I.setMatrixAt(n++,u.multiplyMatrices(M0,t))}else I.setMatrixAt(n++,M0);I.castShadow=o.castShadow;I.receiveShadow=true;I.computeBoundingSphere();this.plus.push(I)}for(const M0 of Ms){for(const x of F){v.set(x[0],x[1],x[2]).applyMatrix4(M0);this.feux.push([v.x,v.y,v.z,x[3]*M0.getMaxScaleOnAxis(),x[4]])}for(const w of W)this.murs.push({...w,m:M0.clone().multiply(w.m)})}return this}
+ fin(){const G=new T.Group;for(const[m,L]of this.p){/* paquets de taille raisonnable, rangés par lieu, pour ne dessiner que ce qui est visible */const g=T.mergeGeometries(L);if(!g)throw Error('assemblage');for(const x of L)x.dispose();const o=new T.Mesh(g,m);o.castShadow=m.userData.ombre;o.receiveShadow=true;G.add(o)}this.p.clear();
+  for(const{m,nom,L,c:cc}of this.semis.values()){const s=MAILLES.get(nom);if(!s)throw Error('maille absente : '+nom);const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(s.pos,3));g.setAttribute('normal',new T.BufferAttribute(s.nor,3));if(s.uv)g.setAttribute('uv',new T.BufferAttribute(s.uv,2));else uvBoite(g,m.userData.m);if(m.vertexColors){const n=s.pos.length/3,c=new Float32Array(n*3);for(let i=0;i<n;i++)c.fill(s.col?s.col[i*4+1]/255:1,i*3,i*3+3);g.setAttribute('color',new T.BufferAttribute(c,3))}g.setIndex(new T.BufferAttribute(new Uint32Array(s.idx),1));const o=new T.InstancedMesh(g,m,L.length);L.forEach((x,i)=>{o.setMatrixAt(i,x);if(cc.length)o.setColorAt(i,cc[i]||new T.Color(1,1,1))});o.castShadow=o.receiveShadow=true;o.computeBoundingSphere();G.add(o)}this.semis.clear();
+  if(this.plus){G.add(...this.plus);this.plus=null}if(this.feux.length)G.add(feu(this.feux));this.feux=[];return G}
 }
-
-/* terrain en maille serrée au centre : h(x,z) donne la hauteur */
-export function terrain(m,cote,n,h,serre=1.8){const g=new T.PlaneGeometry(2,2,n,n);g.rotateX(-Math.PI/2);const p=g.attributes.position,u=g.attributes.uv,t=m.userData.m,k=a=>Math.sign(a)*Math.abs(a)**serre*cote/2;for(let i=0;i<p.count;i++){const x=k(p.getX(i)),z=k(p.getZ(i));p.setXYZ(i,x,h(x,z),z);u.setXY(i,x/t,z/t)}g.computeVertexNormals();const o=new T.Mesh(g,m);o.receiveShadow=true;return o}
-
-/* silhouette humaine de 1,65 m, tournée vers +z */
-export function personne(l,x,y,z,ry=0,robe=M.blanc(),voile=M.brun(),H=1.65){l.dans([x,y,z,0,ry,0,H/1.65],()=>{
- const P=[[.2,0],[.235,.03],[.225,.2],[.212,.4],[.19,.64],[.168,.86],[.16,.97],[.18,1.08],[.2,1.2],[.195,1.32],[.1,1.42],[.06,1.45]],g=new T.LatheGeometry(P.map(p=>new T.Vector2(...p)),54),p=g.attributes.position;
- for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),y=p.getY(i),k=1+(.075*Math.sin(a*9+y*2)+.035*Math.sin(a*17+1))*pente(1.35,.2,y);p.setXYZ(i,p.getX(i)*k,y,p.getZ(i)*k*.86)}g.computeVertexNormals();l.pose(robe,g,[],1.3,1.6);
- l.tore(voile,.172,.02,0,.97,0,Math.PI/2);
- for(const k of[-1,1]){l.boule(robe,.057,k*.18,1.32,0,1.1,1,1);l.barre(robe,[k*.185,1.325,0],[k*.25,1.06,.03],.056);l.barre(robe,[k*.25,1.06,.03],[k*.19,.86,.15],.06);l.boule(M.chair(),.042,k*.18,.84,.18);l.boule(M.chair(),.05,k*.09,.03,.17,.9,.6,1.7)}
- l.cyl(M.chair(),.05,.045,.1,0,1.41,0,10);l.boule(M.chair(),.1,0,1.55,.01,.86,1.1,.98);
- l.pose(voile,new T.SphereGeometry(.122,16,10,Math.PI*.82,Math.PI*1.36+.0,0,Math.PI*.62),[0,1.555,-.004],.7,.4);l.pose(voile,new T.CylinderGeometry(.112,.2,.3,16,1,true,Math.PI*.5,Math.PI),[0,1.38,-.01],.6,.3)})}
-/* olivier */
-export function olivier(l,x,y,z,s=1,graine=1){const r=alea(graine*97+5);l.dans([x,y,z,0,r()*6,0,s],()=>{l.tour(M.tronc(),[[.42,-.2],[.3,.15],[.22,.7],[.26,1.2],[.12,1.5]],0,0,0,9);for(let i=0;i<5;i++){const a=i*1.26+r(),R=.9+r()*.5;l.barre(M.tronc(),[0,1.1,0],[Math.cos(a)*R*.7,2+r()*.5,Math.sin(a)*R*.7],.08,6)}
- const g=relief(graine+3,3);for(let i=0;i<9;i++){const a=i*2.4,R=i?.5+r()*.75:0,o=new T.IcosahedronGeometry(.62+r()*.35,3),p=o.attributes.position;for(let k=0;k<p.count;k++){const f=.72+.62*g(p.getX(k)*3+i*5+20,p.getY(k)*3+p.getZ(k)*2+20);p.setXYZ(k,p.getX(k)*f,p.getY(k)*f*.8,p.getZ(k)*f)}o.computeVertexNormals();l.pose(M.feuille(),o,[Math.cos(a)*R,2.35+r()*.8,Math.sin(a)*R],2,2)}})}
-/* flamme de hauteur h */
-export function flamme(l,x,y,z,h,m=M.flamme(),t=0){l.pose(m,new T.LatheGeometry([[0,0],[.17,.08],[.21,.22],[.17,.42],[.09,.68],[.03,.88],[0,1]].map(p=>new T.Vector2(p[0],p[1])),10),[x,y,z,t*.18,t*2,t*.14,h])}
+/* flammes : panneaux verticaux tournés vers la caméra, bruit qui monte */
+function feu(L){const g=new T.BufferGeometry,q=new T.PlaneGeometry(1,1);g.setAttribute('position',q.attributes.position);g.setAttribute('uv',q.attributes.uv);g.setIndex(q.index);const m=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,fog:false,uniforms:{uT:TEMPS},vertexShader:`attribute vec4 f;attribute float s;varying vec2 u;varying float g,k;uniform float uT;void main(){u=uv;g=s;k=dot(f.xyz,vec3(3.1,1.7,5.3));vec3 c=cameraPosition-f.xyz;c.y=0.;c=normalize(c+vec3(1e-4));vec3 d=vec3(c.z,0.,-c.x);float w=mix(.5,.95,g);vec3 p=f.xyz+d*position.x*f.w*w+vec3(0.,(position.y+.5)*f.w,0.)+c*.02*g;gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}`,
+ fragmentShader:`varying vec2 u;varying float g,k;uniform float uT;float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+ void main(){float t=uT*(.6+g)+k*7.;vec2 p=u*2.-1.;p.y=u.y;float b;vec3 c;if(g<.5){p.x+=.14*(n(vec2(t*1.6,u.y*2.))-.5)*u.y;float w=.34*pow(sin(3.1416*pow(clamp(u.y,0.,1.),.62)),1.1);b=smoothstep(w,w*.25,abs(p.x))*smoothstep(0.,.08,u.y);c=mix(vec3(1.,.36,.06),vec3(1.,.8,.42),b)*b*2.6;c+=vec3(.05,.12,.5)*smoothstep(.2,.0,u.y)*b*.7;}
+ else{float a=n(vec2(p.x*3.+k,u.y*2.6-t*2.1))*.55+n(vec2(p.x*7.,u.y*6.-t*3.6))*.3+n(vec2(p.x*15.,u.y*12.-t*5.))*.15;float w=1.-abs(p.x)*1.15;b=smoothstep(.18,.75,a*w*1.6*(1.-u.y*.62)+w*.35*(1.-u.y)-u.y*.42);b*=smoothstep(0.,.07,u.y);c=mix(vec3(.75,.09,.01),vec3(1.,.42,.06),b);c=mix(c,vec3(1.,.8,.4),smoothstep(.6,1.,b))*b*1.25;}
+ gl_FragColor=vec4(c,1.);
+ #include <tonemapping_fragment>
+ #include <colorspace_fragment>
+ }`}),f=new Float32Array(L.length*4),s=new Float32Array(L.length);L.forEach((x,i)=>{f.set(x.slice(0,4),i*4);s[i]=x[4]});g.setAttribute('f',new T.InstancedBufferAttribute(f,4));g.setAttribute('s',new T.InstancedBufferAttribute(s,1));const o=new T.InstancedMesh(g,m,L.length);/* identité : la place est dans f */const I=new T.Matrix4;for(let i=0;i<L.length;i++)o.setMatrixAt(i,I);o.frustumCulled=false;o.isLine=true;/* ainsi le calcul d'occlusion les ignore */o.renderOrder=5;o.userData.feu=true;return o}
+/* terrain en maille serrée au centre : h(x,z) hauteur ; f(x,y,z,pente) -> [clarté, part de la 2e matière, part de roche] */
+export function terrain(m,cote,n,h,serre,f,cx=0,cz=0){n=Math.round(n);const g=new T.PlaneGeometry(2,2,n,n);g.rotateX(-PI/2);const p=g.attributes.position,k=a=>Math.sign(a)*Math.abs(a)**serre*cote/2,w=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=cx+k(p.getX(i)),z=cz+k(p.getZ(i));p.setXYZ(i,x,h(x,z),z)}g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<p.count;i++)w.set(f(p.getX(i),p.getY(i),p.getZ(i),1-N.getY(i)),i*3);g.setAttribute('mel',new T.BufferAttribute(w,3));const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=Q.lod<2;return o}
+/* ---------- personnages ---------- */
+const co=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
+const PEAU=[0xa8734e,0x8f5d3c,0xb98259,0x7d4f33];
+/* nom : ancien, homme, pretre, femme, porteuse. H : taille */
+export function personne(l,nom,x,y,z,ry,o={}){const p={robe:0xe4d9c2,manteau:0x7a3b2a,coiffe:0xe9e1cf,ceinture:0x8c2f2a,barbe:0x2a1d15,raie:0x3d2c22,peau:PEAU[(Math.abs(x*7+z*3)|0)%4],...o},K={1:p.peau,2:p.robe,3:p.manteau,4:p.coiffe,5:p.ceinture,6:p.barbe,7:0x5a3b25,8:nom==='pretre'?0xb07a3c:0x5d432c,9:0xb06a42},c={};for(const k in K)c[k]=co(K[k]);const raie=co(p.raie);
+ l.maille(M.gens(),nom,[x,y,z,0,ry,0,(o.H||1.7)/1.72],(q,ao,mo)=>{let k=c[q]||c[2];if(q===3&&mo)k=raie;const a=.25+.75*ao;return q===1?[k[0]*(a*.8+.2),k[1]*a,k[2]*a]:[k[0]*a,k[1]*a,k[2]*a]});l.pilier(.24,1.7,x,y,z)}
+/* bœuf ou mouton vivant */
+export function betail(l,nom,x,y,z,ry,c=0x8a5b38,s=1){const k=co(c),n=co(0x2a1a12),b=co(0xe6dac4);l.maille(M.pelage(),nom,[x,y,z,0,ry,0,s],(q,ao,mo,X,Y,Z)=>{const a=.3+.7*ao;let u=k;if(nom==='boeuf'){const t=pente(.45,.12,Y)*.7+pente(1.38,1.5,Z)*.6;u=k.map((v,i)=>mele(v,n[i],borne(t)));if(Y>1.66)u=b.map(v=>v*.7)}else if(q===1)u=n.map(v=>v*1.8);return u.map(v=>v*a)});l.obstacle(.7*s,1.4*s,(nom==='boeuf'?2.1:1.1)*s,x,y,z,ry)}
+/* ---------- végétation ---------- */
+export function branches(g){const r=alea(g*77+5),B=[];for(let i=0;i<5;i++){const a=i*1.256+r()*.7,R=.55+r()*.35;B.push([[Math.cos(a)*.12,1.15+r()*.15,Math.sin(a)*.12],[Math.cos(a)*R*.55,1.65+r()*.2,Math.sin(a)*R*.55],[Math.cos(a+.3)*R*1.15,2.15+r()*.35,Math.sin(a+.3)*R*1.15]])}return B}
+export function olivier(l,x,y,z,s=1,graine=1,loin=false){const r=alea(graine*97+5),k=graine%2?1:2,n=Math.round((loin?22:64)*Math.min(1.5,.35+Q.veg));l.dans([x,y,z,0,r()*6.28,0,s],()=>{const L=loin?'~':'';l.seme(M.tronc(),'olivier-'+(k===1?'a':'b')+L,[]);const B=branches(k);for(let i=0;i<n;i++){const b=B[i%5],t=.35+.75*r(),p=[0,1,2].map(j=>mele(b[1][j],b[2][j],t)),R=.34+.34*r(),a=r()*6.28,f=r()*2.2-.5;l.seme(M.olive(),'buisson-'+'abcd'[i%4]+L,[p[0]+Math.cos(a)*R*.7,p[1]+f*.32+.1,p[2]+Math.sin(a)*R*.7,(r()-.5)*1.9,r()*6.28,(r()-.5)*1.9,.42+.3*r()+(loin?.25:0)])}});l.pilier(.33*s,1.4*s,x,y,z)}
