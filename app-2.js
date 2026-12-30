@@ -81,7 +81,15 @@ function cadre(pts,max=9,anim=true){if(!pts.length)return;const bas=$('#frise').
 
 /* ---------- voyages ---------- */
 const V=()=>VOY[E.j],site=s=>SITES[s];
-const trajet=(j,i)=>i?[site(j.stops[i-1].s).ll,...j.stops[i].via,site(j.stops[i].s).ll]:[site(j.stops[0].s).ll];
+/* choix temporaires de l'utilisateur : voyage, puis lieu, donne le rang de l'option */
+const CHX=new Map(),choixV=(j=V())=>CHX.get(j.id)||new Map(),choix=k=>E.mode==='voyage'?choixV().get(k):undefined;
+const posL=(k,j=V())=>{const n=choixV(j).get(k);return n==null?site(k).ll:OPT[site(k).id][n].slice(2,4)};
+const trajet=(j,i)=>{const b=j.stops[i].s;if(!i)return[posL(b,j)];const a=j.stops[i-1].s,c=choixV(j);return[posL(a,j),...(c.has(a)||c.has(b)?[]:j.stops[i].via),posL(b,j)]};
+function choisir(k,n){stop();const j=V();if(!CHX.has(j.id))CHX.set(j.id,new Map());const c=CHX.get(j.id),o=OPT[site(k).id]?.[n];if(!o||map.distance(o.slice(2,4),site(k).ll)<1500)c.delete(k);else c.set(k,n);redessine()}
+function redessine(){const f=!$('#fiche').hidden,y=$('#fiche').scrollTop,j=V();frise();dessineVoyage(false);if(f){fiche(E.lieu,E.slug);$('#fiche').scrollTop=y}cadre([...trajet(j,E.i),...(E.i<j.stops.length-1?trajet(j,E.i+1):[])],9)}
+const modif=document.createElement('div');modif.className='modif';modif.hidden=true;$('#carte').append(modif);modif.onclick=e=>{if(e.target.closest('button')){CHX.delete(V().id);redessine()}};
+const calerModif=()=>{modif.style.bottom=$('#frise').offsetHeight+10+'px'};new ResizeObserver(calerModif).observe($('#frise'));
+function montreModif(){const n=E.mode==='voyage'?choixV().size:0;modif.hidden=!n;if(n){modif.innerHTML=`<span role="status">Tracé modifié : ${n} lieu${n>1?'x déplacés':' déplacé'}</span><button>Tracé d'origine</button>`;calerModif()}}
 const km=a=>a.reduce((s,p,i)=>i?s+map.distance(a[i-1],p)/1000:0,0);
 let jeu=null,pion=null;
 function dessineVoyage(vue=true){
@@ -90,7 +98,7 @@ function dessineVoyage(vue=true){
   L.polyline(t,{color:'#fff',weight:fait?7:5,opacity:fait?.95:.65,lineJoin:'round'}).addTo(cRoute);
   L.polyline(t,{color:fait?'#b0123f':'#5b2b3a',weight:fait?4:2,opacity:fait?1:.75,dashArray:s.sea?'2 8':j.libre?'10 7':null,lineJoin:'round'}).addTo(cRoute)});
  const vus=new Map();j.stops.forEach((s,i)=>{if(!vus.has(s.s)||i===E.i)vus.set(s.s,i)});
- for(const[k,i]of vus){const s=site(k),sel=i===E.i;point(s.ll,s.n,{sel,r:sel?9:6,c:i<=E.i?'#b0123f':'#fff',st:i<=E.i?{}:{color:'#5b2b3a'},pr:sel?100:50-i,clic:()=>sel?ficheEtape():etape(i)});if(sel&&OPT[E.lieu])autres(E.lieu,s.ll)}
+ for(const[k,i]of vus){const s=site(k),sel=i===E.i,ll=posL(k);point(ll,s.n,{sel,r:sel?9:6,c:i<=E.i?'#b0123f':'#fff',st:i<=E.i?{}:{color:'#5b2b3a'},pr:sel?100:50-i,clic:()=>sel?ficheEtape():etape(i)});if(sel&&OPT[E.lieu])autres(E.lieu,ll)}montreModif();
  if(vue)cadre(E.i?trajet(j,E.i):j.stops.flatMap((s,i)=>trajet(j,i)),E.i?8.5:8);
  requestAnimationFrame(desencombre);
 }
@@ -227,7 +235,7 @@ function ouvre(id,cadrer=true){
  fige(); E.lieu=id;fiche(id,SLUG[id]);marque(id,cadrer)}
 function marque(id,cadrer){
  const s=SLUG[id],p=PID[id];cAlt.clearLayers();etendue(id,cadrer);$$('.pl').forEach(b=>b.classList.toggle('on',b.dataset.l===id));
- if(p.c.length){const ll=s&&E.mode==='voyage'?SITES[s].ll:p.c[0].slice(0,2);
+ if(p.c.length){const ll=E.mode==='voyage'&&id===E.lieu&&SITES[E.slug]?.id===id?posL(E.slug):s&&E.mode==='voyage'?posL(s):p.c[0].slice(0,2);
   L.circleMarker(ll,{radius:14,color:'#ffd66b',weight:4,fill:false,interactive:false}).addTo(cAlt);
   autres(id,ll);
   if(!marques.some(m=>m.m.getLatLng().equals(ll)))point(ll,p.n,{sel:1,r:8,pr:100,sur:cAlt});
@@ -235,7 +243,9 @@ function marque(id,cadrer){
 }
 const pct=o=>o[1]==null?'':o[1]?`environ ${o[1]} %`:'moins de 10 %';
 /* autres emplacements proposés, sauf celui déjà montré */
-function autres(id,ll){const p=PID[id],op=OPT[id]?.filter(o=>o.length>2);(op?op.map(o=>[o[2],o[3],o]):p.c).filter(a=>map.distance(a.slice(0,2),ll)>1500).forEach(a=>L.circleMarker(a.slice(0,2),{radius:7,color:'#8d0a31',weight:3,fillColor:'#fff',fillOpacity:.85,dashArray:'3 3'}).bindTooltip(op?`${esc(p.n)}, autre option : ${esc(a[2][0])}${pct(a[2])?`, ${pct(a[2])}`:''}`:`Autre emplacement proposé pour ${esc(p.n)}`).addTo(cAlt))}
+function autres(id,ll){const p=PID[id],T=OPT[id],k=E.mode==='voyage'&&SITES[E.slug]?.id===id?E.slug:null;(T?T.map((o,n)=>[o[2],o[3],o,n]).filter(a=>a[0]):p.c).filter(a=>map.distance(a.slice(0,2),ll)>1500).forEach(a=>{const c=a.slice(0,2),cl=T&&k;
+  if(cl)L.circleMarker(c,{radius:20,stroke:false,fillOpacity:0,bubblingMouseEvents:false}).on('click',()=>choisir(k,a[3])).addTo(cAlt);
+  L.circleMarker(c,{radius:7,color:'#8d0a31',weight:3,fillColor:'#fff',fillOpacity:.85,dashArray:'3 3',bubblingMouseEvents:!cl}).bindTooltip(T?`${esc(p.n)}, autre option : ${esc(a[2][0])}${pct(a[2])?`, ${pct(a[2])}`:''}${cl?'. Cliquez pour y faire passer le voyage':''}`:`Autre emplacement proposé pour ${esc(p.n)}`).on('click',()=>{if(cl)choisir(k,a[3])}).addTo(cAlt)})}
 function ficheEtape(){fiche(E.lieu,E.slug);marque(E.lieu,false)}
 function etendue(id,vue=true){cEt.clearLayers();const P=ETEND[id];if(!P)return;L.polygon(P,{pane:'zones',interactive:false,color:'#fff',weight:6,opacity:.8,fill:false}).addTo(cEt);L.polygon(P,{pane:'zones',interactive:false,color:'#c98a00',weight:3,fillColor:'#ffd66b',fillOpacity:.25}).addTo(cEt);const B=L.latLngBounds(P.flatMap(q=>q[0]));if(vue&&!map.getBounds().contains(B)&&B.getNorth()-B.getSouth()<14)map.flyToBounds(B,{padding:[50,50],maxZoom:Math.max(8,map.getZoom()),duration:.8,animate:!doux})}
 const google=(ll,z=15)=>`https://www.google.com/maps/@?api=1&map_action=map&center=${ll[0]}%2C${ll[1]}&zoom=${z}&basemap=satellite`;
@@ -250,27 +260,27 @@ const decoupe=(el,u,n,i,entier)=>{const k=entier?1:.75;el.style.backgroundImage=
 const fondP=(el,s,e)=>decoupe(el,'P'+s.photo.p[0],2,s.photo.p[1],e),fondF=(el,s,e)=>decoupe(el,'S'+s.sat[0],2,s.sat[1],e),fondL=(el,p,e)=>decoupe(el,'q'+p.img[3][0],5,p.img[3][1],e);
 function fiche(id,slug){
  const p=PID[id],s=slug&&SITES[slug],F=$('#fiche'),neuf=F.hidden;F.hidden=false;const refs=p.r,sc=p.c[0]?.[2]||0;
- const LL=s?s.ll:p.c[0]?.slice(0,2),grand=!s&&/region|natural|water|river|valley|mountain/.test(p.t),pays=LL&&quelle('actuel',LL),tribu=LL&&p.r[0]<23145&&quelle('tribus',LL);
+ const dep=s&&choix(slug)!=null,LL=dep?posL(slug):s?s.ll:p.c[0]?.slice(0,2),grand=!s&&/region|natural|water|river|valley|mountain/.test(p.t),pays=LL&&quelle('actuel',LL),tribu=LL&&p.r[0]<23145&&quelle('tribus',LL);
  const cert=s?s.c:!p.c.length?'inconnue':sc>=700?'reconnue':sc>=350?'probable':'débattue';
  const lien=p.img&&/^https:\/\//.test(p.img[0])?p.img:null;
  const ph=s&&s.photo;
  F.innerHTML=`<button id="ffermer">Fermer</button>${s?`<button class="media" data-z="${slug}" aria-label="Agrandir l'image">${ph&&media==='photo'?'':'<span class="mire"></span>'}</button>`:p.img?.[3]?`<button class="media" data-zl="${id}" aria-label="Agrandir la photo"></button>`:''}
- <div class="corpsf">${s?`${ph?`<div class="seg" style="margin-top:0"><button data-md="photo" aria-pressed="${media==='photo'}">Photo</button><button data-md="sat" aria-pressed="${media==='sat'}">Satellite</button></div>`:''}<p class="note">${ph&&media==='photo'?`${esc(ph.d)}. <a href="${esc(ph.u)}">${esc(ph.c)}, Wikimedia Commons</a>, ${esc(LIC(ph.l))}, image recadrée.`:`Vue satellite du ${dateF(s.sat[2])}, 5,6 km de côté. Données Copernicus Sentinel modifiées.`}${lien&&!ph?` <a href="${esc(lien[0])}">Photo du lieu sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))}).`:''}</p>`:p.img?.[3]?`<p class="note"><a href="${esc(p.img[0])}">${esc(p.img[1]||'Auteur sur la page')}, Wikimedia Commons</a>, ${esc(LIC(p.img[2]))}, image recadrée.</p>`:'<div style="height:44px"></div>'}
+ <div class="corpsf">${s?`${ph?`<div class="seg" style="margin-top:0"><button data-md="photo" aria-pressed="${media==='photo'}">Photo</button><button data-md="sat" aria-pressed="${media==='sat'}">Satellite</button></div>`:''}<p class="note">${ph&&media==='photo'?`${esc(ph.d)}. <a href="${esc(ph.u)}">${esc(ph.c)}, Wikimedia Commons</a>, ${esc(LIC(ph.l))}, image recadrée.`:`${dep?'Vue du point d\'origine, et non de l\'emplacement choisi. ':''}Vue satellite du ${dateF(s.sat[2])}, 5,6 km de côté. Données Copernicus Sentinel modifiées.`}${lien&&!ph?` <a href="${esc(lien[0])}">Photo du lieu sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))}).`:''}</p>`:p.img?.[3]?`<p class="note"><a href="${esc(p.img[0])}">${esc(p.img[1]||'Auteur sur la page')}, Wikimedia Commons</a>, ${esc(LIC(p.img[2]))}, image recadrée.</p>`:'<div style="height:44px"></div>'}
  ${LL?lienG(LL,grand?9:15):''}<h2>${esc(s?s.n:p.n)}</h2><p>${esc(s?s.m:(TYPES[p.t]||'Lieu'))}<br>Localisation <span class="cert ${cert}">${cert}</span>${(n=>n>1?`, ${n-1} autre${n>2?'s':''} emplacement${n>2?'s':''} proposé${n>2?'s':''}`:'')(s&&OPT[id]?.length||p.c.length)}${pays&&!s?`<br>Pays actuel : ${esc(pays[0])}`:''}${tribu?`<br>Territoire de tribu : ${esc(tribu[0])}`:''}${ETEND[id]?'<br>Étendue approximative dessinée en jaune sur la carte':''}</p>
  ${EN3D[slug]?`<button class="bt fort" data-t3="${EN3D[slug]}">Voir en 3D</button>`:''}
  ${s?`<h3>Ce que montre l'archéologie</h3><p>${esc(s.a)}</p>${s.new?`<p class="neuf">${esc(s.new)}</p>`:''}${s.d?`<h3>Ce qui reste discuté</h3><p>${esc(s.d)}</p>`:''}`:`<p class="note">Pas encore de fiche archéologique pour ce lieu. La localisation vient d'OpenBible.info, qui compare les avis de nombreux atlas et dictionnaires.</p>${lien&&!p.img[3]?`<p><a href="${esc(lien[0])}">Photo sur Wikimedia Commons</a> (${esc(lien[1]||'auteur sur la page')}, ${esc(LIC(lien[2]))})</p>`:''}`}
-  ${s&&OPT[id]?`<h3>Emplacements proposés</h3><ul class="opt">${OPT[id].map(o=>`<li>${esc(o[0])}${pct(o)?`, ${pct(o)}`:''}${o[2]&&map.distance([o[2],o[3]],s.ll)<1500?' <b>(retenu ici)</b>':''}</li>`).join('')}</ul><p class="note">Indices d'OpenBible.info arrondis. Ils résument l'avis des ouvrages consultés et servent surtout à comparer les options entre elles.</p>`:''}${objetsLieu(id).length?`<h3>Objets trouvés ici</h3>${rangO(objetsLieu(id))}`:''}<h3>Dans le texte</h3><div class="puces">${refs.slice(0,8).map(n=>{const[b,c,v]=loc(n);return`<button data-g="${n}">${refT(b,c,v)}</button>`}).join('')}</div>${refs.length>8?`<button class="bt" data-cl="${id}">Voir les ${refs.length} versets</button>`:''}
+  ${s&&OPT[id]?`<h3>Emplacements proposés</h3>${E.mode==='voyage'?'<p class="note">Choisissez-en un pour déplacer le lieu et redessiner le voyage. Rien n\'est enregistré.</p>':''}<ul class="opt">${OPT[id].map((o,n)=>{const x=`${esc(o[0])}${pct(o)?`, ${pct(o)}`:''}`,or=o[2]&&map.distance([o[2],o[3]],s.ll)<1500,ici=o[2]&&map.distance([o[2],o[3]],LL)<1500;return`<li>${E.mode==='voyage'&&o[2]?`<button data-ox="${n}" data-ok="${slug}" aria-pressed="${!!ici}">${x}${or?' <small>(tracé d\'origine)</small>':''}</button>`:x+(or?' <b>(retenu ici)</b>':'')}</li>`}).join('')}</ul><p class="note">Indices d'OpenBible.info arrondis. Ils résument l'avis des ouvrages consultés et servent surtout à comparer les options entre elles.</p>`:''}${objetsLieu(id).length?`<h3>Objets trouvés ici</h3>${rangO(objetsLieu(id))}`:''}<h3>Dans le texte</h3><div class="puces">${refs.slice(0,8).map(n=>{const[b,c,v]=loc(n);return`<button data-g="${n}">${refT(b,c,v)}</button>`}).join('')}</div>${refs.length>8?`<button class="bt" data-cl="${id}">Voir les ${refs.length} versets</button>`:''}
  ${(MEME[id]||[]).length>1?`<h3>Au même point sur la carte</h3><div class="puces">${MEME[id].filter(x=>x.id!==id).map(x=>`<button data-l="${x.id}">${esc(x.n)}</button>`).join('')}</div>`:''}
  <h3>Sources</h3><ul>${s?s.src.map(x=>`<li><a href="${esc(x[1])}">${esc(x[0])}</a></li>`).join(''):''}<li><a href="https://www.openbible.info/geo/ancient/${p.id}">OpenBible.info, dossier de localisation</a></li></ul>${s&&!s.src.length?'<p class="note">Cette notice est une synthèse de connaissances générales. Aucune source propre au site n\'a encore été vérifiée.</p>':''}</div>`;
  if(!s&&p.img?.[3])fondL(F.querySelector('.media'),p);if(s)(ph&&media==='photo'?fondP:fondF)(F.querySelector('.media'),s);F.scrollTop=0;if(neuf&&innerWidth>1080)setTimeout(()=>map.invalidateSize(),0);
 }
 $('#fiche').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.id==='ffermer'){$('#fiche').hidden=true;E.lieu=null;cAlt.clearLayers();map.invalidateSize();return}
+ if(b.id==='ffermer'){$('#fiche').hidden=true;E.lieu=null;cAlt.clearLayers();if(E.mode==='voyage'){const k=V().stops[E.i].s;E.lieu=site(k).id;E.slug=k;if(OPT[E.lieu])autres(E.lieu,posL(k))}map.invalidateSize();return}
  if(b.dataset.md){media=b.dataset.md;return fiche(E.lieu,SLUG[E.lieu]===undefined?null:(E.mode==='voyage'?E.slug:SLUG[E.lieu]))}
  if(b.dataset.o)return objet(b.dataset.o);if(b.dataset.l)return ouvre(b.dataset.l);
  if(b.dataset.zl){const p=PID[b.dataset.zl],z=$('#zimg');z.style.cssText='';z.innerHTML='';fondL(z,p,1);$('#zleg').textContent=`${p.n}. ${p.img[1]||''}, Wikimedia Commons, ${LIC(p.img[2])}`;$('#zoom').showModal()}
  if(b.dataset.z){const s=SITES[b.dataset.z],z=$('#zimg');z.style.cssText='';z.innerHTML='';if(s.photo&&media==='photo'){fondP(z,s,1);$('#zleg').textContent=`${s.photo.d}. ${s.photo.c}, Wikimedia Commons, ${LIC(s.photo.l)}`}else{fondF(z,s,1);z.innerHTML='<span class="mire"></span>';$('#zleg').textContent=`${s.n}, ${s.m}. Sentinel-2, ${dateF(s.sat[2])}. Le cercle marque le point retenu. `;$('#zleg').insertAdjacentHTML('beforeend',lienG(s.ll))}$('#zoom').showModal()}
- if(b.dataset.g)verse(+b.dataset.g);if(b.dataset.t3){E.s3=b.dataset.t3;return mode('3d')}
+ if(b.dataset.ox)return choisir(b.dataset.ok,+b.dataset.ox);if(b.dataset.g)verse(+b.dataset.g);if(b.dataset.t3){E.s3=b.dataset.t3;return mode('3d')}
  if(b.dataset.cl){E.idx='lieux';E.lieuR=b.dataset.cl;E.filtre=null;E.n=60;mode('index')}});
 $('#tous').onclick=()=>{E.tous=!E.tous;garde();basculeTous()};
 $('#zones').onchange=e=>{E.zone=e.target.value;garde();zones()};
@@ -410,7 +420,7 @@ function objet(k){stop();if(E.mode==='obj'&&!E.ob)E.yo=$('#corps').scrollTop;E.o
 /* ---------- téléphone : la carte occupe l'écran, le texte est dans un volet à trois hauteurs (0 bas, 1 milieu, 2 haut) ---------- */
 const tel=matchMedia('(max-width:640px)'),POS={obj:1,voyage:1,temps:1,lire:1,par:2,index:2,'3d':1};let pos=1,avant=null,tVolet=0;
 const hauteurs=()=>{const H=$('main').clientHeight;return[Math.min(H*.4,36+$('#tete').offsetHeight),Math.round(H*.4),H-8]};
-function enVue(){if(!VOY?.length||vol||E.mode!=='voyage'&&!E.lieu)return;const s=E.mode==='voyage'&&V()?site(V().stops[E.i].s):null,ll=s&&(!E.lieu||s.id===E.lieu)?s.ll:PID[E.lieu]?.c[0]?.slice(0,2);if(!ll)return;const o=map.getSize(),p=map.latLngToContainerPoint(ll),bas=o.y-($('#frise').hidden?0:$('#frise').offsetHeight);if(p.x<20||p.x>o.x-20||p.y<60||p.y>bas-20)map.panBy([p.x-o.x/2,p.y-(60+bas)/2],{animate:!doux})}
+function enVue(){if(!VOY?.length||vol||E.mode!=='voyage'&&!E.lieu)return;const s=E.mode==='voyage'&&V()?site(V().stops[E.i].s):null,ll=s&&(!E.lieu||s.id===E.lieu)?posL(V().stops[E.i].s):PID[E.lieu]?.c[0]?.slice(0,2);if(!ll)return;const o=map.getSize(),p=map.latLngToContainerPoint(ll),bas=o.y-($('#frise').hidden?0:$('#frise').offsetHeight);if(p.x<20||p.x>o.x-20||p.y<60||p.y>bas-20)map.panBy([p.x-o.x/2,p.y-(60+bas)/2],{animate:!doux})}
 function volet(n,garde=true){
  const M=$('main'),K=$('#poignee');K.hidden=!tel.matches;if(!tel.matches){M.style.removeProperty('--h');M.style.removeProperty('--c');return}
  const h=hauteurs(),c=h[Math.min(n,1)],c0=parseFloat(M.style.getPropertyValue('--c'));pos=n;if(garde)POS[E.mode]=n;M.style.setProperty('--h',h[n]+'px');
@@ -439,7 +449,7 @@ async function trois(){tour++;$('#tete').innerHTML='<h2>Modèles en 3D</h2>';$('
 /* ---------- modes et adresse ---------- */
 function mode(m,go=true,tient=false){
  stop();E.cleV=null;E.tient=false;E.mode=m;$$('#modes button').forEach(b=>b.setAttribute('aria-current',b.dataset.m===m));$('#frise').hidden=m!=='voyage'&&m!=='temps';$('#zones').hidden=$('#tous').hidden=m==='temps';if(m!=='3d')M3?.quitte();basculeTous();cAlt.clearLayers();
- if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps'||m==='obj'||m==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);avant=null;volet(POS[m]);map.invalidateSize();
+ if(tient)fermeSiPetit();else if(m!=='voyage'||innerWidth<=1080){$('#fiche').hidden=true;E.lieu=null}cLien.clearLayers();$('#cote').hidden=m==='par'||m==='temps'||m==='obj'||m==='3d';$('#v2').hidden=!E.duo||$('#cote').hidden;$('main').classList.toggle('comp',m==='par'&&E.par!=null);montreModif();avant=null;volet(POS[m]);map.invalidateSize();
  if(!go)return;if(m==='3d'){ecrit();return trois()}if(m==='obj'){ecrit();return objets()}if(m==='par'){ecrit();return recits()}if(m==='voyage')etape(E.i);else if(m==='temps')temps(E.t,{vue:true});else if(m==='lire'){ecrit();texte()}else{ecrit();index()}}
 $('#modes').addEventListener('click',e=>{const m=e.target.dataset.m;if(m){if(m==='index'&&E.mode==='index')raz();if(m==='par')E.par=null;if(m==='obj')E.ob=null;if(m==='lire')E.v=E.mode==='voyage'?E.v:null;mode(m)}});
 let moi='';

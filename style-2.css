@@ -189,3 +189,7 @@ path.vient{animation:vient .4s ease-out}path.part{transition:opacity .4s;opacity
 .fo{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin:0 0 10px;font-size:16px}.fo dt{color:var(--doux)}.fo dd{margin:0}#corps .note a,.so a{color:var(--vif);text-underline-offset:3px}.so{padding-left:18px;margin:4px 0;overflow-wrap:anywhere}
 .lo summary{cursor:pointer;min-height:32px;font-weight:700}
 @media(max-width:640px){.photo img{max-height:38vh}nav button{padding:0 3px;font-size:15px}}@media(max-width:430px){nav button{font-size:14px;padding:0 2px}}@media(max-width:400px){nav button{font-size:13px}}@media(max-width:370px){nav button{font-size:12.5px;padding:0 1px;min-width:0}}
+
+/* choix d'un autre emplacement */
+.opt:has(button){list-style:none;padding:0}.opt button{width:100%;text-align:left;min-height:44px;padding:8px 12px;border-radius:6px;background:var(--teinte);color:var(--ink);border:2px solid transparent}.opt button:hover{border-color:#8d0a31}.opt button[aria-pressed=true]{border-color:#8d0a31;font-weight:700}
+.modif[hidden]{display:none}.modif{position:absolute;left:10px;z-index:700;display:flex;align-items:center;gap:10px;background:#fff;color:#132a33;border-radius:6px;padding:6px 6px 6px 12px;font:15px/1.25 'Alegreya Sans',sans-serif;box-shadow:0 1px 5px #0006;max-width:calc(100% - 20px)}.modif button{min-height:40px;padding:0 12px;border-radius:5px;background:#17495b;color:#fff;font-weight:700}
