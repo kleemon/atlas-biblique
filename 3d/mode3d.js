@@ -1,13 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=d4d69c61';
-import{T,M}from'./outils.js?v=d4d69c61';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=d4d69c61';
-import{SCENES}from'./scenes.js?v=d4d69c61';
-import{Murs,Marcheur}from'./visite.js?v=d4d69c61';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=58be3a2e';
+import{T,M}from'./outils.js?v=58be3a2e';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=58be3a2e';
+import{SCENES}from'./scenes.js?v=58be3a2e';
+import{Murs,Marcheur}from'./visite.js?v=58be3a2e';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
  jourO:{s:[.5,.8,.6],c:0xfff0d8,f:3.8,i:'nuages',k:1.0,b:0xd9e2e4,e:.85},
+ esplanade:{s:[.66,.62,.5],c:0xfff0d6,f:4.1,i:'nuages',k:.95,b:0xc3d0d9,br:[900,4600],e:.77},
  montagne:{s:[.5,.55,.72],c:0xffe8cc,f:4.3,i:'nuages',k:1.0,b:0xcfd9df,br:[350,2600],e:.8},
  aube:{s:[.66,.42,.66],c:0xffcf98,f:4.4,i:'aube',k:.9,b:0xe4cbb0,br:[70,520],e:.82},
  salle:{s:[.5,.85,.65],c:0xffe6c0,f:3.4,b:0x1b1d22,g:0x33291e,k:.75,e:1,o:1}};
@@ -50,7 +51,7 @@ function installe(){
 function taille(){if(!R||!actif)return;const w=boite.clientWidth,h=boite.clientHeight;if(!w||!h)return;R.setPixelRatio(px);R.setSize(w,h,false);if(Co){Co.setPixelRatio(px);Co.setSize(w,h)}Ca.aspect=w/h;Ca.fov=W?(w<h?72:60):w<h?56:42;Ca.updateProjectionMatrix();sale=true;dessine()}
 /* ombres du soleil : tout le modèle, ou seulement les environs du visiteur, plus fines */
 function ombre(x,z,r,y=0){const c=CIEL[S.ciel],o=Soleil.shadow.camera,q=new T.Vector3(x,y,z),D=Math.max(r*2.2,90);o.left=o.bottom=-r;o.right=o.top=r;o.near=1;o.far=D*2.4;o.updateProjectionMatrix();Soleil.target.position.copy(q);Soleil.position.copy(q).addScaledVector(V(c.s).normalize(),D*1.1);Soleil.shadow.normalBias=r*.0009+.006;Soleil.shadow.radius=2;R.shadowMap.needsUpdate=true;ombreC=[x,z]}
-const large=()=>{const r={'arche-de-noe':95,'temple-de-salomon':58,tabernacle:37,tombe:21}[S.id]||S.max*.42;ombre(S.id==='temple-de-salomon'?14:0,S.id==='tombe'?3:0,r)};
+const large=()=>{const r=S.portee||{'arche-de-noe':95,'temple-de-salomon':58,tabernacle:37,tombe:21}[S.id]||S.max*.42;ombre(S.id==='temple-de-salomon'?14:0,S.id==='tombe'?3:0,r)};
 async function lumiere(){const c=CIEL[S.ciel],u=Dome.material.uniforms,s=V(c.s).normalize();u.o.value=c.o?1:0;u.b.value.set(c.b);u.g.value.set(c.g??c.b);u.k.value=c.k*.8;u.a.value=(UCIEL[c.i]||0)-Math.atan2(s.z,s.x)/(2*Math.PI);
  u.t.value?.dispose();u.t.value=null;if(c.i)u.t.value=await new Promise(ok=>{const t=new T.TextureLoader().load(new URL(`./t/ciel-${c.i}${Q.t?1:0}.webp`,import.meta.url).href,()=>ok(t),undefined,()=>ok(null));t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=T.LinearFilter});
  expo=c.e;R.toneMappingExposure=c.e;Sc.fog=c.br?new T.Fog(c.b,...c.br):null;
@@ -59,7 +60,7 @@ async function lumiere(){const c=CIEL[S.ciel],u=Dome.material.uniforms,s=V(c.s).
 function vide(){if(!X)return;W?.fin();W=null;Sc.remove(X.g);X.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.dispose?.();if(!o.material.userData.garde)o.material.dispose()}if(o.isLight)o.dispose()});X=null;for(const s of sondes)s.t.dispose();sondes=[];zones()}
 /* reflets des intérieurs : image prise sur place, plusieurs fois, pour que la lumière rebondisse d'une paroi à l'autre */
 function reflets(){zones(X.zones);R.shadowMap.needsUpdate=true;for(const q of X.sondes||[]){const L=deInterieur(q.n);let t=null;for(let i=0;i<2;i++){const pm=new T.PMREMGenerator(R),n=pm.fromScene(Sc,0,.05,4000,{position:V(q.p),size:Q.sonde});pm.dispose();for(const m of L){m.envMap=n.texture;m.envMapIntensity=1.1;m.userData.sonde.value=1;m.needsUpdate=true}t?.dispose();t=n}sondes.push({t,L})}}
-function dedans(o){/* modèle ouvert : le jour entre partout */zones(o?[]:X.zones);/* l'or garde ses reflets d'intérieur, sinon il prend la couleur du ciel */const or=S.id==='tabernacle'||S.id==='temple-de-salomon';for(const s of sondes)for(const m of s.L){m.envMap=o&&!or?null:s.t.texture;m.envMapIntensity=o&&or?1.7:1.1;m.userData.sonde.value=o&&!or?0:1;m.needsUpdate=true}}
+function dedans(o){/* modèle ouvert : le jour entre partout */zones(o?[]:X.zones);/* l'or garde ses reflets d'intérieur, sinon il prend la couleur du ciel */const or=S.id==='tabernacle'||S.id.startsWith('temple');for(const s of sondes)for(const m of s.L){m.envMap=o&&!or?null:s.t.texture;m.envMapIntensity=o&&or?1.7:1.1;m.userData.sonde.value=o&&!or?0:1;m.needsUpdate=true}}
 const souffle=()=>new Promise(r=>setTimeout(r,16));
 async function change(id){if(id===Q.id)return cmd();const s=S;vide();S=null;oublie();niveau(id);await entre(P,s.id)}
 
@@ -70,7 +71,7 @@ export async function entre(p,id){
   R.setRenderTarget(null);R.setClearColor(0x17323c,1);R.clear();
   try{await charge(S.besoin||[],(a,b)=>{if(!perime())att.textContent=`Chargement des formes… ${Math.round(a/b*100)} %`});if(perime())return;await lumiere();if(perime())return;att.textContent='Construction du modèle…';await souffle();if(perime())return;
    const x=S.fait();await pret((a,b)=>{if(!perime())att.textContent=`Chargement des matières… ${Math.round(a/b*100)} %`});if(perime()){x.g.traverse(o=>o.isMesh&&o.geometry.dispose());return}att.textContent='Mise en lumière…';await souffle();if(perime())return;
-   X=x;Sc.add(X.g);Feux=false;X.g.traverse(o=>{if(o.userData.feu||o.material===M.eau())Feux=true;/* feuillages découpés, flammes : hors du calcul des creux, qui les verrait pleins */if(o.isMesh&&(o.material.alphaTest>0||o.material.transparent))o.isLine=true});(X.lampes||[]).forEach((l,i)=>{const o=new T.PointLight(l[3],l[4],l[5]*1.7,1.7);o.position.set(l[0],l[1],l[2]);o.userData.i=l[4];if(Q.fx&&i<2){o.castShadow=true;o.shadow.mapSize.set(1024,1024);o.shadow.bias=-.003;o.shadow.normalBias=.02;o.shadow.radius=4;o.shadow.camera.near=.12}X.g.add(o)});X.L=X.g.children.filter(o=>o.isPointLight);
+   X=x;Sc.add(X.g);Ao?.setSceneClipBox(S.vaste?new T.Box3(new T.Vector3(-160,-45,-300),new T.Vector3(220,70,300)):new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Feux=false;X.g.traverse(o=>{if(o.userData.feu||o.material===M.eau())Feux=true;/* feuillages découpés, flammes : hors du calcul des creux, qui les verrait pleins */if(o.isMesh&&(o.material.alphaTest>0||o.material.transparent))o.isLine=true});(X.lampes||[]).forEach((l,i)=>{const o=new T.PointLight(l[3],l[4],l[5]*1.7,1.7);o.position.set(l[0],l[1],l[2]);o.userData.i=l[4];if(Q.fx&&i<(S.vaste?1:2)){o.castShadow=true;o.shadow.mapSize.set(1024,1024);o.shadow.bias=-.003;o.shadow.normalBias=.02;o.shadow.radius=4;o.shadow.camera.near=.12}X.g.add(o)});X.L=X.g.children.filter(o=>o.isPointLight);
    Mu=X.murs?new Murs(X.murs):null;large();reflets()}catch(e){if(!perime()){att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
   rep.innerHTML=S.pts.map((q,k)=>`<button data-k="${k}" aria-label="${P.esc(q.n)}"><i>${k+1}</i><span>${P.esc(q.n)}</span></button>`).join('');att.hidden=true;$('#t-cmd').hidden=false;Or.maxDistance=S.max;Or.minDistance=.25;lents=img=0;panneau()}
  else{tete();panneau()}
@@ -90,16 +91,18 @@ function point(k){const q=S.pts[k];pt=k;if(W){debout(q);panneau();P.montre?.();r
 
 /* ---------- visite à pied ---------- */
 function debout(q){const[x,z,y]=q.pied,p=q.mob&&X.pierre?X.pierre.position.toArray():q.p,dx=p[0]-x,dz=p[2]-z,h=(y??X.sol(x,z)+.6);W.pose(x,z,Math.atan2(-dx,-dz),h);W.tan=Math.max(-.55,Math.min(.3,Math.atan2(Math.min(p[1],W.y+4.5)-.35-(W.y+W.oeil),Math.hypot(dx,dz))));W.camera();sale=true;suit(true);boucle()}
-function suit(force){/* les ombres fines suivent le visiteur */if(!ombreC||force||Math.hypot(W.x-ombreC[0],W.z-ombreC[1])>9)ombre(W.x,W.z,S.id==='tombe'?21:Q.lod?30:36,W.y)}
+function suit(force){/* les ombres fines suivent le visiteur */if(!ombreC||force||Math.hypot(W.x-ombreC[0],W.z-ombreC[1])>9)ombre(W.x,W.z,S.id==='tombe'?21:S.pres||(Q.lod?30:36),W.y)}
 function marche(){if(!Mu||W)return;if(ouvert)ouvrir(false);vol=null;pt=null;Or.enabled=false;W=new Marcheur(Ca,R.domElement,Mu,X.sol,X.lim);W.reveil=()=>boucle();W.t0=performance.now();const v=S.visite;W.pose(v[0],v[1],v[2],X.sol(v[0],v[1])+.6);suit(true);const t=tactile();$('#t-joy').hidden=!t;const a=$('#t-aide');a.textContent=t?'Manette à gauche pour marcher. Glissez ailleurs pour regarder.':'Flèches ou Z Q S D pour marcher, Maj pour aller plus vite. Cliquez pour regarder à la souris, Échap pour la libérer.';a.hidden=false;clearTimeout(tA);tA=setTimeout(()=>{a.hidden=true},9000);boite.classList.add('pied');cmd();panneau();taille();R.domElement.focus?.();boucle()}
 function sort(){if(!W)return;W.fin();W=null;Or.enabled=true;boite.classList.remove('pied');$('#t-joy').hidden=$('#t-aide').hidden=$('#t-nom').hidden=true;nomPres=-1;pt=null;Ca.rotation.set(0,0,0);large();cmd();panneau();taille();place(S.vue);boucle()}
 /* nom et explication du repère proche */
-const dansZone=(x,y,z)=>(X.zones||[]).some(q=>x>q.a[0]&&x<q.b[0]&&y>q.a[1]-.5&&y<q.b[1]&&z>q.a[2]&&z<q.b[2]);
+const dansZone=(x,y,z)=>(X.zones||[]).some(q=>!q.clair&&x>q.a[0]&&x<q.b[0]&&y>q.a[1]-.5&&y<q.b[1]&&z>q.a[2]&&z<q.b[2]);
 function proche(){let b=-1,d=1e9;const ici=dansZone(W.x,W.y+1,W.z);S.pts.forEach((q,k)=>{const p=q.mob&&X.pierre?X.pierre.position.toArray():q.p,e=Math.hypot(p[0]-W.x,p[2]-W.z),dy=p[1]-W.y;if(!!q.dans!==ici)return;const m=q.pied?Math.hypot(q.pied[0]-p[0],q.pied[1]-p[2])+1.4:4;const dir=(-(p[0]-W.x)*Math.sin(W.cap)-(p[2]-W.z)*Math.cos(W.cap))/(e||1);if(k===pt&&e<m&&dir>.2){d=-1;b=k}if(e<Math.min(m,16)&&dir>.35&&dy>-2&&e/m<d){d=e/m;b=k}});if(b===nomPres)return;nomPres=b;const n=$('#t-nom');n.hidden=b<0;if(b>=0){const q=S.pts[b];n.innerHTML=`<b>${P.esc(q.n)}</b><span>${P.esc(q.t)}</span><button>${P.esc(P.refT(...q.r))}</button>`}}
 
 /* ---------- image ---------- */
 const w=new T.Vector3;
-function dessine(){if(!X||!actif)return;Co?Co.render():R.render(Sc,Ca);const L=boite.clientWidth,H=boite.clientHeight,b=rep.children,pl=[];for(let k=0;k<b.length;k++){const q=S.pts[k],e=b[k];let ok=noms&&!W;if(ok){if(q.mob&&X.pierre){w.copy(X.pierre.position);w.y+=1.03}else w.set(...q.p);w.project(Ca)}const x=(w.x*.5+.5)*L,y=(.5-w.y*.5)*H;ok=ok&&w.z<1&&x>14&&x<L-14&&y>14&&y<H-60&&!(q.dans&&!ouvert)&&!(q.ferme&&ouvert);e.hidden=!ok;if(ok){e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.classList.toggle('g',x>L*.62);e.setAttribute('aria-pressed',pt===k);pl.push([k===pt?-1:w.z,e,x,y,x>L*.62])}}/* noms qui se chevauchent : seul le plus proche garde le sien */
+/* grands lieux : formes légères au loin, plan proche reculé en vue d'ensemble */
+function recul(){const p=Ca.position;for(const e of X.etages||[]){const v=Math.hypot(p.x-e.x,p.z-e.z)+Math.max(0,p.y-20)<e.d;if(v!==e.v){e.v=v;for(const o of e.A)o.visible=v;for(const o of e.B)o.visible=!v}}const n=!S.vaste?.08:W?.14:Math.min(2,Math.max(.1,p.distanceTo(Or.target)*.006));if(Math.abs(n/Ca.near-1)>.2){Ca.near=n;Ca.updateProjectionMatrix()}}
+function dessine(){if(!X||!actif)return;recul();Co?Co.render():R.render(Sc,Ca);const L=boite.clientWidth,H=boite.clientHeight,b=rep.children,pl=[];for(let k=0;k<b.length;k++){const q=S.pts[k],e=b[k];let ok=noms&&!W;if(ok){if(q.mob&&X.pierre){w.copy(X.pierre.position);w.y+=1.03}else w.set(...q.p);w.project(Ca)}const x=(w.x*.5+.5)*L,y=(.5-w.y*.5)*H;ok=ok&&w.z<1&&x>14&&x<L-14&&y>14&&y<H-60&&!(q.dans&&!ouvert)&&!(q.ferme&&ouvert);e.hidden=!ok;if(ok){e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.classList.toggle('g',x>L*.62);e.setAttribute('aria-pressed',pt===k);pl.push([k===pt?-1:w.z,e,x,y,x>L*.62])}}/* noms qui se chevauchent : seul le plus proche garde le sien */
  const pris=pl.map(p=>[p[2]-14,p[3]-14,p[2]+14,p[3]+14]);pl.sort((a,b)=>a[0]-b[0]).forEach(([,e,x,y,g])=>{const n=e._l??=e.lastChild.offsetWidth||0,q=g?[x-20-n,y-13,x-16,y+13]:[x+16,y-13,x+20+n,y+13],ko=pris.some(p=>q[0]<p[2]&&q[2]>p[0]&&q[1]<p[3]&&q[3]>p[1]);e.classList.toggle('m',ko);if(!ko)pris.push(q)});sale=false}
 /* l'œil s'habitue à la pénombre des intérieurs */
 function pupille(dt){let e=expo;if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}

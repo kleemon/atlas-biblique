@@ -1,6 +1,6 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=d4d69c61';
-import{MOY,TAILLES}from'./t/moyennes.js?v=d4d69c61';
+import*as T from'../lib/three/three.min.js?v=58be3a2e';
+import{MOY,TAILLES}from'./t/moyennes.js?v=58be3a2e';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -11,7 +11,7 @@ export const Q={...NIVEAUX.moyen,id:'moyen',aniso:8};
 export const seg=(n,min=5)=>Math.max(min,Math.round(n*Q.g));
 export const TEMPS={value:0};
 /* intérieurs : boîtes où la lumière du ciel n'entre presque pas. a = coin bas et force, b = coin haut et largeur du bord */
-const NZ=4,ZA={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))},ZB={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))};
+const NZ=5,ZA={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))},ZB={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))};
 export function zones(L=[]){for(let i=0;i<NZ;i++){const z=L[i];if(z){ZA.value[i].set(z.a[0],z.a[1],z.a[2],z.k);ZB.value[i].set(z.b[0],z.b[1],z.b[2],z.m||.5)}else{ZA.value[i].set(0,-1e6,0,1);ZB.value[i].set(0,-1e6-1,0,1)}}}
 const base=new URL('./',import.meta.url).href,ATT=new Map(),FAITES=new Map();const VER=new URL(import.meta.url).search;let suf='';
 /* images : une seule instance par fichier ; pret() attend celles qui sont demandées */
@@ -50,11 +50,12 @@ export const M={
  /* pierres */
  pierre:()=>mat('pierre',{t:'pierre',m:2.6,c:0xd8c4a0,vc:1,v:.3}),pierreI:()=>mat('pierreI',{t:'pierre',m:2.6,c:0xc9b48f,v:.3}),rude:()=>mat('rude',{t:'rude',m:2.2,c:0xc8b48e,vc:1,v:.4,n:1.4}),blocs:()=>mat('blocs',{t:'blocs',m:3.2,c:0xd6c6a6,v:.3}),
  dalle:()=>mat('dalle',{t:'pierre',m:3.4,c:0xc4b492,vc:1,v:.45,n:.8}),paves:()=>mat('paves',{t:'dalles',m:4.2,c:0xb3a282,v:.5}),enduit:()=>mat('enduit',{t:'pierre',m:4,c:0xe2d6bc,n:.5,v:.2}),
+ marbre:()=>mat('marbre',{t:'pierre',nu:1,sr:1,m:3,c:0xe6dfd0,n:.12,r:.42,vc:1,v:.18}),blanc:()=>mat('blanc',{t:'pierre',m:2.8,c:0xe3d8c0,vc:1,v:.22,n:.8}),grands:()=>mat('grands',{t:'blocs',m:8.4,c:0xdccdae,v:.35}),chaux:()=>mat('chaux',{t:'rude',nu:1,sr:1,m:2.2,c:0xe4dccb,n:1.2,r:.95,vc:1,v:.3}),esplanade:()=>mat('esplanade',{t:'dalles',m:5.4,c:0xcabc9f,vc:1,v:.45}),tuile:()=>mat('tuile',{t:'pierre',nu:1,m:1.4,c:0xa45a3c,n:.6,vc:1,v:.5}),
  roche:()=>mat('roche',{t:'roc',m:3.4,c:0xc2ac88,v:.45,n:1.3,vc:1}),rocheI:()=>mat('rocheI',{t:'rude',m:1.7,c:0xc9bb9e,v:.45,n:1.5,vc:1}),rocher:()=>mat('rocher',{t:'rocher',m:1,c:0xa68f6c,v:.3}),falaise:()=>mat('falaise',{t:'falaise',m:1,c:0xb09a78,v:.35}),
  /* bois */
  bois:()=>mat('bois',{t:'bois',m:2.6,c:0xa98258,vc:1}),debout:()=>mat('debout',{t:'debout',m:2.2,c:0x8a6a4a,vc:1}),poix:()=>mat('poix',{t:'poix',m:2.4,c:0x57402f,vc:1,n:1.3,r:.78}),pont:()=>mat('pont',{t:'bois',m:3,c:0xa08b6c,vc:1}),cedre:()=>mat('cedre',{t:'cedre',m:2.4,c:0x86593c,vc:1,r:.8}),vieux:()=>mat('vieux',{t:'vieux',m:2,c:0x6e5744,vc:1}),tronc:()=>mat('tronc',{t:'ecorce',m:1.1,c:0x86755f,n:1.5,vc:1}),branche:()=>mat('branche',{t:'branche',m:1,c:0x5e4c3c}),
  /* métaux */
- or:()=>mat('or',{t:'pierre',nu:1,sr:1,m:1.5,c:0xffd584,r:.24,me:1,n:.1,vc:1,v:.12}),orS:()=>mat('orS',{t:'relief',nu:1,m:3.2,c:0xffd588,r:.95,me:1,n:1,v:.12,vc:1}),cedreS:()=>mat('cedreS',{t:'relief',nu:1,m:3.2,c:0x8a4f2c,r:1,n:1,v:.5,vc:1}),orP:()=>mat('orP',{t:'relief',nu:1,m:.62,c:0xffd588,r:.95,me:1,n:.8,v:.1,vc:1}),
+ or:()=>mat('or',{t:'pierre',nu:1,sr:1,m:1.5,c:0xffd584,r:.24,me:1,n:.1,vc:1,v:.12}),orF:()=>mat('orF',{t:'pierre',nu:1,sr:1,m:1.5,c:0xffc566,r:.36,me:1,n:.1,vc:1,v:.12},{emissive:0x5a3a0e,emissiveIntensity:.55}),orS:()=>mat('orS',{t:'relief',nu:1,m:3.2,c:0xffd588,r:.95,me:1,n:1,v:.12,vc:1}),cedreS:()=>mat('cedreS',{t:'relief',nu:1,m:3.2,c:0x8a4f2c,r:1,n:1,v:.5,vc:1}),orP:()=>mat('orP',{t:'relief',nu:1,m:.62,c:0xffd588,r:.95,me:1,n:.8,v:.1,vc:1}),
  bronze:()=>mat('bronze',{t:'pierre',nu:1,sr:1,m:.9,c:0xc98d4c,r:.36,me:1,n:.22,vc:1,v:.5}),bronzeP:()=>mat('bronzeP',{t:'relief',nu:1,m:.9,c:0xc98d4c,r:1,me:1,n:1,v:.4,vc:1}),argent:()=>mat('argent',{t:'pierre',nu:1,sr:1,m:.7,c:0xd9d9dc,r:.3,me:1,n:.12,vc:1,v:.3}),
  /* étoffes et peaux */
  lin:()=>mat('lin',{t:'lin',m:.55,c:0xeee6d4,d:1,n:.6,jour:.55,v:.12}),corde:()=>mat('corde',{t:'toile',m:.12,c:0xb59a6c,v:.2}),chevre:()=>mat('chevre',{t:'toile',m:.7,c:0x4a3b31,d:1,n:1.5,jour:.12,v:.5}),chevreC:()=>mat('chevreC',{t:'toile',m:.7,c:0x7d6750,d:1,n:1.5,jour:.2,v:.5}),
@@ -63,9 +64,9 @@ export const M={
  gens:()=>mat('gens',{t:'toile',nu:1,m:.22,c:0xffffff,n:.55,r:.93,sr:1,vc:1,v:.12,d:1}),laine:()=>mat('laine',{t:'laine',m:.4,c:0xcdbfa4,n:1.5,vc:1,v:.3}),pelage:()=>mat('pelage',{t:'laine',nu:1,sr:1,m:.35,c:0xffffff,n:.35,r:.82,vc:1,v:.45}),
  /* divers */
  argile:()=>mat('argile',{t:'pierre',nu:1,m:1.2,c:0xa9623c,n:.5,r:1,vc:1,v:.5}),pain:()=>mat('pain',{t:'pierre',nu:1,m:.35,c:0xb87838,n:.9,r:.95,vc:1,v:.5}),paille:()=>mat('paille',{t:'toile',m:.5,c:0xb99a55,n:2,v:.6,vc:1}),panier:()=>mat('panier',{t:'panier',m:1,c:0x8d6b42}),linge:()=>mat('linge',{t:'lin',m:.35,c:0xf0eadc,d:1,n:.7,v:.1,vc:1}),
- joint:()=>mat('joint',{t:'pierre',m:2.6,c:0x77684f,v:.4}),noir:()=>mat('noir',{c:0x14100d,r:.95,v:0}),charbon:()=>mat('charbon',{t:'roc',m:.6,c:0x1b1613,n:1.6,r:.9}),braise:()=>mat('braise',{t:'roc',m:.7,c:0x2a120a,n:1.5,r:.9,o:0},{emissive:0xff4a0c,emissiveIntensity:1.6,emissiveMap:image('roc','a',1)}),
+ joint:()=>mat('joint',{t:'pierre',m:2.6,c:0x77684f,v:.4}),jointC:()=>mat('jointC',{t:'pierre',m:2.6,c:0xc4b89e,v:.2}),noir:()=>mat('noir',{c:0x14100d,r:.95,v:0}),charbon:()=>mat('charbon',{t:'roc',m:.6,c:0x1b1613,n:1.6,r:.9}),braise:()=>mat('braise',{t:'roc',m:.7,c:0x2a120a,n:1.5,r:.9,o:0},{emissive:0xff4a0c,emissiveIntensity:1.6,emissiveMap:image('roc','a',1)}),
  eau:()=>mat('eau',{c:0x28433f,r:.05,eau:2.2,houle:.05,v:0,o:0}),mer:()=>mat('mer',{c:0x1d3b48,r:.13,eau:.05,houle:.12,v:0,o:0}),
- feuille:()=>mat('feuille',{t:'buisson',m:1,c:0x5c6e3c,d:1,vc:0,v:.5,vent:.012,r:.75}),olive:()=>mat('olive',{t:'buisson',m:1,c:0x6d7a54,d:1,v:.5,vent:.01,r:.65}),herbe:()=>mat('herbe',{t:'herbe',m:1,c:0x74793a,d:1,v:.7,vent:.06,r:.85}),herbeS:()=>mat('herbeS',{t:'herbe',m:1,c:0xa38f56,d:1,v:.7,vent:.05,r:.9}),
+ bosquet:()=>mat('bosquet',{t:'pre',m:1.3,c:0x5f6b45,n:1.6,vc:1,v:.6}),feuille:()=>mat('feuille',{t:'buisson',m:1,c:0x5c6e3c,d:1,vc:0,v:.5,vent:.012,r:.75}),olive:()=>mat('olive',{t:'buisson',m:1,c:0x6d7a54,d:1,v:.5,vent:.01,r:.65}),herbe:()=>mat('herbe',{t:'herbe',m:1,c:0x74793a,d:1,v:.7,vent:.06,r:.85}),herbeS:()=>mat('herbeS',{t:'herbe',m:1,c:0xa38f56,d:1,v:.7,vent:.05,r:.9}),
  terrain:(nom,a,b,c)=>mat('terrain-'+nom,{terrain:[a,b,c],r:.96,v:.55})};
 /* ---------- mailles sculptées ---------- */
 export const MAILLES=new Map();
