@@ -1,5 +1,5 @@
 /* Visite à pied : marche, regard, obstacles et marches d'escalier. Mètres et secondes. */
-import{T}from'./outils.js?v=86946435';
+import{T}from'./outils.js?v=dd808ad9';
 const RAYON=.27,TAILLE=1.7,YEUX=1.6,MARCHE=.46,BAS=.92,VITESSE=1.9,COURSE=4.6,MAILLE=2.5;
 /* obstacles rangés par cases au sol ; chacun est une boîte orientée {m, i, x, y, z} : repère, inverse, demi-côtés */
 export class Murs{

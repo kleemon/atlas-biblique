@@ -1,10 +1,10 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=86946435';
-import{T,M}from'./outils.js?v=86946435';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=86946435';
-import{SCENES}from'./scenes.js?v=86946435';
-import{DETAILS}from'./details.js?v=86946435';
-import{Murs,Marcheur}from'./visite.js?v=86946435';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=dd808ad9';
+import{T,M}from'./outils.js?v=dd808ad9';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=dd808ad9';
+import{SCENES}from'./scenes.js?v=dd808ad9';
+import{DETAILS}from'./details.js?v=dd808ad9';
+import{Murs,Marcheur}from'./visite.js?v=dd808ad9';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -125,29 +125,36 @@ function brancheExp(){const c=R.domElement;pins=$('#t-pin');let d=null;c.addEven
  c.addEventListener('pointerup',e=>{const q=d;d=null;if(q&&q[2]<6&&!W&&X&&!e.button)explique(e,false)});c.addEventListener('pointercancel',()=>{d=null});c.addEventListener('pointerleave',()=>sur(null));
  document.addEventListener('pointerlockchange',()=>{const o=document.pointerLockElement===c;$('#t-mire').hidden=!o;sur(null)});
  $('#t-exp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='t-fer'){ferme();c.focus?.()}else if(b.dataset.lire)P.lire(+b.dataset.lire)});
- pins.addEventListener('click',e=>{const b=e.target.closest('button'),q=b&&pinE[+b.dataset.k];if(q)montre(q.e,new T.Vector3(...q.p))})}
+ pins.addEventListener('click',e=>{const b=e.target.closest('button'),q=b&&pinE.find(q=>q.el===b);if(q)montre(q.e,new T.Vector3(...q.p))})}
 /* pastilles des éléments proches, à pied : six au plus, jamais à travers un mur */
 function libre(p,b){const c=Ca.position,n=Math.ceil(Math.hypot(p[0]-c.x,p[1]-c.y,p[2]-c.z)/.3);for(let i=2;i<n;i++){const u=i/n;rayon.set(c.x+(p[0]-c.x)*u,c.y+(p[1]-c.y)*u,c.z+(p[2]-c.z)*u);if(contient(b,rayon,.4))return true;for(const o of Mu.pres(rayon.x,rayon.z)){if(rayon.y<o.bas||rayon.y>o.haut)continue;avant.copy(rayon).applyMatrix4(o.i);if(Math.abs(avant.x)<o.x&&Math.abs(avant.y)<o.y&&Math.abs(avant.z)<o.z)return false}}return true}
-function pastilles(t){if(t-tP<250&&pinE.length===0&&!sale)return;const D=DETAILS[S.id];if(!D)return;const L=boite.clientWidth,H=boite.clientHeight,c=Ca.position;
- if(t-tP>250){tP=t;const A=[];for(const e of D){if(e.g&&!e.i||e===ex)continue;let m=null,d=14;const met=(p,b)=>{const q=Math.hypot(p[0]-c.x,p[1]-c.y,p[2]-c.z);if(q<d&&q>.6){w.set(...p).project(Ca);if(w.z<1&&Math.abs(w.x)<.97&&Math.abs(w.y)<.97){d=q;m={e,p,b,d:q}}}};const B=e.b;if(e.i)for(const p of e.i)met(p,B.find(b=>contient(b,rayon.set(...p),.5))||[...p,...p]);else for(const b of B){if(c.x<b[0]-d||c.x>b[3]+d||c.z<b[2]-d||c.z>b[5]+d)continue;const s=(a,z,v)=>z-a>4?Math.max(a+.8,Math.min(z-.8,v)):(a+z)/2;met([s(b[0],b[3],c.x),Math.max(b[1]+.1,Math.min(b[4]-(b[4]-b[1]>.6?.25:0),c.y+.1)),s(b[2],b[5],c.z)],b);if(!m&&(b[3]-b[0]>4||b[5]-b[2]>4))met([(b[0]+b[3])/2,Math.min(b[4]-.1,c.y),(b[2]+b[5])/2],b)}if(m&&libre(m.p,m.b))A.push(m)}
-  A.sort((a,b)=>a.d-b.d);A.length=Math.min(6,A.length);const id=A.map(q=>q.e.n).join('|');if(id!==pins.dataset.id){pins.dataset.id=id;pins.innerHTML=A.map((q,k)=>`<button data-k="${k}" title="${P.esc(q.e.n)}" aria-label="Expliquer : ${P.esc(q.e.n)}">?</button>`).join('')}pinE=A}
- for(let k=0;k<pinE.length;k++){const e=pins.children[k];if(!e)continue;w.set(...pinE[k].p).project(Ca);const x=(w.x*.5+.5)*L,y=(.5-w.y*.5)*H;e.hidden=w.z>=1||x<12||x>L-12||y<12||y>H-60;e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}}
+/* points d'ancrage : calculés une fois par élément, ils ne dépendent pas du visiteur. Au-dessus d'un petit objet, à 1,50 m sur un grand, tous les 14 m sur un mur */
+const ANCRES=new WeakMap;
+function ancres(e){let A=ANCRES.get(e);if(A)return A;A=[];if(e.i)for(const p of e.i)A.push({p,b:e.b.find(b=>contient(b,rayon.set(...p),.5))||[...p,...p]});else for(const b of e.b){const h=b[4]-b[1],y=h<2?b[4]:b[1]+1.5,n=l=>l>16?Math.ceil(l/14):1,nx=n(b[3]-b[0]),nz=n(b[5]-b[2]);for(let i=0;i<nx;i++)for(let k=0;k<nz;k++)A.push({p:[b[0]+(b[3]-b[0])*(i+.5)/nx,y,b[2]+(b[5]-b[2])*(k+.5)/nz],b})}ANCRES.set(e,A);return A}
+/* choix des pastilles, quatre fois par seconde : une pastille affichée garde son point tant qu'il reste visible */
+function pastilles(t){const D=DETAILS[S.id];if(!D||t-tP<250)return;tP=t;const c=Ca.position,A=[];Ca.updateMatrixWorld();
+ for(const e of D){if(e.g&&!e.i)continue;const o=pinE.find(q=>q.e===e),L=[];for(const a of ancres(e)){const p=a.p,d=Math.hypot(p[0]-c.x,p[1]-c.y,p[2]-c.z),tenu=o&&o.p===p;if(d<.6||d>(tenu?16:14))continue;w.set(...p).project(Ca);const m=tenu?1.1:.97;if(w.z>=1||Math.abs(w.x)>m||Math.abs(w.y)>m)continue;L.push([tenu?-1:d,a,d])}L.sort((a,b)=>a[0]-b[0]);
+  let m=null;for(let k=0;k<L.length&&k<3&&!m;k++)if(libre(L[k][1].p,L[k][1].b))m=L[k];if(m)A.push({e,p:m[1].p,b:m[1].b,d:m[2]-(o?2:0),rate:0});else if(o&&++o.rate<2)A.push(o)}
+ A.sort((a,b)=>a.d-b.d);A.length=Math.min(6,A.length);for(const q of A){const o=pinE.find(x=>x.e===q.e);if(o){q.el=o.el;continue}const b=q.el=document.createElement('button');b.textContent='?';b.title=q.e.n;b.setAttribute('aria-label','Expliquer : '+q.e.n);pins.append(b)}
+ for(const o of pinE)if(!A.some(q=>q.el===o.el))o.el.remove();pinE=A;placePins()}
+/* après chaque image, avec la caméra qui vient de la dessiner */
+function placePins(){const L=boite.clientWidth,H=boite.clientHeight;for(const q of pinE){w.set(...q.p).project(Ca);const x=(w.x*.5+.5)*L,y=(.5-w.y*.5)*H,e=q.el;e.hidden=w.z>=1||x<12||x>L-12||y<12||y>H-60;e.setAttribute('aria-pressed',q.e===ex);e.style.transform=`translate(${x.toFixed(2)}px,${y.toFixed(2)}px)`}}
 
 /* ---------- image ---------- */
 const w=new T.Vector3;
 /* grands lieux : formes légères au loin, plan proche reculé en vue d'ensemble */
 function recul(){const p=Ca.position;for(const e of X.etages||[]){const v=Math.hypot(p.x-e.x,p.z-e.z)+Math.max(0,p.y-20)<e.d;if(v!==e.v){e.v=v;for(const o of e.A)o.visible=v;for(const o of e.B)o.visible=!v}}const n=!S.vaste?.08:W?.14:Math.min(2,Math.max(.1,p.distanceTo(Or.target)*.006));if(Math.abs(n/Ca.near-1)>.2){Ca.near=n;Ca.updateProjectionMatrix()}}
-function dessine(){if(!X||!actif)return;recul();Co?Co.render():R.render(Sc,Ca);const L=boite.clientWidth,H=boite.clientHeight,b=rep.children,pl=[];for(let k=0;k<b.length;k++){const q=S.pts[k],e=b[k];let ok=noms&&!W;if(ok){if(q.mob&&X.pierre){w.copy(X.pierre.position);w.y+=1.03}else w.set(...q.p);w.project(Ca)}const x=(w.x*.5+.5)*L,y=(.5-w.y*.5)*H;ok=ok&&w.z<1&&x>14&&x<L-14&&y>14&&y<H-60&&!(q.dans&&!ouvert)&&!(q.ferme&&ouvert);e.hidden=!ok;if(ok){e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.classList.toggle('g',x>L*.62);e.setAttribute('aria-pressed',pt===k);pl.push([k===pt?-1:w.z,e,x,y,x>L*.62])}}/* noms qui se chevauchent : seul le plus proche garde le sien */
+function dessine(){if(!X||!actif)return;recul();Co?Co.render():R.render(Sc,Ca);if(W)placePins();const L=boite.clientWidth,H=boite.clientHeight,b=rep.children,pl=[];for(let k=0;k<b.length;k++){const q=S.pts[k],e=b[k];let ok=noms&&!W;if(ok){if(q.mob&&X.pierre){w.copy(X.pierre.position);w.y+=1.03}else w.set(...q.p);w.project(Ca)}const x=(w.x*.5+.5)*L,y=(.5-w.y*.5)*H;ok=ok&&w.z<1&&x>14&&x<L-14&&y>14&&y<H-60&&!(q.dans&&!ouvert)&&!(q.ferme&&ouvert);e.hidden=!ok;if(ok){e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;e.classList.toggle('g',x>L*.62);e.setAttribute('aria-pressed',pt===k);pl.push([k===pt?-1:w.z,e,x,y,x>L*.62])}}/* noms qui se chevauchent : seul le plus proche garde le sien */
  const pris=pl.map(p=>[p[2]-14,p[3]-14,p[2]+14,p[3]+14]);pl.sort((a,b)=>a[0]-b[0]).forEach(([,e,x,y,g])=>{const n=e._l??=e.lastChild.offsetWidth||0,q=g?[x-20-n,y-13,x-16,y+13]:[x+16,y-13,x+20+n,y+13],ko=pris.some(p=>q[0]<p[2]&&q[2]>p[0]&&q[1]<p[3]&&q[3]>p[1]);e.classList.toggle('m',ko);if(!ko)pris.push(q)});sale=false}
 /* l'œil s'habitue à la pénombre des intérieurs */
 function pupille(dt){let e=expo;if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}
 /* si l'appareil peine, on baisse la finesse de l'image, puis le niveau de détail */
 function surveille(dt){if(document.hidden||dt>.5)return;img++;if(img<12)return;lents=lents*.94+dt*.06;if(img<70)return;if(lents>.042){img=0;lents=.02;if(px>.8){px=Math.max(.75,px*.8);taille()}else if(choix==='auto'&&Q.id!=='leger'){const o=Object.keys(NIVEAUX);change(o[o.indexOf(Q.id)-1])}}}
 function boucle(){if(raf||!actif)return;dernier=0;const f=t=>{raf=0;if(!actif)return;raf=requestAnimationFrame(f);if(!X)return;const dt=dernier?Math.min(.1,(t-dernier)/1000):.016,brut=dernier?(t-dernier)/1000:0;dernier=t;
-  if(W){if(W.rot)W.regarde(-W.rot*dt*1.7,0);if(W.avance(dt)){sale=true;suit();loin();if(!$('#t-aide').hidden&&t-W.t0>3500)$('#t-aide').hidden=true}proche();pastilles(t)}
+  if(W){if(W.rot)W.regarde(-W.rot*dt*1.7,0);if(W.avance(dt)){sale=true;suit();loin();if(!$('#t-aide').hidden&&t-W.t0>3500)$('#t-aide').hidden=true}proche();}
   else{if(vol){const u=Math.min(1,(t-vol.t0)/vol.d),e=u<0?0:u*u*u*(u*(6*u-15)+10);Ca.position.lerpVectors(vol.c0,vol.c,e);Or.target.lerpVectors(vol.t0v,vol.t,e);if(u>=1)vol=null;sale=true}Or.update();if(Ca.position.y<.35&&S.ciel!=='montagne'&&S.id!=='tombe'){Ca.position.y=.35;sale=true}}
   bouge?.(t);pupille(dt);const vite=sale;/* flammes et eau : animées en continu, à cadence réduite quand rien d'autre ne bouge */if(Feux&&!P.doux&&(sale||t-taches>(Q.id==='leger'?90:33))){taches=t;TEMPS.value=t/1000%1000;X.L.forEach((l,i)=>{l.intensity=l.userData.i*(1+.05*Math.sin(t*.011+i*2)+.04*Math.sin(t*.023+i))});sale=true}
-  if(sale)dessine();if(W&&document.pointerLockElement===R.domElement&&vite)survole(null,t);if(vite&&brut)surveille(brut)};raf=requestAnimationFrame(f)}
+  if(sale)dessine();if(W)pastilles(t);if(W&&document.pointerLockElement===R.domElement&&vite)survole(null,t);if(vite&&brut)surveille(brut)};raf=requestAnimationFrame(f)}
 
 /* ---------- textes ---------- */
 function cmd(){const B=(a,t,p,c)=>`<button data-a="${a}"${c?` class="${c}"`:''}${p==null?'':` aria-pressed="${p}"`}>${t}</button>`;$('#t-cmd').innerHTML=(S.visite?B('pied',W?'Quitter la visite':'Visiter à pied',null,W?'':'t-fort'):'')+(W?'':B('vue','Vue d\'ensemble')+(S.ouvre?B('ouvre',S.ouvre[ouvert?1:0],ouvert):''))+(S.roule?B('roule',S.roule[roul>.5?0:1]):'')+(W?'':B('noms','Repères',noms)+`<label id="t-dl">Détail <select id="t-det"><option value="auto" ${choix==='auto'?'selected':''}>Auto (${NIVEAUX[Q.id].n.toLowerCase()})</option>${Object.entries(NIVEAUX).map(([k,v])=>`<option value="${k}" ${choix===k?'selected':''}>${v.n}</option>`).join('')}</select></label>`)}
