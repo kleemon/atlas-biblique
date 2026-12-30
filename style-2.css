@@ -230,3 +230,14 @@ body.roman #corps{padding:0 20px 90px;scrollbar-gutter:stable}
 @media(max-height:500px) and (min-width:641px){.lg{display:none}.ct{display:inline}#modes button{padding:0 6px;font-size:15px}.ver{gap:5px}.ver select{max-width:118px}#rech{padding:0 7px}}
 @media(max-width:1500px){body:has(main.duo) :is(.ver label,#rech span){display:none}body:has(main.duo) #modes button{padding:0 7px}body:has(main.duo) .ver select{max-width:150px}}
 @media(max-width:1400px){#rech span{display:none}#rech{padding:0 9px}}
+
+/* menu du téléphone et plein écran */
+.ct,.lg{display:inline}.ct{display:none}#bplus{display:none}#mplus{position:fixed;z-index:2000;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 6px 24px #0007;padding:6px;min-width:190px}#mplus button{display:block;width:100%;min-height:48px;padding:0 14px;text-align:left;font-size:17px;border-radius:7px}#mplus [aria-current=true]{background:var(--teinte);font-weight:700}
+@media(max-width:640px),(max-height:500px){#modes .sec{display:none}#bplus{display:block}#bplus::after{content:"";display:inline-block;width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);margin:0 2px 3px 7px}#modes .lg,#mplus .lg{display:inline}}
+@media(max-width:640px){#modes{justify-content:space-between}#modes button{font-size:16px;padding:0 6px}}
+@media(max-width:350px){#modes button{font-size:14.5px;padding:0 3px}}
+@media(max-height:500px) and (min-width:641px){#modes button{font-size:16px;padding:0 9px}}
+.bplein{padding:0 10px!important;display:inline-flex;align-items:center;gap:7px}
+body.plein header,body.plein #tete{display:none!important}body.plein #corps{padding-top:14px}
+#bquitte{position:fixed;z-index:1500;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;background:var(--teinte);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #0004;transition:opacity .25s}#bquitte.dis:not(:focus-visible){opacity:0;pointer-events:none}
+@media(max-width:640px){.bplein span{display:none}}
