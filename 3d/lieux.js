@@ -1,7 +1,7 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=827c1f75';
-import{interieur}from'./matieres.js?v=827c1f75';
-import*as O from'./objets.js?v=827c1f75';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=77f8a9f1';
+import{interieur}from'./matieres.js?v=77f8a9f1';
+import*as O from'./objets.js?v=77f8a9f1';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -150,7 +150,7 @@ export function salomon(){
  l.repete([-1,1].map(s=>[46.6*C+.35,y0,s*6.2*C]),q=>O.colonne(q));
  /* parvis : autel à degrés, mer, bassins */
  l.dans([92*C,0,0],()=>{const br=M.bronze();l.appareil(P,-12*C,0,24*C,.5,24*C,0,[],{h:.5,l:1.4,bouts:1});l.boite(P,24.3*C,.1,24.3*C,0,.48,0,0,false,.03,1);l.obstacle(24*C,.58,24*C);l.obstacle(20*C,10*C,20*C,0,0,0);for(let i=0;i<4;i++)l.dans([0,0,0,0,i*PI/2,0],()=>{for(let q=0;q<6;q++){const w=20*C/6;l.boite(br,w-.012,10*C-.65,.12,(q-2.5)*w,.58,10*C-.06,0,true,.014,.8+.05*((q*7)%5));l.pose(M.bronzeP(),new T.PlaneGeometry(w-.3,1.25),[(q-2.5)*w,3.55,10*C+.006],w-.3,1.25);l.pose(M.bronzeP(),new T.PlaneGeometry(w-.3,1.25),[(q-2.5)*w,1.65,10*C+.006],w-.3,1.25);for(const y of[.75,2.5,4.4])for(const s of[-1,1])l.boule(br,.03,(q-2.5)*w+s*(w/2-.08),y,10*C+.005,1,1,.6,10)}for(const[y,e,p]of[[.58,.2,.24],[2.55,.13,.26],[5.0*C,.2,.4],[10*C-.12,.16,.3]])l.boite(br,20*C+p*2-.1,e,p,0,y,10*C+p/2-.08,0,false,.03,1)});for(const[a,z]of[[1,1],[1,-1],[-1,1],[-1,-1]])l.dans([a*9.3*C,10*C,z*9.3*C,0,Math.atan2(-z,a),0],()=>{l.tour(br,[[.42,0],[.4,.1],[.34,.35],[.24,.7],[.12,1.0],[0,1.15]],0,0,0,4,null,2)});l.boite(M.charbon(),18*C,.12,18*C,0,10*C-.1,0,0,false,.02);
-  l.dans([0,10*C+.22,0],()=>O.bois(l,5.4,0,3,.19));O.foyer(l,2.3,10*C+.35,2.3,26);
+  l.dans([0,10*C+.22,0],()=>O.bois(l,5.4,0,3,.19));O.foyer(l,2.3,10*C+.35,2.3,26);l.fumee(0,10*C+1.8,0,1.7,34);
   for(let i=0;i<18;i++){const y=(i+1)*.25;for(let q=0;q<3;q++)l.boite(M.dalle(),3.5/3-.01,.24,.44,(q-1)*3.5/3,i*.25,10*C+.2+(17-i)*.42+.2,0,false,.016);l.obstacle(3.5,y,.42,0,0,10*C+.2+(17-i)*.42)}for(const s of[-1,1])for(let i=0;i<9;i++)l.boite(P,.4,(i+1)*.5+.12,.84,s*1.95,0,10*C+.4+(8-i)*.84,0,false,.025)});
  l.dans([64*C,0,38*C],()=>O.mer(l));l.repete([-1,1].flatMap(s=>[...Array(5)].map((_,i)=>[(40-i*15)*C,0,s*38*C])),q=>O.base(q));
  const Pe=(n,x,z,a,o,y=0)=>personne(l,n,x*C,y,z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a};

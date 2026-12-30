@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=827c1f75';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=827c1f75';
-import{herode}from'./herode.js?v=827c1f75';
-import{capernaum}from'./capernaum.js?v=827c1f75';
-import{bethesda}from'./bethesda.js?v=827c1f75';
-import{navire}from'./navire.js?v=827c1f75';
-import*as O from'./objets.js?v=827c1f75';
+import{C}from'./outils.js?v=77f8a9f1';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=77f8a9f1';
+import{herode}from'./herode.js?v=77f8a9f1';
+import{capernaum}from'./capernaum.js?v=77f8a9f1';
+import{bethesda}from'./bethesda.js?v=77f8a9f1';
+import{navire}from'./navire.js?v=77f8a9f1';
+import*as O from'./objets.js?v=77f8a9f1';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -26,7 +26,7 @@ export const SCENES=[
  sait:'Aucun vestige de cette tente n\'a été retrouvé. On la compare souvent au camp de Ramsès II à Qadesh, dont la cour rectangulaire enferme aussi une tente à deux pièces, l\'une allongée et l\'autre carrée.',
  sup:'Le voile et les rideaux sont écartés pour la visite. La forme du toit (plate ici), l\'épaisseur des planches, les cordages, les motifs des broderies, la cuve et la place des objets dans la cour.',
  src:[['The Divine Warrior in His Tent, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/the-divine-warrior-in-his-tent/'],T1]},
-{id:'temple-de-salomon',besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux","cherubin-debout","aile","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[35.4,1.3,1.571],g:'Lieux',n:'Le temple de Salomon',s:'Jérusalem, vers 950 av. J.-C.',slug:'jerusalem',ciel:'jour',fait:salomon,ouvre:['Ouvrir le côté sud','Refermer'],
+{id:'temple-de-salomon',pnj:1,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux","cherubin-debout","aile","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[35.4,1.3,1.571],g:'Lieux',n:'Le temple de Salomon',s:'Jérusalem, vers 950 av. J.-C.',slug:'jerusalem',ciel:'matin',fait:salomon,ouvre:['Ouvrir le côté sud','Refermer'],
  vue:v(66,26,46,6,5,0),vueO:v(17,24,36,0,5,0),max:260,
  t:'Le premier livre des Rois décrit une maison étroite et haute, précédée d\'un portique et de deux colonnes de bronze. On passe de la cour au portique, puis à la grande salle et au sanctuaire.',
  d:[['Maison, à l\'intérieur','60 × 20 × 30 coudées','27 × 9 × 13,5 m'],['Portique','20 × 10 coudées','9 × 4,5 m'],['Lieu très saint','20 × 20 × 20 coudées','9 m de côté'],['Colonnes avec chapiteau','23 coudées','10,35 m']],
@@ -40,7 +40,7 @@ export const SCENES=[
  sait:'Aucun reste de ce temple n\'a été identifié. Son plan allongé ressemble à ceux d\'Aïn Dara et de Tell Tayinat, deux temples du nord de la Syrie et du sud de la Turquie. Les spécialistes ne sont pas d\'accord sur le plus proche des deux.',
  sup:'Les portes et le voile sont ouverts pour la visite. L\'épaisseur des murs, le socle de six coudées (repris d\'Ézéchiel 41.8), le toit plat, les créneaux, la forme des chérubins, les dimensions de la cour et la place des colonnes devant le portique plutôt que dedans.',
  src:[['The New \'Ain Dara Temple: Closest Solomonic Parallel, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/the-new-ain-dara-temple-closest-solomonic-parallel/'],['Solomon\'s Temple in Context, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/solomons-temple-in-context/'],T1]},
-{id:'temple-d-herode',vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'esplanade',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
+{id:'temple-d-herode',pnj:1,vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
  t:'C\'est le temple que Jésus et les apôtres ont connu. Hérode a fait reconstruire le sanctuaire à partir de 20 ou 19 avant J.-C. et a presque doublé l\'esplanade. On y entre par les portiques, puis on monte de cour en cour jusqu\'au sanctuaire.',
  d:[['Esplanade','environ 485 × 280 à 315 m','relevés de l\'enceinte'],['Cour des femmes','135 × 135 coudées','60,75 m de côté'],['Cour intérieure','187 × 135 coudées','84 × 61 m'],['Façade du sanctuaire','100 × 100 coudées','45 × 45 m'],['Grande salle','40 × 20 × 40 coudées','18 × 9 × 18 m'],['Lieu très saint','20 × 20 coudées','9 × 9 m'],['Autel','32 × 32 × 10 coudées','14,4 × 14,4 × 4,5 m']],
  pts:[{n:'Le portique de Salomon',pied:[142,-6],p:v(150,6,0),vue:v(104,9,30,150,5,-6),r:[42,9,21,22],t:'Le portique de l\'est, à double rangée de colonnes. Jésus y marche en hiver, et les premiers chrétiens s\'y réunissent (Actes 3.11 et 5.12).'},
