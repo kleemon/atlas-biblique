@@ -1,8 +1,8 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=b814c748';
-import{interieur}from'./matieres.js?v=b814c748';
-import*as O from'./objets.js?v=b814c748';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=6f355695';
+import{interieur}from'./matieres.js?v=6f355695';
+import*as O from'./objets.js?v=6f355695';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -29,7 +29,7 @@ function etages(l,P,f,d,pas=8){for(let i=0;i<P.length;i+=pas){const p=P.slice(i,
 function marches(l,L,n,r,t,a){l.dans(a,()=>{const k=Math.max(1,Math.round(L/2.3)),w=L/k;for(let i=0;i<k;i+=60){const P=[];for(let q=i;q<Math.min(k,i+60);q++)P.push([-L/2+(q+.5)*w,0,0]);l.repete(P,s=>{for(let j=1;j<=n;j++)s.boite(M.dalle(),w-.01,r-.004,t+.05,0,(j-1)*r,(n-j)*t+t/2-.025,0,false,.012,.9+.16*((j*7+3)%5)/4)})}for(let j=1;j<=n;j++)l.obstacle(L,j*r,(n-j+1)*t,0,0,(n-j+1)*t/2)})}
 /* plaques d'or d'environ deux coudées, clouées ; trous : [x, y, largeur, hauteur] depuis le coin bas gauche */
 function plaques(q,L,H,trous=[],t=.9){const nx=Math.max(1,Math.round(L/t)),ny=Math.max(1,Math.round(H/t)),w=L/nx,h=H/ny,P=[],r=alea(nx*31+ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const x=(i+.5)*w,y=(j+.5)*h;if(trous.some(([a,b,c,d])=>x>a-w*.3&&x<a+c+w*.3&&y>b-h*.3&&y<b+d+h*.3))continue;P.push([-L/2+x,y,0,(r()-.5)*.012,(r()-.5)*.012,0])}
- if(P.length)q.repete(P,s=>{const o=OR();s.pose(o,new T.PlaneGeometry(w+.01,h+.01),[0,0,.004],w,h,.75);s.boite(o,w-.012,h-.012,.05,0,-h/2+.006,0,0,false,.016,1);if(Q.g>.7)for(const a of[-1,1])for(const b of[-1,1])s.pose(o,new T.CylinderGeometry(.008,.022,.014,5),[a*(w/2-.07),b*(h/2-.07),.03,PI/2,0,0],.1)})}
+ if(P.length)q.repete(P,s=>{const o=OR();s.pose(o,new T.PlaneGeometry(w+.01,h+.01),[0,0,.009],w,h,.75);s.boite(o,w-.012,h-.012,.05,0,-h/2+.006,0,0,false,.016,1);if(Q.g>.7)for(const a of[-1,1])for(const b of[-1,1])s.pose(o,new T.CylinderGeometry(.008,.022,.014,5),[a*(w/2-.07),b*(h/2-.07),.03,PI/2,0,0],.1)})}
 /* vantail couvert d'or ou de bronze, charnière en x = 0 */
 function vantail(l,m,w,H){l.boite(m,w,H,.14,w/2,0,0,0,true,.02,.96);const n=Math.round(H/1.5);for(const f of[1,-1])for(let j=0;j<n;j++){l.boite(m,w-.3,H/n-.22,.05,w/2,j*H/n+.11,f*.08,0,false,.03,1.04);l.boule(m,.11,w/2,(j+.5)*H/n,f*.1,1,1,.55,12)}l.dur(()=>l.obstacle(w,H,.18,w/2,0,0))}
 
@@ -63,11 +63,11 @@ function porte(l,o){const{yb,yi,top,ferme,m=OR(),L=13.5,D=6.6,w=10*C,h=20*C}=o,P
  for(const f of[0,PI])l.dans([0,0,0,0,f,0],()=>{corniche(l,M.marbre(),L+.5,top,D/2-.1,1.1,Q.g>.7,OR());for(let q=0;q<3;q++){const k=q*.2,mm=q===1?M.marbre():m;for(const s of[-1,1])l.boite(mm,.22,yh-(f?yi:yb)+k,.16,s*(w/2+.1+k),f?yi:yb,D/2+.12-q*.03,0,true,.02,1);l.boite(mm,w+.42+2*k,.22,.16,0,yh+k,D/2+.12-q*.03,0,false,.02,1)}});
  for(const s of[-1,1])l.boite(P,.5,1.3,D+.9,s*(L/2-.05),top+.9,0,0,false,.04,1);for(const s of[-1,1])l.boite(P,L,1.3,.5,0,top+.9,s*(D/2+.2),0,false,.04,1);l.boite(M.enduit(),L+.5,.4,D+1.2,0,top+.5,0);for(const s of[-1,1])l.dans([s*(L/2-.05),0,0,0,s*PI/2,0],()=>corniche(l,M.marbre(),D+.4,top,.05,1.1,Q.g>.7,OR()));
  if(o.colonnes!==0){const H=yh-yb+.3;for(const s of[-1,1])l.dans([s*(w/2+e/2),yb,D/2+1.15],()=>fut(l,M.marbre(),.78,H,Q.g>.7,OR()));l.boite(M.marbre(),L-.4,1.0,2.3,0,yb+H,D/2+1.1,0,false,.03,1);l.boite(M.enduit(),L-.4,.6,2.5,0,yb+H+1,D/2+1.2,0,false,.03,1);corniche(l,M.marbre(),L-.4,yb+H+1,D/2+2,.9,Q.g>.7,OR())}
- const n=Math.round((yi-yb)/(C/2));if(n>0)marches(l,w,n,C/2,C/2,[0,yb,-.2]);l.boite(M.dalle(),w,.3,D/2-.2,0,yi-.3,-D/4-.1,0,false,.01,1.05);l.obstacle(w,yi-yb,D/2-.2,0,yb,-D/4-.1);
+ const n=Math.round((yi-yb)/(C/2));if(n>0)marches(l,w,n,C/2,C/2,[0,yb,-.2]);/* seuil d'une pièce, 15 mm au-dessus des dallages : jamais deux sols à la même hauteur */{const p=n>0?D/2-.2:D;l.boite(M.dalle(),w,.3,p,0,yi-.285,n>0?-D/4-.1:0,0,false,.01,1.05)}l.obstacle(w,yi-yb,D/2-.2,0,yb,-D/4-.1);
  for(const s of[-1,1])l.dans([s*(w/2-.03),yi,-D/2+.75,0,ferme?(s>0?PI:0):(s>0?PI/2+.12:PI/2-.12),0],()=>vantail(l,m,w/2-.05,h-.1))}
 
 /* colonnade simple adossée aux murs des cours ; +z : vers la cour */
-function galerie(l,p,fin){const m=M.marbre(),ce=M.cedre(),d=4.4,H=6.6;l.dans([0,0,d-.5],()=>fut(l,m,.4,H,fin));l.boite(m,p-.006,.45,.7,0,H,d-.5,0,false,.02,1);l.boite(m,p-.006,.4,.78,0,H+.45,d-.5,0,false,.02,1.03);corniche(l,m,p,H+.85,d-.3,.6,fin);l.boite(ce,p,.1,d,0,H+.75,d/2,0,false,.01,.85);if(fin)for(let i=0;i<4;i++)l.boite(ce,.18,.34,d,-p/2+(i+.5)*p/4,H+.45,d/2,0,false,.02,.95);l.boite(M.enduit(),p,.3,d+.1,0,H+1.1,d/2,0,false,.02,.95)}
+function galerie(l,p,fin){const m=M.marbre(),ce=M.cedre(),d=4.4,H=6.6;l.dans([0,0,d-.5],()=>fut(l,m,.4,H,fin));l.boite(m,p-.006,.45,.7,0,H,d-.5,0,false,.02,1);l.boite(m,p-.006,.4,.78,0,H+.45,d-.5,0,false,.02,1.03);corniche(l,m,p,H+.85,d-.3,.6,fin);l.boite(ce,p,.1,d,0,H+.735,d/2,0,false,.01,.85);if(fin)for(let i=0;i<4;i++)l.boite(ce,.18,.34,d,-p/2+(i+.5)*p/4,H+.45,d/2,0,false,.02,.95);l.boite(M.enduit(),p,.3,d+.1,0,H+1.1,d/2,0,false,.02,.95)}
 /* tribune de bois de la cour des femmes */
 function tribune(l,p,fin){const m=M.marbre(),ce=M.cedre(),d=3.2,H=4.6;l.dans([0,0,d-.4],()=>fut(l,m,.32,H,fin));l.boite(ce,p,.4,.4,0,H,d-.4,0,false,.03,1);l.boite(ce,p,.16,d,0,H+.4,d/2,0,false,.01,.95);if(fin)for(let i=0;i<5;i++)l.boite(ce,.14,.24,d+.25,-p/2+(i+.5)*p/5,H+.18,d/2+.1,0,false,.02,.9);
  const y=H+.56;for(const k of[-.5,.5])l.boite(ce,.16,3.1,.16,k*(p-.16),y,d-.2,0,true,.02,1);for(const h of[.08,1.1])l.boite(ce,p,.1,.12,0,y+h,d-.2,0,false,.01,1);if(fin)for(let i=0;i<16;i++)l.barre(ce,[-p/2+i*p/16,y+.15,d-.2],[-p/2+(i+1)*p/16,y+1.1,d-.2],.018,4),l.barre(ce,[-p/2+(i+1)*p/16,y+.15,d-.2],[-p/2+i*p/16,y+1.1,d-.2],.018,4);else l.boite(ce,p,.9,.03,0,y+.15,d-.2,0,false,.005,.8);l.boite(ce,p,.14,d+.5,0,y+3.1,d/2+.1,0,false,.02,.9)}
@@ -97,7 +97,7 @@ export function herode(){OR=()=>M.orF();
  /* murs des bouts du portique royal */for(const[x,s]of[[OU,1],[ES(SU-17)-.4,-1]]){l.boite(M.grands(),2.4,17.5,35.5,x+s*.3,0,SU-17.6,0,false,.02);l.boite(M.blanc(),2.4,13,15.6,x+s*.3,17,SU-18,0,false,.03);l.obstacle(1.6,17,35.5,x+s*.6,0,SU-17.6);for(let i=0;i<3;i++)l.boite(M.grands(),3,15.6,37,x+s*1.4-s*i*.18,-15.6*(i+1),SU-17.6,0,false,.01)}
  /* ---- terrasse de six coudées et ses douze marches ---- */
  const x0=-116*C,x1=221*C,zc=72.5*C,he=10*C,X0=x0-he,X1=x1+he,Z1=zc+he,Lx=X1-X0,cx=(X0+X1)/2;
- l.obstacle(Lx,YF,2*Z1,cx,0,0);for(const s of[-1,1])l.boite(M.dalle(),Lx,YF,he+3,cx,0,s*(Z1-(he+3)/2),0,false,.03,1);for(const[x,q]of[[X0,1],[X1,-1]])l.boite(M.dalle(),he+3,YF,2*zc,x+q*(he+3)/2,0,0,0,false,.03,1);
+ l.obstacle(Lx,YF,2*Z1,cx,0,0);for(const s of[-1,1])l.boite(M.dalle(),Lx,YF,15*C-.01,cx,0,s*(Z1-7.5*C),0,false,.03,1);for(const[x,q]of[[X0,1],[X1,-1]])l.boite(M.dalle(),15*C-.01,YF,2*Z1-30*C-.01,x+q*7.5*C,0,0,0,false,.03,1);
  for(const[L,x,z,ry]of[[Lx,cx,Z1,0],[Lx,cx,-Z1,PI],[2*Z1,X1,0,PI/2],[2*Z1,X0,0,-PI/2]])marches(l,L,12,C/2,C/2,[x,0,z,0,ry,0]);
  for(const a of[-1,1])for(const b of[-1,1])for(let j=1;j<=12;j++){const q=(13-j)*C/2;l.boite(M.dalle(),q,C/2-.004,q,(a<0?X0:X1)+a*q/2,(j-1)*C/2,b*(Z1+q/2),0,false,.012,1);l.obstacle(q,j*C/2,q,(a<0?X0:X1)+a*q/2,0,b*(Z1+q/2))}
  /* ---- balustrade à treize ouvertures ---- */
@@ -111,11 +111,11 @@ export function herode(){OR=()=>M.orF();
  trav(-113.5*C,-67.5*C,67.5*C,TI,YF);for(const s of[-1,1]){trav(218.5*C,s>0?6.75:-67.5*C,s>0?67.5*C:-6.75,YF+20*C,YF);trav(78.5*C,s>0?7.5:-67.5*C,s>0?67.5*C:-7.5,TI-2,YF)}
  l.dans([218.5*C,0,0,0,PI/2,0],()=>porte(l,{yb:YF,yi:YF,top:YF+15,ferme:false}));
  /* porte de Nicanor : bronze de Corinthe, en haut de quinze marches arrondies */
- l.dans([78.5*C,0,0,0,PI/2,0],()=>{l.boite(P,15,YI-YF,6.6,0,YF,0,0,false,.03);porte(l,{yb:YI,yi:YI,top:YI+22,L:15,ferme:false,m:M.bronze()});l.obstacle(15,YI-YF,6.6,0,YF,0)});
+ l.dans([78.5*C,0,0,0,PI/2,0],()=>{l.boite(P,15,YI-YF-.03,6.6,0,YF,0,0,false,.03);porte(l,{yb:YI,yi:YI,top:YI+22,L:15,ferme:false,m:M.bronze()});l.obstacle(15,YI-YF,6.6,0,YF,0)});
  {const xc=81*C+.9;for(let j=1;j<=15;j++){const R=6.3+(15-j)*C/2,y=YF+(j-1)*C/2,ge=new T.CylinderGeometry(R,R,C/2-.004,seg(72,28),1,false,0,PI);l.pose(M.dalle(),ge,[xc,y+C/4,0],PI*2*R,C/2,.92+.16*((j*7)%5)/4);l.pilier(R,j*C/2,xc,YF,0)}}
  /* ---- cour des femmes ---- */
  l.dallage(M.dalle(),81*C,-67.5*C,135*C,135*C,YF,1.7,5);const c40=40*C,xm=148.5*C;
- {const T1=[],coin=[];for(const a of[-1,1])for(const b of[-1,1]){const X=xm+a*(67.5*C-c40/2),Z=b*(67.5*C-c40/2);/* chambre d'angle à ciel ouvert */l.dans([X-a*(c40/2-.4),0,Z,0,PI/2,0],()=>{const L=c40;l.appareil(P,-L/2,YF,L,8.6,.8,0,[[L/2-.8,0,1.6,2.9]],{h:.6,l:1.4});for(const s of[-1,1])l.obstacle(L/2-.8,8.6,.8,s*(L/4+.4),YF,0);l.obstacle(1.6,5,.8,0,YF+2.9,0);l.boite(ma,L+.2,.3,1.1,0,YF+8.6,0,0,false,.03,1)});l.dans([X,0,Z-b*(c40/2-.4)],()=>{l.appareil(P,-c40/2,YF,c40,8.6,.8,0,[],{h:.6,l:1.4});l.obstacle(c40,8.6,.8,0,YF,0);l.boite(ma,c40+.2,.3,1.1,0,YF+8.6,0,0,false,.03,1)});
+ {const T1=[],coin=[];for(const a of[-1,1])for(const b of[-1,1]){const X=xm+a*(67.5*C-c40/2),Z=b*(67.5*C-c40/2);/* chambre d'angle à ciel ouvert */l.dans([X-a*(c40/2-.4),0,Z,0,PI/2,0],()=>{const L=c40;l.appareil(P,-L/2,YF,L,8.6,.8,0,[[L/2-.8,0,1.6,2.9]],{h:.6,l:1.4});for(const s of[-1,1])l.obstacle(L/2-.8,8.6,.8,s*(L/4+.4),YF,0);l.obstacle(1.6,5,.8,0,YF+2.9,0);l.boite(ma,L+.2,.3,1.1,0,YF+8.6,0,0,false,.03,1)});l.dans([X,0,Z-b*(c40/2-.4)],()=>{l.appareil(P,-c40/2,YF,c40,8.6,.8,0,[],{h:.6,l:1.4});l.obstacle(c40,8.6,.8,0,YF,0);l.boite(ma,c40+.18,.3,1.1,0,YF+8.588,0,0,false,.03,1)});
    for(let i=0;i<4;i++){T1.push([X-a*c40/2,YF,Z+(i-1.5)*c40/4,0,a>0?-PI/2:PI/2,0]);T1.push([X+(i-1.5)*c40/4,YF,Z-b*c40/2,0,b>0?PI:0,0])}coin.push([X-a*c40/2,YF,Z-b*c40/2,0,0,0,-a,1,-b])}
   etages(l,T1,(q,f)=>tribune(q,c40/4,f),40,8);for(const c of coin)l.dans([c[0]+c[6]*1.6,YF,c[2]+c[8]*1.6],()=>{l.boite(ce,3.2,.16,3.2,0,5.0,0,0,false,.01,.95);l.boite(ce,3.7,.14,3.7,c[6]*.1,8.26,c[8]*.1,0,false,.02,.9);l.dans([c[6]*1.2,0,c[8]*1.2],()=>fut(l,ma,.32,4.6,fin));l.boite(ce,.16,3.1,.16,c[6]*1.4,5.16,c[8]*1.4,0,true,.02,1);for(const y of[5.24,6.26]){l.boite(ce,3.2,.1,.12,0,y,c[8]*1.4,0,false,.01,1);l.boite(ce,.12,.1,3.2,c[6]*1.4,y,0,0,false,.01,1)}})}
  /* ce que contiennent les chambres : bois, chaudrons, jarres d'huile, bassin */
@@ -142,7 +142,7 @@ export function herode(){OR=()=>M.orF();
  l.obstacle(16*C,YS-YP,100*C,-8*C,YP,0);l.obstacle(84*C,YS-YP,70*C,-58*C,YP,0);l.dallage(ma,-83*C,-10*C,83*C,20*C,YS,1.35,12);
  const HF=HT-YP,Hb=YP+60*C;
  /* façade de cent coudées sur cent : baie de vingt sur quarante, sans portes */
- l.dans([-2.5*C,0,0,0,PI/2,0],()=>{l.appareil(P,-50*C,YP,100*C,HF-3,5*C,0,[[40*C,6*C,20*C,40*C]],{h:1.2,l:3.2,f:1});l.boite(P,100*C-.1,HF-46*C-3.2,3*C,0,YS+40*C,-.3);for(const s of[-1,1]){l.boite(P,40*C,46*C,3*C,s*30*C,YP,-.3);l.obstacle(40*C,HF,5*C,s*30*C,YP,0)}
+ l.dans([-2.5*C,0,0,0,PI/2,0],()=>{/* les murs de côté ferment les angles */l.appareil(P,-45*C,YP,90*C,HF-3,5*C,0,[[35*C,6*C-.04,20*C,40*C+.04]],{h:1.2,l:3.2,f:1});l.boite(P,90*C-.1,HF-46*C-3.2,3*C,0,YS+40*C,-.3);for(const s of[-1,1]){l.boite(P,35*C-.05,46*C,3*C,s*27.5*C,YP,-.3);l.obstacle(40*C,HF,5*C,s*30*C,YP,0)}
   const z=2.5*C;/* cinq poutres de chêne, chacune plus longue d'une coudée de chaque côté, une assise de pierre entre elles */for(let i=0;i<5;i++){l.boite(ce,(22+2*i)*C,C*.96,.5,0,YS+(40+i*1.9)*C,z+.12,0,false,.04,1.05);if(i<4)l.boite(P,(22+2*i)*C,C*.88,.36,0,YS+(41+i*1.9)*C-.01,z+.08,0,false,.03,1.05)}
   for(const s of[-1,1]){l.boite(or,.5,40*C,.3,s*(10*C+.25),YS,z+.12,0,true,.04,1);l.boite(or,.4,40*C,5*C,s*(10*C-.18)+s*.2,YS,0,0,true,.02,.95)}
   /* socle, colonnes engagées à chapiteaux d'or, entablement, attique */for(const s of[-1,1]){l.boite(P,38*C,6*C+.9,2.35,s*31*C,YP,z+1.05,0,false,.05,1);l.boite(ma,38*C+.2,.3,2.6,s*31*C,YS+.9,z+1.1,0,false,.05,1.03);l.obstacle(38*C,4,2.4,s*31*C,YP,z+1.05)}const Hc=62*C;for(const s of[-1,1])for(const q of[17,33])l.dans([s*q*C,YS+1.2,z+.35],()=>fut(l,ma,1.3,Hc,fin,or,false));for(const s of[-1,1])l.boite(ma,2.6,Hc,.6,s*(50*C-1.3),YS+1.2,z+.2,0,true,.05,1);
@@ -150,21 +150,21 @@ export function herode(){OR=()=>M.orF();
   l.dans([0,YS+1.2,z+.03],()=>{for(const s of[-1,1]){l.dans([s*24.7*C,0,0],()=>plaques(l,9.6*C,Hc-.4));l.dans([s*40.2*C,0,0],()=>plaques(l,7.8*C,Hc-.4))}l.dans([0,49.5*C,0],()=>plaques(l,27*C,Hc-49.8*C))});l.dans([0,y2+.1,z+.03],()=>plaques(l,99*C,h2-.2));
   corniche(l,ma,100*C+.6,HT-3,z+.3,1.7,fin,or)});
  for(const s of[-1,1])l.dans([-8*C,0,s*47.5*C,0,s>0?0:PI,0],()=>{l.appareil(P,-8*C,YP,16*C,HF-3,5*C,0,[],{h:1.2,l:2.6,f:1,bouts:1});l.obstacle(16*C,HF,5*C,0,YP,0);corniche(l,ma,16*C+.6,HT-3,2.5*C+.3,1.7,fin,or);for(const x of[-1,1])l.boite(ma,1.3,HF-3,.4,x*(8*C-.65),YP,2.5*C+.1,0,true,.04,1)});
- l.dans([-13.5*C,0,0,0,-PI/2,0],()=>{for(const s of[-1,1])l.appareil(P,s>0?35*C:-50*C,YP,15*C,HF-3,5*C,0,[],{h:1.2,l:2.6,f:1});for(const s of[-1,1])l.appareil(P,s>0?16*C:-35*C,Hb,19*C,HT-3-Hb,5*C,0,[],{h:1.2,l:2.6,f:1});corniche(l,ma,100*C+.6,HT-3,2.5*C+.3,1.7,fin,or)});
+ l.dans([-13.5*C,0,0,0,-PI/2,0],()=>{for(const s of[-1,1])l.appareil(P,s>0?35*C:-45*C,YP,10*C,HF-3,5*C,0,[],{h:1.2,l:2.6,f:1});for(const s of[-1,1])l.appareil(P,s>0?16*C:-35*C,Hb,19*C,HT-3-Hb,5*C,0,[],{h:1.2,l:2.6,f:1});corniche(l,ma,100*C+.6,HT-3,2.5*C+.3,1.7,fin,or)});
  l.boite(M.enduit(),16*C-.4,.8,100*C-.4,-8*C,HT-3.2,0);
  /* parapet et pointes d'or contre les oiseaux */
  const pointes=(q,L,x,y,z,ry)=>q.dans([x,y,z,0,ry,0],()=>{q.boite(P,L,1.35,.7,0,0,0,0,false,.05,1);q.boite(or,L,.16,.85,0,1.35,0,0,false,.03,1);const n=Math.round(L/.9),S=[];for(let i=0;i<n;i++)S.push([-L/2+(i+.5)*L/n,1.5,0]);q.repete(S,s=>s.tour(or,[[.1,0],[.07,.1],[.035,.3],[.001,.62]],0,0,0,7,null,1))});
  for(const[L,x,z,ry]of[[100*C,-.4,0,PI/2],[100*C,-16*C+.4,0,PI/2],[16*C-.8,-8*C,50*C-.4,0],[16*C-.8,-8*C,-50*C+.4,0]])pointes(l,L,x,HT-1.6,z,ry);
  /* corps : bas-côtés à soixante coudées, partie haute plus étroite */
- const cote=(q,s)=>{q.dans([-58*C,0,s*32.5*C,0,s>0?0:PI,0],()=>{const L=84*C,tr=[];for(let j=0;j<3;j++)for(let i=0;i<7;i++)tr.push([(6+i*11.4)*C,(16+j*13)*C,.9,2]);q.appareil(P,-L/2,YP,L,60*C,5*C,0,tr.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).filter((_,i)=>i%3===1),{h:1.2,l:2.6,f:1});for(let i=0;i<7;i++)q.boite(ce,.95,2.05,.1,-L/2+(6+i*11.4)*C+.45,YP+29*C,1.1,0,true,.01,.6);for(let i=0;i<=7;i++)q.boite(ma,1.2,60*C,.35,-L/2+.6+i*(L-1.2)/7,YP,2.5*C+.1,0,true,.04,1);corniche(q,ma,L+.5,Hb,2.5*C+.2,1.4,fin,or);q.obstacle(L,60*C,25*C,0,YP,-10*C)});
-  q.boite(M.enduit(),84*C-.2,.7,22*C,-58*C,Hb-.7,s*24*C);pointes(q,84*C-.6,-58*C,Hb+1.0,s*(35*C-.4),0)};
+ const cote=(q,s)=>{q.dans([-58*C,0,s*32.5*C,0,s>0?0:PI,0],()=>{const L=84*C,e=s>0?5*C:0,tr=[];for(let j=0;j<3;j++)for(let i=0;i<7;i++)tr.push([(6+i*11.4)*C-e,(16+j*13)*C,.9,2]);q.appareil(P,-L/2+e,YP,L-5*C,60*C,5*C,0,tr.sort((a,b)=>a[0]-b[0]||a[1]-b[1]).filter((_,i)=>i%3===1),{h:1.2,l:2.6,f:1});for(let i=0;i<7;i++)q.boite(ce,.95,2.05,.1,-L/2+(6+i*11.4)*C+.45,YP+29*C,1.1,0,true,.01,.6);for(let i=0;i<=7;i++)q.boite(ma,1.2,60*C,.35,-L/2+.6+i*(L-1.2)/7,YP,2.5*C+.1,0,true,.04,1);corniche(q,ma,L+.5,Hb,2.5*C+.2,1.4,fin,or);q.obstacle(L,60*C,25*C,0,YP,-10*C)});
+  q.boite(M.enduit(),84*C-.2,.7,21.6*C,-58*C,Hb-.7,s*23.8*C);pointes(q,84*C-.6,-58*C,Hb+1.0,s*(35*C-.4),0)};
  cote(l,-1);cote(k,1);
- k.dans([-58*C,0,0],()=>{for(const s of[-1,1])k.dans([0,0,s*13.5*C,0,s>0?0:PI,0],()=>{const L=84*C,tr=[];for(let i=0;i<6;i++)tr.push([(8+i*12.5)*C,12*C,1.2,3.2]);k.appareil(P,-L/2,Hb,L,40*C-3,5*C,0,tr,{h:1.2,l:2.6,f:1});for(const t of tr)k.boite(ce,1.2,3.2,.1,-L/2+t[0]+.6,Hb+t[1],.7,0,true,.01,.6);for(let i=0;i<=6;i++)k.boite(ma,1.2,40*C-3,.35,-L/2+.6+i*(L-1.2)/6,Hb,2.5*C+.1,0,true,.04,1);corniche(k,ma,L+.5,HT-3,2.5*C+.2,1.5,fin,or)});k.boite(M.enduit(),84*C-.2,.7,32*C-.4,0,HT-3.3,0)});
+ k.dans([-58*C,0,0],()=>{for(const s of[-1,1])k.dans([0,0,s*13.5*C,0,s>0?0:PI,0],()=>{const L=84*C,e=s>0?5*C:0,tr=[];for(let i=0;i<6;i++)tr.push([(8+i*12.5)*C-e,12*C,1.2,3.2]);k.appareil(P,-L/2+e,Hb,L-5*C,40*C-3,5*C,0,tr,{h:1.2,l:2.6,f:1});for(const t of tr)k.boite(ce,1.2,3.2,.1,-L/2+e+t[0]+.6,Hb+t[1],.7,0,true,.01,.6);for(let i=0;i<=6;i++)k.boite(ma,1.2,40*C-3,.35,-L/2+.6+i*(L-1.2)/6,Hb,2.5*C+.1,0,true,.04,1);corniche(k,ma,L+.5,HT-3,2.5*C+.2,1.5,fin,or)});k.boite(M.enduit(),84*C-.2,.7,32*C-.4,0,HT-3.3,0)});
  for(const s of[-1,1])pointes(k,84*C-.6,-58*C,HT-1.9,s*(16*C-.4),0);
  l.dans([-97.5*C,0,0,0,-PI/2,0],()=>{l.appareil(P,-35*C,YP,70*C,60*C,5*C,0,[],{h:1.2,l:2.6,f:1,bouts:1});l.obstacle(70*C,60*C,17*C,0,YP,-6*C);for(let i=0;i<=6;i++)l.boite(ma,1.2,60*C,.35,-35*C+.6+i*(70*C-1.2)/6,YP,2.5*C+.1,0,true,.04,1);corniche(l,ma,70*C+.5,Hb,2.5*C+.2,1.4,fin,or)});pointes(l,70*C-.6,-100*C+.4,Hb+1.0,0,PI/2);
  k.dans([-97.5*C,0,0,0,-PI/2,0],()=>{k.appareil(P,-16*C,Hb,32*C,40*C-3,5*C,0,[],{h:1.2,l:2.6,f:1,bouts:1});corniche(k,ma,32*C+.5,HT-3,2.5*C+.2,1.5,fin,or)});pointes(k,32*C-.6,-100*C+.4,HT-1.9,0,PI/2);
  /* ce que montre la coupe : départ des murs des cellules */
- for(const[a,q]of[[10,6],[22,5],[30,5]])b(l,P,84,1.6,q,-58,YS-.05,a+q/2,1,.03);for(let i=0;i<6;i++)b(l,P,3,1.6,6,-27-i*12,YS-.05,19,1,.03);
+ for(const[a,q]of[[10,6],[22,5],[30,4.6]])b(l,P,84,1.6,q,-58,YS-.05,a+q/2,1,.03);for(let i=0;i<6;i++)b(l,P,3,1.6,6,-27-i*12,YS-.05,19,1,.03);
  /* ---- intérieur ---- */
  interieur('herode',()=>{OR=()=>M.or();const o=OR(),ce=M.cedre(),ma=M.marbre(),D=5*C,DH=20*C;const cor=(q,L,y,z=.12)=>{q.boite(o,L,.3,.26,0,y,z,0,false,.05,1);q.boite(o,L,.16,.44,0,y+.3,z+.05,0,false,.05,1)};
   /* portique d'entrée : murs dorés, vigne d'or au-dessus de la porte */const Hp=60*C;
