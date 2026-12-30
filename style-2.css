@@ -241,3 +241,5 @@ body.roman #corps{padding:0 20px 90px;scrollbar-gutter:stable}
 body.plein header,body.plein #tete{display:none!important}body.plein #corps{padding-top:14px}
 #bquitte{position:fixed;z-index:1500;top:max(10px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));width:46px;height:46px;border-radius:50%;background:var(--teinte);color:var(--ink);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 5px #0004;transition:opacity .25s}#bquitte.dis:not(:focus-visible){opacity:0;pointer-events:none}
 @media(max-width:640px){.bplein span{display:none}}
+
+body.roman #corps{overflow-anchor:none}#debr{max-width:36em;margin:0 auto}#debr:not(:empty){padding:20px 0 0}

@@ -203,8 +203,15 @@ async function chapitreR(b,c){
 async function roman(){
  const n=++tour,{b,c}=E;tete();cLien.clearLayers();const el=$('#corps');let h;
  try{h=await chapitreR(b,c)}catch(e){if(n===tour)el.innerHTML='<p class="note">Le texte n\'a pas pu être chargé.</p><button class="bt" data-a="re">Réessayer</button>';return}
- if(n!==tour)return;suite={n,b,c,occupe:false};el.innerHTML=`<div id="livre">${h}</div><div id="finr"></div>`;
- const v=E.v?E.v[0]:repere,s=v&&$(`#r${c}-${v}`);repere=null;el.scrollTop=s?Math.max(0,s.offsetTop-90):0;avance()}
+ if(n!==tour)return;suite={n,b,c,a:c,occupe:false,occA:false};el.innerHTML=`<div id="debr"></div><div id="livre">${h}</div><div id="finr"></div>`;
+ const v=E.v?E.v[0]:repere,s=v&&$(`#r${c}-${v}`);repere=null;el.scrollTop=s?Math.max(0,s.offsetTop-90):0;avance();recule()}
+/* ajoute le chapitre précédent quand on remonte, sans faire bouger les lignes à l'écran */
+let yLu=0;async function recule(){const s=suite,el=$('#corps');if(!s||s.occA||s.n!==tour||!document.body.classList.contains('roman'))return;
+ const garde0=f=>{const h=el.scrollHeight,y=el.scrollTop;f();const e=el.scrollHeight-h;el.scrollTop=y+e;yLu+=e};
+ if(!s.a){if(s.b&&!$('#debr').innerHTML)garde0(()=>{$('#debr').innerHTML=`<button class="bt" data-a="livrep">Livre précédent : ${esc(LIV[s.b-1])}</button>`});return}
+ if(el.scrollTop>1500)return;s.occA=true;
+ try{const h=await chapitreR(s.b,s.a-1);if(s.n!==tour)return;s.a--;garde0(()=>$('#livre').insertAdjacentHTML('afterbegin',h))}catch(e){s.occA=false;return}
+ s.occA=false;recule()}
 /* ajoute le chapitre suivant du livre quand on approche de la fin */
 async function avance(){const s=suite,el=$('#corps');if(!s||s.occupe||s.n!==tour||!document.body.classList.contains('roman'))return;
  if(s.c>=grille[s.b].length-1){if(!$('#finr').innerHTML)$('#finr').innerHTML=s.b<65?`<button class="bt" data-a="livre">Livre suivant : ${esc(LIV[s.b+1])}</button>`:'<p class="note">Fin de la Bible.</p>';return}
@@ -214,12 +221,12 @@ async function avance(){const s=suite,el=$('#corps');if(!s||s.occupe||s.n!==tour
 const enTete=()=>{const y=$('#corps').scrollTop+100;let k=null;for(const s of $$('.chr'))if(s.offsetTop<=y)k=s;return k};
 /* verset lu en ce moment, pour rester au même endroit quand l'affichage change */
 function noteRepere(){const y=$('#corps').scrollTop+(document.body.classList.contains('roman')?88:10);let v=null;for(const s of $$(document.body.classList.contains('roman')?`#corps [id^="r${E.c}-"]`:'#corps [id^=v]')){if(s.offsetTop>y&&v!=null)break;v=+s.id.replace(/^r\d+-|^v/,'');if(s.offsetTop>=y)break}repere=v}
-let trait=0;$('#corps').addEventListener('scroll',()=>{if(trait||!document.body.classList.contains('roman'))return;trait=requestAnimationFrame(()=>{trait=0;if(!document.body.classList.contains('roman'))return;const k=enTete();if(k&&+k.dataset.c!==E.c){E.c=+k.dataset.c;E.v=null;tete();ecrit()}avance()})},{passive:true});
+let trait=0;$('#corps').addEventListener('scroll',()=>{if(trait||!document.body.classList.contains('roman'))return;trait=requestAnimationFrame(()=>{trait=0;if(!document.body.classList.contains('roman'))return;const k=enTete();if(k&&+k.dataset.c!==E.c){E.c=+k.dataset.c;E.v=null;tete();ecrit()}avance();recule()})},{passive:true});
 function gestesR(a){
  if(a==='chemins'){chemins();return true}if(a==='plein'){pleinE(true);return true}
  if(a==='roman'){noteRepere();E.roman=!E.roman;E.v=E.ouv=null;garde();mode('lire')}
  else if(a==='petit'||a==='grand'){noteRepere();const v=repere;E.gros=Math.max(0,Math.min(4,E.gros+(a==='grand'?1:-1)));garde();peau();tete();const s=$(`#r${E.c}-${v}`);if(s)$('#corps').scrollTop=Math.max(0,s.offsetTop-88);repere=null;avance()}
- else if(a==='livre')va(E.b+1,0);else if(a==='suiter'){$('#finr').innerHTML='';suite.occupe=false;avance()}
+ else if(a==='livre')va(E.b+1,0);else if(a==='livrep')va(E.b-1,grille[E.b-1].length-1);else if(a==='suiter'){$('#finr').innerHTML='';suite.occupe=false;avance()}
  else return false;return true}
 
 /* ---------- références croisées ---------- */
@@ -672,7 +679,7 @@ function pleinE(o){if(o===plein())return;const D=document,R=D.documentElement;if
 BQ.onclick=()=>pleinE(false);
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!(document.fullscreenElement||document.webkitFullscreenElement))pleinE(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&plein()&&!$('dialog[open]'))pleinE(false)});
-{let y=0;$('#corps').addEventListener('scroll',()=>{if(!plein())return;const t=$('#corps').scrollTop;if(performance.now()-tPlein<1200){y=t;return}if(Math.abs(t-y)<12)return;BQ.classList.toggle('dis',t>y);y=t},{passive:true});$('#corps').addEventListener('click',()=>{if(plein())BQ.classList.remove('dis')})}
+{$('#corps').addEventListener('scroll',()=>{if(!plein())return;const t=$('#corps').scrollTop;if(performance.now()-tPlein<1200){yLu=t;return}if(Math.abs(t-yLu)<12)return;BQ.classList.toggle('dis',t>yLu);yLu=t},{passive:true});$('#corps').addEventListener('click',()=>{if(plein())BQ.classList.remove('dis')})}
 
 map.setView([37,30],5);versions();
 Promise.all(['grille.json','lieux.json','sites.json','voyages.json','zones.json','etendues.json','epoques.json','paralleles.json','objets-4.json','options.json','gens.json'].map(js)).then(([g,l,s,v,zo,et,ep,pa,ob,op,ge])=>{OPT=op;OBJ=ob;OBJ.forEach((o,i)=>{o.i=i;OK[o.k]=o});EPO=ep;PAR=pa;PAR.forEach((p,i)=>p[2].forEach(([x],k)=>{const a=PDEB.get(x);a?a.push([i,k]):PDEB.set(x,[[i,k]])}));
