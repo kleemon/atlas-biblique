@@ -1,6 +1,6 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=3c1bf0e7';
-import{MOY,TAILLES}from'./t/moyennes.js?v=3c1bf0e7';
+import*as T from'../lib/three/three.min.js?v=aa471ffc';
+import{MOY,TAILLES}from'./t/moyennes.js?v=aa471ffc';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -15,7 +15,7 @@ const NZ=4,ZA={value:[...Array(NZ)].map(()=>new T.Vector4(0,-1e6,0,1))},ZB={valu
 export function zones(L=[]){for(let i=0;i<NZ;i++){const z=L[i];if(z){ZA.value[i].set(z.a[0],z.a[1],z.a[2],z.k);ZB.value[i].set(z.b[0],z.b[1],z.b[2],z.m||.5)}else{ZA.value[i].set(0,-1e6,0,1);ZB.value[i].set(0,-1e6-1,0,1)}}}
 const base=new URL('./',import.meta.url).href,ATT=new Map(),FAITES=new Map();const VER=new URL(import.meta.url).search;let suf='';
 /* images : une seule instance par fichier ; pret() attend celles qui sont demandées */
-function image(nom,q,coul,rep=true){const f=nom+'-'+q+Math.min(Q.t,(TAILLES[nom]??3)-1)+'.webp',k=f;let t=FAITES.get(k);if(!t){let ok;ATT.set(k,new Promise(r=>ok=r));t=new T.TextureLoader().load(base+'t/'+f,()=>ok(),undefined,()=>ok());if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Q.aniso;if(coul)t.colorSpace=T.SRGBColorSpace;FAITES.set(k,t)}return t}
+function image(nom,q,coul,rep=true){const f=nom+'-'+q+Math.min(Q.t,(TAILLES[nom]??3)-1)+'.webp',k=f;let t=FAITES.get(k);if(!t){let ok;ATT.set(k,new Promise(r=>ok=r));t=new T.TextureLoader().load(base+'t/'+f+VER,()=>ok(),undefined,()=>ok());if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=Q.aniso;if(coul)t.colorSpace=T.SRGBColorSpace;FAITES.set(k,t)}return t}
 export async function pret(avance){const n=ATT.size;let f=0;await Promise.all([...ATT.values()].map(p=>p.then(()=>avance?.(++f,n))));ATT.clear()}
 export function oublie(){for(const x of FAITES.values())x.dispose?.();FAITES.clear();MAILLES.clear()}
 /* tout ce qui est créé pendant f appartient à un intérieur : ces matières recevront les reflets pris sur place */
@@ -59,6 +59,7 @@ export const M={
  /* étoffes et peaux */
  lin:()=>mat('lin',{t:'lin',m:.55,c:0xeee6d4,d:1,n:.6,jour:.55,v:.12}),corde:()=>mat('corde',{t:'toile',m:.12,c:0xb59a6c,v:.2}),chevre:()=>mat('chevre',{t:'toile',m:.7,c:0x4a3b31,d:1,n:1.5,jour:.12,v:.5}),chevreC:()=>mat('chevreC',{t:'toile',m:.7,c:0x7d6750,d:1,n:1.5,jour:.2,v:.5}),
  belier:()=>mat('belier',{t:'laine',m:.7,c:0x8c2f22,d:1,n:1.5,v:.4}),peau:()=>mat('peau',{t:'cuir',m:1.1,c:0x7c6a58,d:1,n:1.3,v:.6,r:.85}),rideau:()=>mat('rideau',{t:'rideau',m:2.25,d:1,n:.8,jour:.16,v:.15}),voile:()=>mat('voile',{t:'voile',m:2.25,d:1,n:.8,jour:.1,v:.15}),
+ peau:()=>mat('peau',{t:'pierre',nu:1,sr:1,m:.12,c:0xffffff,n:.09,r:.6,vc:1,v:.05,d:1}),poil:()=>mat('poil',{t:'laine',nu:1,sr:1,m:.1,c:0xffffff,n:.6,r:.78,vc:1,v:.2,d:1}),
  gens:()=>mat('gens',{t:'toile',nu:1,m:.22,c:0xffffff,n:.55,r:.93,sr:1,vc:1,v:.12,d:1}),laine:()=>mat('laine',{t:'laine',m:.4,c:0xcdbfa4,n:1.5,vc:1,v:.3}),pelage:()=>mat('pelage',{t:'laine',nu:1,sr:1,m:.35,c:0xffffff,n:.35,r:.82,vc:1,v:.45}),
  /* divers */
  argile:()=>mat('argile',{t:'pierre',nu:1,m:1.2,c:0xa9623c,n:.5,r:1,vc:1,v:.5}),pain:()=>mat('pain',{t:'pierre',nu:1,m:.35,c:0xb87838,n:.9,r:.95,vc:1,v:.5}),paille:()=>mat('paille',{t:'toile',m:.5,c:0xb99a55,n:2,v:.6,vc:1}),panier:()=>mat('panier',{t:'panier',m:1,c:0x8d6b42}),linge:()=>mat('linge',{t:'lin',m:.35,c:0xf0eadc,d:1,n:.7,v:.1,vc:1}),
