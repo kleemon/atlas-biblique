@@ -1,9 +1,9 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=df99ade3';
-import*as V from'./vie.js?v=df99ade3';
-import{interieur}from'./matieres.js?v=df99ade3';
-import*as O from'./objets.js?v=df99ade3';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=60d76a25';
+import*as V from'./vie.js?v=60d76a25';
+import{interieur}from'./matieres.js?v=60d76a25';
+import*as O from'./objets.js?v=60d76a25';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
