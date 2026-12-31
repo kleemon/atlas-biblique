@@ -1,9 +1,9 @@
 /* Sons du mode 3D : pas et ambiance des lieux. Pas, vagues, coque et oiseaux sont de vrais enregistrements (3d/s, auteurs dans SOURCES.md), chargés seulement si le visiteur allume le son ; le reste est calculé ici. */
 const SR=32000,TAU=Math.PI*2;
 /* volumes (1 = plein), longueur d'un pas selon la vitesse (m, puis m par m/s), seuil d'un saut de position qui n'est pas un pas (m) */
-export const SON={volume:.85,pas:.15,vent:.07,ventOrage:.39,lac:.20,feu:.42,feuLoin:11,oiseau:.13,colombe:.12,orage:.60,craque:.13,foulee:.5,allonge:.17,saut:.7,fondu:.5,/* pas par fichier, et place de chacun (s) */variantes:8,case:.7};
+export const SON={volume:.85,pas:.15,pasOrage:2.2,vent:.07,ventOrage:.39,lac:.12,feu:.42,feuLoin:11,oiseau:.13,colombe:.12,orage:.60,craque:.15,foulee:.5,allonge:.17,saut:.7,fondu:.5,/* pas par fichier, et place de chacun (s) */variantes:8,case:.7};
 /* ce qu'on entend dans chaque lieu : force du vent, attente moyenne entre deux chants (s) */
-const LIEUX={tabernacle:{vent:1},'temple-de-salomon':{vent:.6,oiseau:7},'temple-d-herode':{vent:.7,oiseau:14,colombe:16},'arche-de-noe':{vent:.7,oiseau:6},tombe:{vent:.35,oiseau:2.8},bethesda:{vent:.4,oiseau:6},capernaum:{vent:.5,oiseau:7,lac:1},'bateau-de-paul':{orage:1,craque:3.2},'mer-de-bronze':{vent:.5,oiseau:7}};
+const LIEUX={tabernacle:{vent:1},'temple-de-salomon':{vent:.6,oiseau:7},'temple-d-herode':{vent:.7,oiseau:14,colombe:16},'arche-de-noe':{vent:.7,oiseau:6},tombe:{vent:.35,oiseau:2.8},bethesda:{vent:.4,oiseau:6},capernaum:{vent:.5,oiseau:7,lac:1},'bateau-de-paul':{orage:1,craque:5},'mer-de-bronze':{vent:.5,oiseau:7}};
 const alea=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* filtre à variables d'état (Zavarishin, The Art of VA Filter Design) : l passe-bas, b passe-bande, h passe-haut */
 function filtre(){let a=0,b=0;const o=(x,f,q)=>{const g=Math.tan(Math.PI*Math.min(f/SR,.48)),k=1/q,h=(x-(g+k)*a-b)/(1+g*(g+k)),v=g*h+a;a=g*h+v;const l=g*v+b;b=g*v+l;o.l=l;o.b=v*k;o.h=h;return o};return o}
@@ -61,9 +61,9 @@ export function suit(dt,id,X,cam,W,dedans,portique){if(!actif)return;enCours=tru
   else if(n==='lac'){if(L.lac){const zr=26+.0008*c.x*c.x,d=Math.hypot(Math.max(0,zr-c.z),Math.max(0,c.y-1));v=SON.lac/(1+(d/11)**1.5);p=pan(c.x,c.y,zr+1)*Math.min(1,d/6)}}
   else if(n==='feu'){let m=0,q=null;for(const o of flammes){const d=Math.hypot(o[0]-c.x,o[1]-c.y,o[2]-c.z),k=o[3]/(1+(d/3.2)**1.8)*Math.max(0,1-d/SON.feuLoin);if(k>m){m=k;q=o}}v=m*SON.feu;if(q)p=pan(q[0],q[1],q[2])}
   else v=(L.orage||0)*SON.orage;vers(f.g,v,.3);vers(f.p,p,.12)}
- for(const n of['oiseau','colombe','craque'])if(L[n]){suivant[n]??=t+rn()*L[n];if(t>=suivant[n]){suivant[n]=t-Math.log(1-rn()*.95)*L[n]+.6;const N=EXTRAITS[n],k=N[rn()*N.length|0],loin=.3+.7*rn();extrait(k,SON[n]*loin,rn()*1.6-.8,n==='craque'?sec:dehors,n==='craque'?.85+.3*rn():1)}}}
+ for(const n of['oiseau','colombe','craque'])if(L[n]){suivant[n]??=t+rn()*L[n];if(t>=suivant[n]){suivant[n]=t-Math.log(1-rn()*.95)*L[n]+.6;const N=EXTRAITS[n],k=N[rn()*N.length|0],loin=.3+.7*rn();extrait(k,SON[n]*loin,rn()*1.6-.8,n==='craque'?sec:dehors,n==='craque'?.88+.2*rn():1)}}}
 /* un pas tiré au sort dans l'enregistrement de ce sol, jamais deux fois de suite le même */
-function foule(id,X,W,dedans,force){const s=solDe(id,W.x,W.y,W.z,X.sol(W.x,W.z),dedans),k=dernier=(dernier+1+(rn()*(SON.variantes-1)|0))%SON.variantes;cote=1-cote;extrait('pas-'+s,SON.pas*force*(.86+.28*rn()),cote?.09:-.09,sec,.95+.1*rn(),k*SON.case,SON.case-.02);compte[s]=(compte[s]||0)+1}
+function foule(id,X,W,dedans,force){const s=solDe(id,W.x,W.y,W.z,X.sol(W.x,W.z),dedans),k=dernier=(dernier+1+(rn()*(SON.variantes-1)|0))%SON.variantes;cote=1-cote;extrait('pas-'+s,SON.pas*(LIEUX[id]?.orage?SON.pasOrage:1)*force*(.86+.28*rn()),cote?.09:-.09,sec,.95+.1*rn(),k*SON.case,SON.case-.02);compte[s]=(compte[s]||0)+1}
 /* pour les contrôles */
 export const compte={};export const controle={hasard:f=>{rn=f},force(v){actif=v},get ctx(){return C},get sortie(){return sortie},get flammes(){return flammes}};
 /* le bouton n'apparaît que là où il y a quelque chose à entendre */

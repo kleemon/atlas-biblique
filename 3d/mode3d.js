@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=d4ca96d8';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=d4ca96d8';
-import{Rayons}from'./rayons.js?v=d4ca96d8';
-import{Foule}from'./foule.js?v=d4ca96d8';import{animeTout}from'./anime.js?v=d4ca96d8';import{vivants}from'./outils.js?v=d4ca96d8';
-import{T,M}from'./outils.js?v=d4ca96d8';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=d4ca96d8';
-import{SCENES}from'./scenes.js?v=d4ca96d8';
-import{DETAILS}from'./details.js?v=d4ca96d8';
-import{RECITS}from'./recits.js?v=d4ca96d8';
-import*as SONS from'./sons.js?v=d4ca96d8';
-import{Murs,Marcheur}from'./visite.js?v=d4ca96d8';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=5ccd0735';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=5ccd0735';
+import{Rayons}from'./rayons.js?v=5ccd0735';
+import{Foule}from'./foule.js?v=5ccd0735';import{animeTout}from'./anime.js?v=5ccd0735';import{vivants}from'./outils.js?v=5ccd0735';
+import{T,M}from'./outils.js?v=5ccd0735';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=5ccd0735';
+import{SCENES}from'./scenes.js?v=5ccd0735';
+import{DETAILS}from'./details.js?v=5ccd0735';
+import{RECITS}from'./recits.js?v=5ccd0735';
+import*as SONS from'./sons.js?v=5ccd0735';
+import{Murs,Marcheur}from'./visite.js?v=5ccd0735';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -231,7 +231,7 @@ async function versets(q,k){if(!q.r)return;const el=()=>pt===k&&$('#t-vs');const
 function panneau(){const e=P.esc,y=$('#corps').scrollTop,L=SCENES.filter(s=>s!==S),aide=W?'Vous visitez à pied. Touchez un nom de la liste pour vous y rendre directement.'+(DETAILS[S.id]?' Touchez un élément du décor pour savoir ce que c\'est et à quoi il sert.':''):'Glissez pour tourner, molette ou deux doigts pour zoomer. Touchez un repère pour vous en approcher.'+(DETAILS[S.id]?' Touchez aussi un élément du décor : son nom et son usage s\'affichent.':'')+(S.visite?' Pour y entrer, choisissez « Visiter à pied ».':'');
  $('#corps').innerHTML=`<p>${e(S.t)}</p>${RECITS[S.id]?`<button class="t-rb" data-r3><b>Suivre le récit</b><span>${e(RECITS[S.id].n)}, ${e(RECITS[S.id].r)}. ${RECITS[S.id].e.length} étapes</span></button>`:''}<p class="note">${aide}</p><h3>À voir</h3><ol class="t-pts">${S.pts.map((q,k)=>`<li><button data-p3="${k}" aria-expanded="${pt===k}"><i>${k+1}</i>${e(q.n)}</button>${pt===k?`<div><p>${e(q.t)}</p>${q.r?`<div id="t-vs"><p class="note">Chargement du texte…</p></div><button class="bt" data-g="${P.glob(q.r[0],q.r[1],q.r[2])}">Lire ${e(P.refT(...q.r))}</button>`:''}</div>`:''}</li>`).join('')}</ol>
  <h3>Dimensions</h3><table class="t-dim">${S.d.map(r=>`<tr><th scope="row">${e(r[0])}</th><td>${e(r[1])}</td><td>${e(r[2])}</td></tr>`).join('')}</table><p class="note">Une coudée est comptée à 45 cm. Une coudée plus longue, d'environ 52 cm, a aussi existé. Les personnages mesurent de 1,55 à 1,70 m.</p>
- <h3>Ce que l'on sait</h3><p>${e(S.sait)}</p><h3>Ce qui est supposé dans ce modèle</h3><p>${e(S.sup)}</p><h3>Sources</h3><ul>${S.src.map(x=>`<li><a href="${e(x[1])}">${e(x[0])}</a></li>`).join('')}</ul><p class="note">Modèle dessiné pour cet atlas d'après le texte biblique, sans relecture par un spécialiste. Visages, vêtements et décors sont imaginés. Matières, ciels et quelques objets numérisés : Poly Haven et ambientCG (CC0). Sons, en extraits filtrés : pas, vagues et corde, Joseph Sardin et Axeline T., <a href="https://bigsoundbank.com">BigSoundBank</a> (CC0) ; tourterelle des bois, <a href="https://commons.wikimedia.org/wiki/File:European_Turtle_Dove_(Streptopelia_turtur)_(W_STREPTOPELIA_TURTUR_R2_C3).ogg">British Library</a> (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>) ; chardonneret, <a href="https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_European_Goldfinch_XC101464.mp3">Sander Pieterse</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>) ; verdier, Hugo.arg (CC0). Affichage : three.js (licence MIT).</p>
+ <h3>Ce que l'on sait</h3><p>${e(S.sait)}</p><h3>Ce qui est supposé dans ce modèle</h3><p>${e(S.sup)}</p><h3>Sources</h3><ul>${S.src.map(x=>`<li><a href="${e(x[1])}">${e(x[0])}</a></li>`).join('')}</ul><p class="note">Modèle dessiné pour cet atlas d'après le texte biblique, sans relecture par un spécialiste. Visages, vêtements et décors sont imaginés. Matières, ciels et quelques objets numérisés : Poly Haven et ambientCG (CC0). Sons, en extraits filtrés : pas, vagues et corde, Joseph Sardin, Axeline T. et DavidGreck, <a href="https://bigsoundbank.com">BigSoundBank</a> (CC0) ; tourterelle des bois, <a href="https://commons.wikimedia.org/wiki/File:European_Turtle_Dove_(Streptopelia_turtur)_(W_STREPTOPELIA_TURTUR_R2_C3).ogg">British Library</a> (<a href="https://creativecommons.org/licenses/by/4.0">CC BY 4.0</a>) ; chardonneret, <a href="https://commons.wikimedia.org/wiki/File:Carduelis_carduelis_-_European_Goldfinch_XC101464.mp3">Sander Pieterse</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0">CC BY-SA 4.0</a>) ; verdier, Hugo.arg (CC0). Affichage : three.js (licence MIT).</p>
  <h3>Autres modèles</h3><div class="puces">${L.map(s=>`<button data-t3="${s.id}">${e(s.n)}</button>`).join('')}</div>`;
  $('#corps').scrollTop=y;if(pt!=null){versets(S.pts[pt],pt);const b=$(`[data-p3="${pt}"]`),c=$('#corps');if(b){const d=b.getBoundingClientRect().top-c.getBoundingClientRect().top;if(d<0||d>c.clientHeight*.45)c.scrollTop+=d-8}}}
 /* pour les contrôles : état lu par les essais */
