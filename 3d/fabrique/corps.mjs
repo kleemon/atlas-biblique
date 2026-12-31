@@ -31,6 +31,8 @@ export function pose(B,o={}){const T={...o.tours},M={},I=[1,0,0,0,0,1,0,0,0,0,1,
  for(const k in M)delete M[k];for(const k in B)if(B[k].a)calc(k);return M}
 let PO;/* applique la pose ; s : sommets */
 export function peau(P,M){if(!PO){PO=[];const w=POIDS(),n=P.length/3;for(let i=0;i<n;i++)PO.push([]);for(const k in w)for(const[i,v]of w[k])PO[i]?.push([k,v])}const R=P.slice();for(let i=0;i<PO.length;i++){const L=PO[i];if(!L.length)continue;let s=0,q=[0,0,0];const p=[P[i*3],P[i*3+1],P[i*3+2]];for(const[k,v]of L){if(!M[k])continue;const a=app(M[k],p);q[0]+=a[0]*v;q[1]+=a[1]*v;q[2]+=a[2]*v;s+=v}if(s)R.set(q.map(v=>v/s),i*3)}return R}
+/* homme étendu sur le dos : hauteur (en z) de la natte et du coussin sous l'étoffe ; e : épaisseur ajoutée */
+export const natte=(x,y,e=0)=>{const s=(a,b,x)=>{x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)};return -.10+e+.098*s(.27,.235,Math.abs(x))*s(1.455,1.50,y)*s(1.79,1.75,y)};
 /* bras donnés par la place du poignet : directions du bras et de l'avant-bras */
 export function atteint(B,bras){for(const c of['L','R']){const q=bras[c];if(!q?.cible)continue;const S=B['upperarm01.'+c].a,l1=H(...sub(B['lowerarm01.'+c].a,S)),l2=H(...sub(B['wrist.'+c].a,B['lowerarm01.'+c].a)),v=sub(q.cible,S),D=Math.min(H(...v),(l1+l2)*.995),d=nrm(v),a=(l1*l1-l2*l2+D*D)/2/D,h=Math.sqrt(Math.max(0,l1*l1-a*a)),p=nrm(sub(q.vers,d.map(x=>x*sca(q.vers,d)))),e=d.map((x,i)=>x*a+p[i]*h);q.coude=nrm(e);q.poignet=nrm(sub(d.map(x=>x*D),e))}}
 export const os=(B,M,k)=>app(M[B[k].pere]||M[k],B[k].a);
