@@ -19,7 +19,7 @@ export const levres=(x,y,z)=>{x=Math.abs(x);if(z<.115||x>.031)return 0;return pe
 export const SOURCIL=x=>{const t=bo((x-.0095)/.044);return[1.6255+.0080*Math.sin(Math.pow(t,.85)*2.35)-.0042*t*t,.0034*Math.pow(1-t,.45)*(.72+.6*Math.min(1,t*4))*1.05+.0008]};
 /* ongles et plis des doigts : repérés par les os */
 function ride(d,l){return-Math.exp(-d*d/l/l)}
-if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=process.argv,W=+tailleS,vieux=ageN==='vieux'?1.5:ageN==='femme'?.35:1,R0=await import(process.env.GENS),o={...R0.G.homme,...(ageN==='femme'?R0.G.homme:{})};delete o.muscle;delete o.asym;const b=C.base(),P=C.forme(o),L=b.F.filter(f=>f.g==='body'),B=C.squelette(P),at=atlas(b,P,L);
+if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=process.argv,W=+tailleS,vieux=ageN==='vieux'?1.5:ageN==='femme'?.35:1,R0=await import(process.env.GENS),o={...R0.G.repere};delete o.muscle;delete o.asym;const b=C.base(),P=C.forme(o),L=b.F.filter(f=>f.g==='body'),B=C.squelette(P),at=atlas(b,P,L);
  const Q=[],T=[],U=[],zo=[];for(const q of L){const a=at(q);if(!q.v.some(i=>P[i*3+1]>1.26&&Math.abs(P[i*3])<.2||Math.abs(P[i*3])>.3||P[i*3+1]<.3))continue;if(a[0][2]===5||a[0][2]===9)continue;Q.push(...q.v);for(const[u,v,g]of a){T.push(U.length/2);U.push(u,v)}zo.push(a[0][2])}const m=C.affine({P,U,Q,T}),N=C.normalesQ(m.P,m.Q);
  const ong=[];for(const c of['L'])for(let f=1;f<=5;f++){const a=B[`finger${f}-3.${c}`].a,e=B[`finger${f}-3.${c}`].b,d=C.nrm(C.sub(e,a));ong.push({a,e,d,l:H(...C.sub(e,a)),j:[B[`finger${f}-1.${c}`].a,B[`finger${f}-2.${c}`].a,a]})}
  const dm=C.nrm(C.sub(B['finger3-1.L'].a,B['wrist.L'].a)),tr=C.sub(B['finger2-1.L'].a,B['finger5-1.L'].a),paume=C.nrm(C.cro(dm,tr)),ort=[];for(let f=1;f<=5;f++){const a=B[`toe${f}-${f===1?2:3}.L`];if(a)ort.push(a)}
@@ -43,7 +43,7 @@ if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=
    /* capillaires des joues et du nez */const v=Math.abs(bruit(x*210+2*bruit(x*90,y*90,z*90),y*210,z*210));rouge+=.35*Math.exp(-v*v/.004)*(G(H(X-.045,y-1.575,z-.12),.02)+.6*G(H(X-.012,y-1.565,z-.15),.012));
    const ce=G(H((X-.029)*.55,y-1.5935),.0085)*(z>.09?1:0);k*=1-.13*ce;const pa=G(H((X-.03)*.5,y-1.618),.0075)*(z>.09?1:0);k*=1-.14*pa;rouge+=.25*pa+.2*ce;
    /* ombre de la barbe sous la peau */const ba=ageN==='femme'?0:barbe(x,y,z);k*=1-.2*ba*(.8+.4*bruit(x*800,y*800,z*800));c[0]*=1-.06*ba;
-   const so=sourcil(x,y,z);k*=1-(ageN==='femme'?.12:.22)*so;
+   /* pas d'ombre peinte sous les sourcils : ils suivent le visage sculpté */
    const l=levres(x,y,z);if(l){const f=.92+.1*bruit(x*600,y*200,1);c=c.map((q,i)=>mix(q,[.86,.60,.58][i]*f,l*.85));k*=1-.35*G(y-LEVRE.mi(X),.0011)*pe(.031,.028,X);rouge*=1-l}
    /* grains de beauté et taches */const[a,,r]=cel(x*62,y*62,z*62);if(r>.86)k*=1-.42*pe(.075+.05*r,.03,a);const[a2,,r2]=cel(x*190+5,y*190,z*190);if(r2>.72)k*=1-.12*pe(.3,.12,a2);
    const[p]=cel(x*1150,y*1150,z*1150);k*=1-.10*pe(.3,.08,p)*(.4+G(H(X-.006,y-1.57,z-.155),.024))}
