@@ -1,6 +1,6 @@
 /* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
-import*as T from'../lib/three/three.min.js?v=495c3772';
-import{detaille,lit,formes as formesH}from'./humain.js?v=495c3772';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=495c3772';
+import*as T from'../lib/three/three.min.js?v=3fa4db1d';
+import{detaille,lit,formes as formesH}from'./humain.js?v=3fa4db1d';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=3fa4db1d';
 export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
 export const C=.45;const PI=Math.PI;
@@ -111,7 +111,7 @@ let vivant=false,VIVANTS=[];export const vivants=o=>{const L=VIVANTS;VIVANTS=[];
 /* bêtes répétées : cornes claires, mufle, sabots et face du mouton sombres */
 function nuance(nom,q,Y,Z){return nom==='boeuf'?q===12?1.9:q===13?.09:1-.7*borne(pente(.45,.12,Y)*.7+pente(1.34,1.44,Z)*.6):q===1?.4:1}
 /* bœuf ou mouton vivant */
-export function betail(l,nom,x,y,z,ry,c=0x8a5b38,s=1){const k=co(c),n=co(0x2a1a12),b=co(0xe6dac4);l.maille(M.pelage(),nom,[x,y,z,0,ry,0,s],(q,ao,mo,X,Y,Z)=>{const a=.3+.7*ao;let u=k;if(nom==='boeuf'){const t=pente(.45,.12,Y)*.7+pente(1.34,1.44,Z)*.6;u=k.map((v,i)=>mele(v,n[i],borne(t)));if(q===13)u=[.02,.012,.008];else if(q===12)u=b.map(v=>v*.7)}else if(q===1)u=n.map(v=>v*1.8);return u.map(v=>v*a)});l.obstacle(.7*s,1.4*s,(nom==='boeuf'?2.1:1.1)*s,x,y,z,ry)}
+export function betail(l,nom,x,y,z,ry,c=0x8a5b38,s=1){const k=co(c),n=co(0x2a1a12),b=co(0xe6dac4);l.maille(M.pelage(),nom,[x,y,z,0,ry,0,s],(q,ao,mo,X,Y,Z)=>{const a=.3+.7*ao;let u=k;if(nom==='boeuf'){const t=pente(.45,.12,Y)*.7+pente(1.34,1.44,Z)*.6;u=k.map((v,i)=>mele(v,n[i],borne(t)));if(q===13)u=[.02,.012,.008];else if(q===12)u=b.map(v=>v*.7)}else if(nom==='poule'){const t=.75+.5*Math.sin(Z*70+Y*40)*Math.sin(X*60+1);u=q===1?[.42,.03,.02]:q===2?[.45,.27,.07]:Z<-.14||Z>.09&&Y>.27&&s<1?k.map(v=>v*.35):k.map(v=>v*t)}else if(q===1)u=n.map(v=>v*1.8);return u.map(v=>v*a)});if(nom!=='poule')l.obstacle(.7*s,1.4*s,(nom==='boeuf'?2.1:1.1)*s,x,y,z,ry)}
 /* ---------- végétation ---------- */
 export function branches(g){const r=alea(g*77+5),B=[];for(let i=0;i<5;i++){const a=i*1.256+r()*.7,R=.55+r()*.35;B.push([[Math.cos(a)*.12,1.15+r()*.15,Math.sin(a)*.12],[Math.cos(a)*R*.55,1.65+r()*.2,Math.sin(a)*R*.55],[Math.cos(a+.3)*R*1.15,2.15+r()*.35,Math.sin(a+.3)*R*1.15]])}return B}
 export function olivier(l,x,y,z,s=1,graine=1,loin=false){const r=alea(graine*97+5),k=graine%2?1:2,n=Math.round((loin?22:64)*Math.min(1.5,.35+Q.veg));l.dans([x,y,z,0,r()*6.28,0,s],()=>{const L=loin?'~':'';l.seme(M.tronc(),'olivier-'+(k===1?'a':'b')+L,[]);const B=branches(k);for(let i=0;i<n;i++){const b=B[i%5],t=.35+.75*r(),p=[0,1,2].map(j=>mele(b[1][j],b[2][j],t)),R=.34+.34*r(),a=r()*6.28,f=r()*2.2-.5;l.seme(M.olive(),'buisson-'+'abcd'[i%4]+L,[p[0]+Math.cos(a)*R*.7,p[1]+f*.32+.1,p[2]+Math.sin(a)*R*.7,(r()-.5)*1.9,r()*6.28,(r()-.5)*1.9,.42+.3*r()+(loin?.25:0)])}});l.pilier(.33*s,1.4*s,x,y,z)}

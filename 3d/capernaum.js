@@ -1,8 +1,9 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=495c3772';
-import{interieur,MAILLES}from'./matieres.js?v=495c3772';
-import{garnit}from'./lieux.js?v=495c3772';
-import*as O from'./objets.js?v=495c3772';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=3fa4db1d';
+import{interieur,MAILLES}from'./matieres.js?v=3fa4db1d';
+import{garnit}from'./lieux.js?v=3fa4db1d';
+import*as V from'./vie.js?v=3fa4db1d';
+import*as O from'./objets.js?v=3fa4db1d';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -85,6 +86,14 @@ export function capernaum(){
  for(let i=0;i<9;i++)l.barre(M.tronc(),[-.2+al()*.1,.12+.11*(i/3|0),6.2+(i%3)*.13],[1.5+al()*.2,.12+.11*(i/3|0),6.25+(i%3)*.13],.055,8);
  l.dans([10.3,.05,-1.0],()=>{l.dur(()=>l.boite(M.basalteT(),.7,.42,.7,0,0,0,.1,false,.04));l.tour(M.enduit(),[[0,0],[.16,.0],[.19,.1],[.2,.3],[.17,.31],[.15,.08],[0,.06]],0,.42,0,26)});
  gens(l,'femme',-1.15,.05,-3.85,PI,{robe:0x8b4a3a,coiffe:0xd9caa8,H:1.6});gens(l,'porteuse',-3.1,.05,-3.6,2.2,{robe:0xc9b48e,manteau:0x46607c,coiffe:0xe6dcc6,H:1.58});gens(l,'homme',-1.35,.05,3.1,-.9,{robe:0xbfa67c,manteau:0x5d452f});
+ /* la vie dans la cour : linge, poules, paille, vaisselle */
+ V.linge(l,[8.9,2.15,-5.7],[8.9,2.0,-.3],[[.2,.8,1.05,M.linge()],[.42,.62,.8,M.tissage()],[.63,.9,1.2,M.toileV()],[.83,.45,.6,M.linge()]],5);
+ V.poules(l,[[4.3,.05,-3.2,.6,0x8a4a24],[5.1,.05,-2.5,-1.9,0x5a3a26,.96],[5.9,.05,-3.6,2.5,0xb08a5c,.93],[-3.9,.05,1.5,1.2,0x8a4a24,.97],[12.4,h(12.4,3.4),3.4,2.6,0x3c2c22]]);
+ V.paille(l,4.9,.05,-3.1,1.3,240,1);V.paille(l,-2.6,.05,3.9,1.9,160,2);V.paille(l,10.0,.05,-4.6,.9,120,3);V.paille(l,-7.2,.04,10,2.1,260,4);V.paille(l,-1.1,.05,-4.6,.9,90,5);V.paille(l,12.9,h(12.9,4),4,1.7,130,6);
+ V.balai(l,2.05,.05,-5.72,0);V.sandales(l,6.35,.05,-.55,.2);V.sandales(l,-2.2,.05,-5.5,-.3);V.tessons(l,10.35,.05,-5.35,2);V.rouleau(l,-4.8,.05,2.6,.2,5);
+ l.dans([-3.05,.05,-5.35],()=>{l.boite(M.vieux(),.9,.28,.38,0,0,0,0,false,.03);V.plat(l,-.2,.28,0,1);for(let i=0;i<3;i++)l.boule(M.linge(),.05,-.2+(i-1)*.075,.31,(i%2)*.05,1,.7,1,14);V.bol(l,.12,.28,.05);V.bol(l,.28,.28,-.06,.85);V.bol(l,.285,.31,-.06,.8)});
+ /* herbes au pied des murs de la ruelle */V.pied(l,h,[11.42,-10.8],[11.42,11.3],1);V.pied(l,h,[15.12,-12.5],[15.12,9.5],2);V.pied(l,h,[-10.8,11.95],[10.8,11.95],3);V.pied(l,h,[-11.42,-10.8],[-11.42,11.3],4);V.pied(l,h,[15.12,-36],[15.12,-18],5);
+ V.rouleau(l,7.35,Math.max(EAU+.48,h(7.35,26.2)+.02),26.2,.24,6);
  /* pièces : nattes, réserves, étable */for(const[x,z,ry]of[[-8.4,-4.6,.1],[-7.2,-4.6,-.1],[-9.6,2,1.6],[-4,-9.8,0]])l.boite(M.paille(),.85,.035,1.85,x,.045,z,ry,false,.01);for(let i=0;i<6;i++)O.jarre(l,.6+i*.55,.04,-10.4,.7+.06*(i%4),i+9);for(let i=0;i<5;i++)l.seme(M.panier(),'panier',[6+i*.62,.04,-10.4,0,i,0,1.35]);l.dur(()=>l.boite(M.vieux(),1.9,.7,.55,9.3,.04,-7.3,0,false,.02));for(let i=0;i<8;i++)l.seme(M.poisson(),'poisson',[8.6+i*.19,.77,-7.3+(i%2)*.12,PI/2,0,al()*.4+1.3,1.1]);
  for(const[x,z,q]of[[-9.6,9.9,1.2],[-8.2,9.5,2.6]])betail(l,'mouton',x,.04,z,q,0xcfc3aa,.95);l.tour(M.paille(),[[1.2,0],[1,.1],[.5,.22],[0,.26]],-7.2,.03,10.3,24);l.dur(()=>l.boite(M.basalteT(),1.3,.42,.5,-10.3,.04,8.2,PI/2,false,.03));
  /* pièces du sud : le filet et les outils de pêche */const FI=filet();for(let i=0;i<4;i++)l.barre(M.perche(),[1.2+i*.12,.04,11.0],[1.1+i*.16,2.2,11.2],.022,8);
