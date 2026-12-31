@@ -1,14 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=629d4a61';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=629d4a61';
-import{Rayons}from'./rayons.js?v=629d4a61';
-import{Foule}from'./foule.js?v=629d4a61';import{animeTout}from'./anime.js?v=629d4a61';import{vivants}from'./outils.js?v=629d4a61';
-import{T,M}from'./outils.js?v=629d4a61';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=629d4a61';
-import{SCENES}from'./scenes.js?v=629d4a61';
-import{DETAILS}from'./details.js?v=629d4a61';
-import{RECITS}from'./recits.js?v=629d4a61';
-import{Murs,Marcheur}from'./visite.js?v=629d4a61';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=ce5dd7cb';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=ce5dd7cb';
+import{Rayons}from'./rayons.js?v=ce5dd7cb';
+import{Foule}from'./foule.js?v=ce5dd7cb';import{animeTout}from'./anime.js?v=ce5dd7cb';import{vivants}from'./outils.js?v=ce5dd7cb';
+import{T,M}from'./outils.js?v=ce5dd7cb';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=ce5dd7cb';
+import{SCENES}from'./scenes.js?v=ce5dd7cb';
+import{DETAILS}from'./details.js?v=ce5dd7cb';
+import{RECITS}from'./recits.js?v=ce5dd7cb';
+import{Murs,Marcheur}from'./visite.js?v=ce5dd7cb';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -157,21 +157,21 @@ function survole(e,t){if(t-tS<140||vol||!DETAILS[S?.id])return;tS=t;const[x,y]=o
 function brancheExp(){const c=R.domElement;pins=$('#t-pin');let d=null;c.addEventListener('pointerdown',e=>{d=[e.clientX,e.clientY,0];sur(null)});
  c.addEventListener('pointermove',e=>{if(d){d[2]=Math.max(d[2],Math.hypot(e.clientX-d[0],e.clientY-d[1]));return}if(e.pointerType==='mouse'&&!e.buttons&&X&&actif&&!(plein&&W)&&document.pointerLockElement!==c)survole(e,performance.now())});
  c.addEventListener('pointerup',e=>{const q=d;d=null;if(q&&q[2]<6&&!W&&X&&!e.button)explique(e,false)});c.addEventListener('pointercancel',()=>{d=null});c.addEventListener('pointerleave',()=>{if(!(plein&&W))sur(null)});
- document.addEventListener('pointerlockchange',()=>{const o=document.pointerLockElement===c;boite.classList.toggle('pris',o);if(o)sansPrise=false;sur(null);mire()});
+ document.addEventListener('pointerlockchange',()=>{const o=document.pointerLockElement===c;boite.classList.toggle('pris',o);if(o)refus=null;sur(null);mire()});
  $('#t-exp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='t-fer'){ferme();c.focus?.()}else if(b.dataset.lire)P.lire(+b.dataset.lire)});
  pins.addEventListener('click',e=>{const b=e.target.closest('button'),q=b&&pinE.find(q=>q.el===b);if(q)montre(q.e,new T.Vector3(...q.p))})}
 /* ---------- plein écran : visite à pied, mire au centre ; ce qu'elle touche s'explique au clic ---------- */
-const VISE={ms:150,rayon:24,loin:45,place:3};let plein=false,repli=false,sansPrise=false,tPl=-1e9,tV=0,VI=null;
+const VISE={ms:150,rayon:24,loin:45,place:3};let plein=false,repli=false,refus=null,tPl=-1e9,tV=0,VI=null;
 const mire=()=>{const o=!(W&&(plein||document.pointerLockElement===R.domElement));$('#t-mire').hidden=o;if(o){VI=null;$('#t-mire').classList.remove('vu')}};
-/* le navigateur peut refuser de prendre la souris (juste après Échap, par exemple) : on vise alors en glissant */
-function prends(){try{R.domElement.requestPointerLock()?.catch?.(()=>{sansPrise=true})}catch(e){sansPrise=true}}
+/* le navigateur peut refuser de prendre la souris (juste après Échap, par exemple) : le clic sert alors à la mire, et le suivant réessaie */
+function prends(sinon){refus=sinon||null;const non=()=>{const f=refus;refus=null;f?.()};try{R.domElement.requestPointerLock()?.catch?.(non)}catch(e){non()}}
 async function pleinEcran(){if(plein)return finPlein();if(!X)return;plein=true;boite.classList.add('plein');const f=boite.requestFullscreen||boite.webkitRequestFullscreen;let p=null;try{p=f?.call(boite)}catch(e){}
  if(!W&&!G&&Mu&&S.visite)marche();mire();cmd();
  try{if(!f)throw 0;/* certains navigateurs ne répondent jamais */await Promise.race([p,new Promise((_,n)=>setTimeout(n,1500))]);if(!(document.fullscreenElement||document.webkitFullscreenElement))throw 0}catch(e){/* l'iPhone ne laisse pas une page passer en plein écran : la 3D occupe alors toute la page */if(!plein)return;repli=true;document.body.append(boite)}
  if(!plein)return;taille();boucle();if(W&&!tactile())prends()}
 function finPlein(){if(!plein)return;plein=false;tPl=performance.now();boite.classList.remove('plein');if(document.pointerLockElement)document.exitPointerLock();const D=document;if(D.fullscreenElement||D.webkitFullscreenElement)Promise.resolve((D.exitFullscreen||D.webkitExitFullscreen).call(D)).catch(()=>{});if(repli){repli=false;$('#carte').append(boite)}sur(null);mire();if(S&&X){tP=0;cmd();taille();boucle()}}
 function branchePlein(){for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{if(!repli&&!(document.fullscreenElement||document.webkitFullscreenElement))finPlein()});
- document.addEventListener('pointerlockerror',()=>{sansPrise=true});
+ document.addEventListener('pointerlockerror',()=>{const f=refus;refus=null;f?.()});
  boite.addEventListener('wheel',e=>{if(ex&&W&&(plein||document.pointerLockElement)&&!e.target.closest('#t-exp'))$('#t-exp').scrollTop+=e.deltaY},{passive:true});
  addEventListener('keydown',e=>{if(!actif||!X||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
   if(e.code==='KeyF')pleinEcran();else if(W&&(plein||document.pointerLockElement)){if(e.code==='KeyE'||e.code==='Enter')parMire(null,true);else if(e.key.toLowerCase()==='l'&&ex?.r)P.lire(P.glob(ex.r[0],ex.r[1],ex.r[2]))}})}
@@ -182,8 +182,8 @@ function reperesVus(){const c=Ca.position,A=[];S.pts.forEach((q,k)=>{let p=q.mob
 /* ce que montre la mire : une pastille si elle est tout près, sinon l'élément du décor */
 function vise(t){if(t-tV<VISE.ms||!X)return;tV=t;const L=boite.clientWidth/2,H=boite.clientHeight/2;let m=null,d=VISE.rayon;Ca.updateMatrixWorld();for(const q of pinE){w.set(...q.p).project(Ca);if(w.z>=1)continue;const k=Math.hypot(w.x*L,w.y*H);if(k<d){d=k;m={q:q.e,p:new T.Vector3(...q.p)}}}
  if(!m){const p=touche(L,H),q=trouve(p);if(q)m={q,p}}VI=m;$('#t-mire').classList.toggle('vu',!!m);const n=$('#t-sur');if(!m||m.q===ex)return sur(null);sur(m.q,0,0);n.style.transform=`translate(${(L-n.offsetWidth/2).toFixed(0)}px,${(H+24).toFixed(0)}px)`}
-/* clic à la mire ; au doigt, l'élément touché passe d'abord. Faux : le clic n'a servi à rien, il prend la souris */
-function parMire(e,pris){const doigt=e&&e.pointerType!=='mouse';if(e&&!doigt&&!pris&&!sansPrise)return false;if(doigt){const p=touche(...ou(e)),q=trouve(p);if(q&&!q.g&&q!==ex){montre(q,p);return true}}
+/* clic à la mire ; au doigt, l'élément touché passe d'abord. À la souris, le premier clic la prend, les suivants visent */
+function parMire(e,pris){const doigt=e&&e.pointerType!=='mouse';if(e&&!doigt&&!pris){prends(()=>parMire(null,true));return true}if(doigt){const p=touche(...ou(e)),q=trouve(p);if(q&&!q.g&&q!==ex){montre(q,p);return true}}
  tV=-1e9;vise(performance.now());if(VI&&VI.q!==ex){montre(VI.q,VI.p);return true}const o=!!ex;ferme();return o||pris||doigt}
 /* pastilles des éléments proches, à pied : six au plus, jamais à travers un mur */
 function libre(p,b,but){const c=Ca.position,n=Math.ceil(Math.hypot(p[0]-c.x,p[1]-c.y,p[2]-c.z)/.3);for(let i=2;i<n;i++){const u=i/n;rayon.set(c.x+(p[0]-c.x)*u,c.y+(p[1]-c.y)*u,c.z+(p[2]-c.z)*u);if(contient(b,rayon,.4))return true;for(const o of Mu.pres(rayon.x,rayon.z)){if(rayon.y<o.bas||rayon.y>o.haut||but&&dansMur(o,p))continue;avant.copy(rayon).applyMatrix4(o.i);if(Math.abs(avant.x)<o.x&&Math.abs(avant.y)<o.y&&Math.abs(avant.z)<o.z)return false}}return true}

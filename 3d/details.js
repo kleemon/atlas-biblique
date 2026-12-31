@@ -1,7 +1,7 @@
 /* Explications affichées quand on clique sur un élément d'un modèle. Pour chacun : n nom, q ce que c'est, u à quoi il sert,
    s source ou part supposée, r passage [livre, chapitre, premier et dernier verset, comptés depuis 0], b boîtes [x0,y0,z0,x1,y1,z1] en mètres.
    La plus petite boîte qui contient le point touché l'emporte. g : partie générale (sol, mur) ; i : place des pastilles. */
-import{C}from'./outils.js?v=629d4a61';
+import{C}from'./outils.js?v=ce5dd7cb';
 const bo=(x,y,z,a,h,c=a)=>[x-a,y,z-c,x+a,y+h,z+c],deux=f=>[-1,1].map(f),pl=(L,f)=>L.map(f),de=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const MI='Mishna, Middot ',JO='Flavius Josèphe, ';
 const YF=6*C,YI=13.5*C,YP=16*C,YS=22*C,XM=148.5*C,AX=38*C,RO=214.9,ES=z=>153+27*(250-z)/483;
