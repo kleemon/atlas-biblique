@@ -1,5 +1,5 @@
 /* Image finale : rendu des couleurs, et poussière éclairée par le soleil (on avance le long du regard en demandant à chaque pas si le soleil y arrive, d'après son image d'ombres). */
-import*as T from'../lib/three/three.min.js?v=d07413e7';import{Pass,FullScreenQuad}from'../lib/three/three.min.js?v=d07413e7';
+import*as T from'../lib/three/three.min.js?v=0842043f';import{Pass,FullScreenQuad}from'../lib/three/three.min.js?v=0842043f';
 /* couleurs : courbe AgX (Troy Sobotka), qui garde les teintes dans les fortes lumières, avec un peu plus de contraste et de couleur ; ombres à peine bleutées, lumières à peine dorées */
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace(/vec3 CustomToneMapping\(\s*vec3 color\s*\)\s*\{\s*return color;\s*\}/,`vec3 CustomToneMapping(vec3 color){vec3 c=AgXToneMapping(color*1.75);c=pow(max(c,vec3(0.)),vec3(1.42))*1.2;float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,1.1);c*=mix(vec3(.965,.99,1.05),vec3(1.025,1.,.965),smoothstep(.02,.5,l));return clamp(c,0.,1.);}`);
 const VS='varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}';
