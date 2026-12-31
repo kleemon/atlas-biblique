@@ -30,7 +30,7 @@ vec3 anime(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832;
  /* marche */
  if(a>.001){vec3 q=p;float co=fract(vie.z/6.2832-.25),ba=.008+.035*s1*s1,cd=p.x>0.?1.:-1.,th1,bz1,le1,th2,bz2,le2;vec2 K1,A1,K2,A2,H1=cH+vec2(.03*s1*cd,-ba),H2=cH+vec2(-.03*s1*cd,-ba);
   jambe(cd>0.?co:fract(co+.5),H1,K1,A1,th1,bz1,le1);jambe(cd>0.?fract(co+.5):co,H2,K2,A2,th2,bz2,le2);
-  /* bâton : posé avec le pied d'en face, il pivote dans la main */float bt=smoothstep(.19,.22,-p.x)*smoothstep(.20,.24,p.z)*(1.-smoothstep(1.15,1.25,p.y));
+  /* bâton : posé avec le pied d'en face, il pivote dans la main */float bt=smoothstep(.165,.185,-p.x)*smoothstep(.295,.318,p.z)*(1.-smoothstep(1.15,1.25,p.y));
   /* étoffe : poussée en avant par la jambe de devant, en arrière par celle de derrière */
   float y=p.y-ba*.6,fr=smoothstep(-.10,.11,p.z),d1=avance(y,H1,K1,A1,fr),d2=avance(y,H2,K2,A2,fr),mi=.5-.5*smoothstep(0.,.13,abs(p.x)),k=mix(d2<d1?.42:0.,d2>d1?.42:0.,fr),dz=mix(d1,d2,max(k,mi))*smoothstep(.98,.84,p.y);/* manteau, loin de la jambe : il se balance d'une pièce, sans marquer le genou */dz=mix(dz,.42*(A1.x-cA.x)*clamp(1.12-p.y/.85,0.,1.),smoothstep(.13,.27,abs(p.x)));
   vec3 e=p;e.z+=dz;e.y-=ba*(1.-smoothstep(.2,.0,p.y));e.x-=sign(p.x)*.05*smoothstep(0.,.1,abs(p.x))*clamp(1.-p.y/.9,0.,1.);e.z-=.03*smoothstep(-.04,-.18,p.z)*bas*smoothstep(.1,.3,p.y);
