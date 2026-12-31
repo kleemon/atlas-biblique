@@ -1,8 +1,8 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=4c9eae96';
-import{interieur}from'./matieres.js?v=4c9eae96';
-import*as O from'./objets.js?v=4c9eae96';
-import*as V from'./vie.js?v=4c9eae96';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=bef1d4ea';
+import{interieur}from'./matieres.js?v=bef1d4ea';
+import*as O from'./objets.js?v=bef1d4ea';
+import*as V from'./vie.js?v=bef1d4ea';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -84,6 +84,7 @@ export function tabernacle(){
  /* tente : 30 × 10 × 10 coudées, 20 planches par côté ; entrée à l'est, en x = 0 */
  const Ht=10*C,hw=5*C,pw=1.5*C;interieur('tente',()=>{const o=M.or(),ag=M.argent();for(let i=0;i<20;i++)for(const s of[-1,1]){const x=-(i+.5)*pw;l.boite(o,pw-.01,Ht-.13,.1,x,.17,s*(hw+.05),0,true,.012,1);for(const q of[-1,1]){l.boite(ag,pw/2-.02,.17,.24,x+q*pw/4,0,s*(hw+.05),0,false,.014,1);l.boite(ag,pw/2-.09,.03,.2,x+q*pw/4,.165,s*(hw+.05),0,false,.008,1)}}
   for(let i=0;i<7;i++){const z=(i-3)*10*C/7;l.boite(o,.1,Ht-.13,10*C/7-.01,-30*C-.05,.17,z,0,true,.012,1);l.boite(ag,.24,.17,10*C/7-.04,-30*C-.05,0,z,0,false,.014,1)}
+  /* feuille d'or derrière les joints, puis planches d'angle, Exode 26.23 : aucun jour ne passe */l.boite(o,.02,Ht-.05,10*C+.1,-30*C-.075,.06,0,0,false,.002,1);for(const s of[-1,1])l.boite(o,30*C+.08,Ht-.05,.02,-15*C-.04,.06,s*(hw+.075),0,false,.002,1);for(const s of[-1,1]){l.boite(o,.14,Ht-.13,.14,-30*C-.05,.17,s*(hw+.05),0,true,.006,1);l.boite(ag,.24,.168,.24,-30*C-.06,0,s*(hw+.06),0,false,.014,1)}
   for(let i=0;i<4;i++){const z=(i-1.5)*2.6*C;l.tour(o,[[.1,.14],[.12,.17],[.095,.2],[.088,.3],[.084,Ht-.6],[.1,Ht-.55],[.085,Ht-.5],[.09,Ht-.42],[.15,Ht-.27],[.155,Ht-.24],[.1,Ht-.22],[0,Ht-.21]],-20*C+.2,0,z,40,(a,y)=>y>.3&&y<Ht-.6?1+.03*Math.cos(a*14):y>Ht-.5?1+.06*Math.cos(a*8):1);l.tour(ag,[[.2,0],[.2,.05],[.16,.07],[.17,.12],[.12,.14],[0,.145]],-20*C+.2,0,z,32);l.pilier(.1,Ht,-20*C+.2,0,z)}
   /* voile, écarté au milieu pour la visite */l.barre(o,[-20*C,Ht-.16,-hw],[-20*C,Ht-.16,hw],.022,14);for(const s of[-1,1])l.dur(()=>l.tenture(M.voile(),hw-.5,Ht-.2,-20*C,.03,s*(hw+.44)/2,PI/2,5.5,.055,5+s,6));
   /* plafond de l'étoffe intérieure, tendue sur les planches */for(let i=0;i<10;i++){const x=-(i+.5)*3*C,ge=new T.PlaneGeometry(3*C,10*C+.1,seg(12,4),seg(26,8)),p=ge.attributes.position;for(let j=0;j<p.count;j++)p.setZ(j,.075*Math.cos(p.getY(j)/hw*PI/2)+.02*Math.sin(p.getX(j)*2.3*PI/C/3));ge.computeVertexNormals();k.pose(M.voile(),ge,[x,Ht+.02,0,PI/2],3*C,10*C)}
