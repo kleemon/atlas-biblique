@@ -1,10 +1,10 @@
 /* Programmes d'affichage des personnages vus de près : peau, œil, poil, étoffe. Appelé par matieres.js pour les matières qui portent « hum ». */
 const CLIGNE=`float cligne(float ph,float t){float P=3.1+ph*2.3,q=t/P+ph*7.,f=fract(q)*P,k=fract(sin(floor(q)*12.9+ph*57.)*437.5),a=smoothstep(0.,.075,f)*(1.-smoothstep(.12,.27,f));f-=.34;/* parfois deux fois de suite */return max(a,k>.78?smoothstep(0.,.07,f)*(1.-smoothstep(.1,.24,f)):0.);}
 `;
-/* expressions du visage et doigts : v = vie. Sourire léger et passager, sourcils qui ponctuent, bouche qui articule quand la personne parle ; les doigts se replient l'un après l'autre */
+/* expressions du visage et doigts : v = vie. Visage au repos par défaut ; sourcils et bouche ne bougent qu'à peine quand la personne parle ; les doigts se replient l'un après l'autre */
 const EXPR=`attribute vec3 ex1,ex2,ex3;
-vec3 expr(vec4 v,float y,float t){float ph=v.x*6.2832,pa=v.w<-1.5?0.:max(-v.w,0.),h1=fract(v.x*41.7),l=smoothstep(.25,.9,sin(t*.31+ph*3.));if(y>1.36){float sy=max(0.,sin(t*8.3+ph)*.55+sin(t*12.7+ph*2.)*.30+sin(t*5.1)*.35)*smoothstep(-.5,.1,sin(t*1.7+ph*5.));
- return ex1*(.10+.22*h1+.30*l*(1.-pa)+pa*.18*sin(t*3.1+ph))+ex2*(pa*(.04+.44*sy)+.02*smoothstep(.6,1.,sin(t*.23+ph*7.)))+ex3*(.12*sin(t*.37+ph*4.)+.45*smoothstep(.75,1.,sin(t*.53+ph*6.))+pa*.45*smoothstep(.1,.9,sin(t*1.9+ph*2.)));}
+vec3 expr(vec4 v,float y,float t){float ph=v.x*6.2832,pa=v.w<-1.5?0.:max(-v.w,0.),l=smoothstep(.25,.9,sin(t*.31+ph*3.));if(y>1.36){float sy=max(0.,sin(t*8.3+ph)*.55+sin(t*12.7+ph*2.)*.30+sin(t*5.1)*.35)*smoothstep(-.5,.1,sin(t*1.7+ph*5.));
+ /* au repos, le visage garde la forme calée sur les planches */return ex1*.05*l*(1.-pa)+ex2*pa*(.01+.17*sy)+ex3*(.06*smoothstep(.75,1.,sin(t*.53+ph*6.))+pa*.14*smoothstep(.1,.9,sin(t*1.9+ph*2.)));}
  float k=.35+.65*pa,c=.22*sin(t*.47+ph)+.10*sin(t*1.1+ph*3.);return ex1*(c+k*.45*sin(t*(.7+pa*1.6)+ph))+ex2*(c+k*.4*sin(t*(.6+pa*1.3)+ph+1.9))+ex3*(c+k*.5*sin(t*(.7+pa*1.6)+ph-.8));}
 `;
 const rep=(s,a,b)=>{if(!s.includes(a))throw Error('repère absent : '+a);return s.replace(a,b)};
