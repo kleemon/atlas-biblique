@@ -18,7 +18,7 @@ function plafond(q,p,W,z,fin){const ce=M.cedre();q.boite(ce,p,.1,W,0,H+.78,z,0,f
 function linteau(l,L,z,s,fin,dy=0){const m=M.blanc();l.boite(m,L,.62,.86,0,H,z,0,false,.02,1);l.dans([0,H+.62-dy,z,0,s>0?0:PI,0],()=>{l.boite(M.enduit(),L-.004,.5,.7,0,0,-.04,0,false,.02,.98);corniche(l,m,L-.004,.45,.18,.62,fin)})}
 /* couverture jetée sur les jambes : elle suit le corps, retombe et fait des plis */
 /* malade étendu : tête vers -z */
-const couche=(l,n,o)=>{l.boite(M.paille(),.8,.05,1.95,0,0,0,0,false,.015,.9+.2*l.r());l.boite(o.drap||M.tissage(),.5,.1,.3,0,.05,-.78,0,false,.045);l.dans([0,.15,.86,-PI/2,0,0],()=>personne(l,n.replace('homme','couche'),0,0,0,0,o));/* à portée de main */if(!n.endsWith('~')){const k=(o.manteau||0)%3;V.bol(l,.58,0,-.62+k*.1);if(k!==1)l.tour(M.argile(),[[0,0],[.07,0],[.11,.08],[.115,.16],[.07,.25],[.045,.28],[.06,.32],[.045,.32]],.66,0,-.86,20);if(k)V.sandales(l,-.55,0,.7+k*.1,.4*k);else V.plat(l,.6,0,-.25,.8)}};
+const couche=(l,n,o)=>{l.boite(M.paille(),.8,.05,1.95,0,0,0,0,false,.015,.9+.2*l.r());l.boite(M.toileV(),.5,.1,.3,0,.05,-.78,0,false,.045);l.dans([0,.15,.86,-PI/2,0,0],()=>personne(l,n.replace('homme','couche'),0,0,0,0,o));/* à portée de main */if(!n.endsWith('~')){const k=(o.manteau||0)%3;V.bol(l,.58,0,-.62+k*.1);if(k!==1)l.tour(M.argile(),[[0,0],[.07,0],[.11,.08],[.115,.16],[.07,.25],[.045,.28],[.06,.32],[.045,.32]],.66,0,-.86,20);if(k)V.sandales(l,-.55,0,.7+k*.1,.4*k);else V.plat(l,.6,0,-.25,.8)}};
 const bequille=(l,x,z)=>{l.barre(M.perche(),[x,0,z+.12],[x*.93,1.22,z],.02,8);l.barre(M.perche(),[x*.93-.1,1.23,z],[x*.93+.1,1.23,z],.022,7)};
 export function bethesda(){
  const g=new T.Group,l=new Lot,k=new Lot,r=relief(37,6),r2=relief(29,5),al=alea(9),fin=Q.g>.7;
