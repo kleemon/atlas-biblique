@@ -1,14 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=f5620e06';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=f5620e06';
-import{Rayons}from'./rayons.js?v=f5620e06';
-import{Foule}from'./foule.js?v=f5620e06';import{animeTout}from'./anime.js?v=f5620e06';import{vivants}from'./outils.js?v=f5620e06';
-import{T,M}from'./outils.js?v=f5620e06';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=f5620e06';
-import{SCENES}from'./scenes.js?v=f5620e06';
-import{DETAILS}from'./details.js?v=f5620e06';
-import{RECITS}from'./recits.js?v=f5620e06';
-import{Murs,Marcheur}from'./visite.js?v=f5620e06';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=24db7f69';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=24db7f69';
+import{Rayons}from'./rayons.js?v=24db7f69';
+import{Foule}from'./foule.js?v=24db7f69';import{animeTout}from'./anime.js?v=24db7f69';import{vivants}from'./outils.js?v=24db7f69';
+import{T,M}from'./outils.js?v=24db7f69';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=24db7f69';
+import{SCENES}from'./scenes.js?v=24db7f69';
+import{DETAILS}from'./details.js?v=24db7f69';
+import{RECITS}from'./recits.js?v=24db7f69';
+import*as SONS from'./sons.js?v=24db7f69';
+import{Murs,Marcheur}from'./visite.js?v=24db7f69';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -48,7 +49,7 @@ void main(){vec3 r=normalize(d);float y=r.y;vec3 c;if(n>.5){/* ciel d'orage */ve
  Soleil=new T.DirectionalLight(0xffffff,3);Soleil.castShadow=true;Soleil.shadow.bias=-.00025;Amb=new T.HemisphereLight(0xffffff,0x888888,.5);Sc.add(Dome,Soleil,Soleil.target,Amb);
  try{choix=localStorage.getItem('atlas3d-detail')||'auto'}catch(e){}if(choix!=='auto'&&!NIVEAUX[choix])choix='auto';niveau(choix==='auto'?devine():choix);
  new ResizeObserver(taille).observe(boite);
- $('#t-cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='vue'){pt=null;vers(ouvert&&S.vueO||S.vue);panneau()}if(a==='ouvre')ouvrir(!ouvert,true);if(a==='noms'){noms=!noms;cmd();sale=true}if(a==='roule')roule(roul>.5?0:1);if(a==='pied')W?sort():marche();if(a==='recit')recit();if(a==='plein')pleinEcran()});brancheRecit();
+ $('#t-cmd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;if(a==='vue'){pt=null;vers(ouvert&&S.vueO||S.vue);panneau()}if(a==='ouvre')ouvrir(!ouvert,true);if(a==='noms'){noms=!noms;cmd();sale=true}if(a==='roule')roule(roul>.5?0:1);if(a==='pied')W?sort():marche();if(a==='recit')recit();if(a==='plein')pleinEcran();if(a==='son')son()});brancheRecit();
  $('#t-cmd').addEventListener('change',e=>{if(e.target.id!=='t-det')return;choix=e.target.value;try{localStorage.setItem('atlas3d-detail',choix)}catch(e){}change(choix==='auto'?devine():choix)});
  rep.addEventListener('click',e=>{const b=e.target.closest('button');if(b)point(+b.dataset.k)});$('#t-nom').addEventListener('click',e=>{if(e.target.closest('button')&&nomPres>=0){pt=nomPres;panneau();P.montre?.()}});
  brancheExp();
@@ -89,7 +90,7 @@ export async function entre(p,id){
   rep.innerHTML=S.pts.map((q,k)=>`<button data-k="${k}" aria-label="${P.esc(q.n)}"><i>${k+1}</i><span>${P.esc(q.n)}</span></button>`).join('');att.hidden=true;$('#t-cmd').hidden=false;Or.maxDistance=S.max;Or.minDistance=.25;lents=img=0;panneau()}
  else{tete();panneau()}
  cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle()}
-export function quitte(){if(boite){finPlein();ferme()}actif=false;tour++;cancelAnimationFrame(raf);raf=0;if(document.pointerLockElement)document.exitPointerLock();if(boite)boite.hidden=true}
+export function quitte(){SONS.quitte();if(boite){finPlein();ferme()}actif=false;tour++;cancelAnimationFrame(raf);raf=0;if(document.pointerLockElement)document.exitPointerLock();if(boite)boite.hidden=true}
 export function relit(){if(actif)panneau()}
 
 /* ---------- caméra ---------- */
@@ -102,10 +103,13 @@ function ouvrir(o,bougeVue){ouvert=o;if(X.couvre)X.couvre.visible=!o;if(X.foule)
 function roule(k,net){if(!X.roule)return;const a=roul,t0=performance.now();roul=k;const fin=()=>{if(X.bl){X.bl.m.setPosition(-1.62*k,.77,.27);Mu=new Murs(X.murs);if(W)W.murs=Mu}};if(P.doux||net){bouge=null;X.roule(k);fin();R.shadowMap.needsUpdate=sale=true}else bouge=t=>{const u=Math.min(1,(t-t0)/2200),e=u*u*(3-2*u);X.roule(a+(k-a)*e);R.shadowMap.needsUpdate=true;sale=true;if(u>=1){bouge=null;fin()}};cmd();boucle()}
 function point(k){const q=S.pts[k];if(G)finRecit(true);ferme();pt=k;if(W){debout(q);panneau();P.montre?.();return}if(q.dans&&!ouvert&&X.couvre)ouvrir(true);if(q.ferme&&ouvert)ouvrir(false);vers(q.vue);panneau();P.montre?.()}
 
+/* son : coupé à l'ouverture, allumé par le bouton ou la touche M */
+function son(){if(!X||!SONS.audible(S.id,X,S.visite))return;SONS.bascule();cmd();boucle()}
+
 /* ---------- visite à pied ---------- */
 function debout(q){const[x,z,y]=q.pied,p=q.mob&&X.pierre?X.pierre.position.toArray():q.p,dx=p[0]-x,dz=p[2]-z,h=(y??X.sol(x,z)+.6);W.pose(x,z,Math.atan2(-dx,-dz),h);W.tan=Math.max(-.55,Math.min(.3,Math.atan2(Math.min(p[1],W.y+4.5)-.35-(W.y+W.oeil),Math.hypot(dx,dz))));W.camera();sale=true;suit(true);boucle()}
 function suit(force){/* les ombres fines suivent le visiteur */if(!ombreC||force||Math.hypot(W.x-ombreC[0],W.z-ombreC[1])>9)ombre(W.x,W.z,S.id==='tombe'?21:S.pres||(Q.lod?30:36),W.y)}
-function marche(){if(!Mu||W)return;if(G)finRecit(true);if(ouvert)ouvrir(false);vol=null;pt=null;Or.enabled=false;W=new Marcheur(Ca,R.domElement,Mu,X.sol,X.lim);W.reveil=()=>boucle();W.clic=(e,pris)=>explique(e,pris);ferme();W.t0=performance.now();const v=S.visite;W.pose(v[0],v[1],v[2],(v[3]??X.sol(v[0],v[1]))+.6);suit(true);const t=tactile();$('#t-joy').hidden=!t;const a=$('#t-aide');a.textContent=plein?t?'Manette à gauche pour marcher. Glissez ailleurs pour regarder. Placez la mire sur un élément et touchez l\'écran pour savoir ce que c\'est.':'Flèches ou Z Q S D pour marcher, Maj pour aller plus vite. Placez la mire sur un élément et cliquez pour savoir ce que c\'est. Échap pour quitter.':t?'Manette à gauche pour marcher. Glissez ailleurs pour regarder. Touchez un élément pour savoir ce que c\'est.':'Flèches ou Z Q S D pour marcher, Maj pour aller plus vite. Cliquez sur un élément pour savoir ce que c\'est, ailleurs pour regarder à la souris (Échap la libère).';a.hidden=false;clearTimeout(tA);tA=setTimeout(()=>{a.hidden=true},9000);boite.classList.add('pied');mire();cmd();panneau();taille();R.domElement.focus?.();boucle()}
+function marche(){if(!Mu||W)return;if(G)finRecit(true);if(ouvert)ouvrir(false);vol=null;pt=null;Or.enabled=false;W=new Marcheur(Ca,R.domElement,Mu,X.sol,X.lim);W.reveil=()=>boucle();W.clic=(e,pris)=>explique(e,pris);ferme();W.t0=performance.now();const v=S.visite;W.pose(v[0],v[1],v[2],(v[3]??X.sol(v[0],v[1]))+.6);suit(true);const t=tactile();$('#t-joy').hidden=!t;const a=$('#t-aide');a.textContent=plein?t?'Manette à gauche pour marcher. Glissez ailleurs pour regarder. Placez la mire sur un élément et touchez l\'écran pour savoir ce que c\'est.':'Flèches ou Z Q S D pour marcher, Maj pour aller plus vite. Placez la mire sur un élément et cliquez pour savoir ce que c\'est. M pour le son, Échap pour quitter.':t?'Manette à gauche pour marcher. Glissez ailleurs pour regarder. Touchez un élément pour savoir ce que c\'est.':'Flèches ou Z Q S D pour marcher, Maj pour aller plus vite. Cliquez sur un élément pour savoir ce que c\'est, ailleurs pour regarder à la souris (Échap la libère).';a.hidden=false;clearTimeout(tA);tA=setTimeout(()=>{a.hidden=true},9000);boite.classList.add('pied');mire();cmd();panneau();taille();R.domElement.focus?.();boucle()}
 function sort(){if(!W)return;ferme();sur(null);pins.innerHTML='';pinE=[];W.fin();W=null;mire();Or.enabled=true;boite.classList.remove('pied');$('#t-joy').hidden=$('#t-aide').hidden=$('#t-nom').hidden=true;nomPres=-1;pt=null;Ca.rotation.set(0,0,0);large();cmd();panneau();taille();place(S.vue);boucle()}
 /* nom et explication du repère proche */
 const dansZone=(x,y,z)=>(X.zones||[]).some(q=>!q.clair&&x>q.a[0]&&x<q.b[0]&&y>q.a[1]-.5&&y<q.b[1]&&z>q.a[2]&&z<q.b[2]);
@@ -174,7 +178,7 @@ function branchePlein(){for(const n of['fullscreenchange','webkitfullscreenchang
  document.addEventListener('pointerlockerror',()=>{const f=refus;refus=null;f?.()});
  boite.addEventListener('wheel',e=>{if(ex&&W&&(plein||document.pointerLockElement)&&!e.target.closest('#t-exp'))$('#t-exp').scrollTop+=e.deltaY},{passive:true});
  addEventListener('keydown',e=>{if(!actif||!X||e.repeat||e.ctrlKey||e.metaKey||e.altKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||document.querySelector('dialog[open]'))return;
-  if(e.code==='KeyF')pleinEcran();else if(W&&(plein||document.pointerLockElement)){if(e.code==='KeyE'||e.code==='Enter')parMire(null,true);else if(e.key.toLowerCase()==='l'&&ex?.r)P.lire(P.glob(ex.r[0],ex.r[1],ex.r[2]))}})}
+  if(e.code==='KeyF')pleinEcran();else if(e.key.toLowerCase()==='m')son();else if(W&&(plein||document.pointerLockElement)){if(e.code==='KeyE'||e.code==='Enter')parMire(null,true);else if(e.key.toLowerCase()==='l'&&ex?.r)P.lire(P.glob(ex.r[0],ex.r[1],ex.r[2]))}})}
 /* un repère numéroté, présenté comme une explication */
 const FICHES=new WeakMap,fiche=k=>{const q=S.pts[k];let f=FICHES.get(q);if(!f)FICHES.set(q,f={n:q.n,q:q.t,r:q.r,k});return f};
 const dansMur=(o,p)=>{avant.set(...p).applyMatrix4(o.i);return Math.abs(avant.x)<o.x+.5&&Math.abs(avant.y)<o.y+.5&&Math.abs(avant.z)<o.z+.5};
@@ -216,11 +220,12 @@ function boucle(){if(raf||!actif)return;dernier=0;const f=t=>{raf=0;if(!actif)re
   if(W){if(W.rot)W.regarde(-W.rot*dt*1.7,0);if(W.avance(dt)){sale=true;suit();loin();if(!$('#t-aide').hidden&&t-W.t0>3500)$('#t-aide').hidden=true}proche();}
   else if(G)suitRecit(dt);
   else{if(vol){const u=Math.min(1,(t-vol.t0)/vol.d),e=u<0?0:u*u*u*(u*(6*u-15)+10);Ca.position.lerpVectors(vol.c0,vol.c,e);Or.target.lerpVectors(vol.t0v,vol.t,e);if(u>=1)vol=null;sale=true}Or.update();if(Ca.position.y<.35&&S.ciel!=='montagne'&&S.id!=='tombe'){Ca.position.y=.35;sale=true}}
+  if(SONS.allume()){const p=Ca.position,z=(X.zones||[]).find(q=>p.x>q.a[0]&&p.x<q.b[0]&&p.y>q.a[1]-.5&&p.y<q.b[1]&&p.z>q.a[2]&&p.z<q.b[2]);SONS.suit(dt,S.id,X,Ca,W,!!z&&!z.clair,!!z?.clair)}
   bouge?.(t);pupille(dt);const vite=sale;/* personnages */if(X.foule&&!P.doux&&(sale||t-tF>(Q.id==='leger'?50:33))){X.foule.avance((t-tF)/1000,Ca.position,!!(W||G));suitGens();tF=t;TEMPS.value=t/1000%1000;sale=true;if(W)for(const o of X.foule.L){/* on ne traverse pas quelqu'un */const a=W.x-o.x,c=W.z-o.z,k=Math.hypot(a,c);if(k<.5&&k>1e-3&&Math.abs(W.y-o.y)<1){const[x,z]=W.degage(o.x+a/k*.5,o.z+c/k*.5);W.x=x;W.z=z;W.tourne=true}}}/* flammes et eau : animées en continu, à cadence réduite quand rien d'autre ne bouge */if(Feux&&!P.doux&&(sale||t-taches>(Q.id==='leger'?90:33))){taches=t;TEMPS.value=t/1000%1000;X.L.forEach((l,i)=>{l.intensity=l.userData.i*(1+.05*Math.sin(t*.011+i*2)+.04*Math.sin(t*.023+i))});sale=true}
   if(sale)dessine();if(W)pastilles(t);if(W&&(plein||document.pointerLockElement===R.domElement))vise(t);if(vite&&brut)surveille(brut)};raf=requestAnimationFrame(f)}
 
 /* ---------- textes ---------- */
-function cmd(){const B=(a,t,p,c)=>`<button data-a="${a}"${c?` class="${c}"`:''}${p==null?'':` aria-pressed="${p}"`}>${t}</button>`,PE=B('plein',plein?'Quitter le plein écran':'Plein écran');$('#t-cmd').innerHTML=plein&&W?PE:(!W&&RECITS[S.id]?B('recit','Suivre le récit',null,'t-fort'):'')+(S.visite?B('pied',W?'Quitter la visite':'Visiter à pied',null,W||RECITS[S.id]?'':'t-fort'):'')+(W?'':B('vue','Vue d\'ensemble')+(S.ouvre?B('ouvre',S.ouvre[ouvert?1:0],ouvert):''))+PE+(S.roule?B('roule',S.roule[roul>.5?0:1]):'')+(W?'':B('noms','Repères',noms)+`<label id="t-dl">Détail <select id="t-det"><option value="auto" ${choix==='auto'?'selected':''}>Auto (${NIVEAUX[Q.id].n.toLowerCase()})</option>${Object.entries(NIVEAUX).map(([k,v])=>`<option value="${k}" ${choix===k?'selected':''}>${v.n}</option>`).join('')}</select></label>`)}
+function cmd(){const B=(a,t,p,c)=>`<button data-a="${a}"${c?` class="${c}"`:''}${p==null?'':` aria-pressed="${p}"`}>${t}</button>`,PE=(X&&SONS.audible(S.id,X,S.visite)?B('son','Son',SONS.allume()):'')+B('plein',plein?'Quitter le plein écran':'Plein écran');$('#t-cmd').innerHTML=plein&&W?PE:(!W&&RECITS[S.id]?B('recit','Suivre le récit',null,'t-fort'):'')+(S.visite?B('pied',W?'Quitter la visite':'Visiter à pied',null,W||RECITS[S.id]?'':'t-fort'):'')+(W?'':B('vue','Vue d\'ensemble')+(S.ouvre?B('ouvre',S.ouvre[ouvert?1:0],ouvert):''))+PE+(S.roule?B('roule',S.roule[roul>.5?0:1]):'')+(W?'':B('noms','Repères',noms)+`<label id="t-dl">Détail <select id="t-det"><option value="auto" ${choix==='auto'?'selected':''}>Auto (${NIVEAUX[Q.id].n.toLowerCase()})</option>${Object.entries(NIVEAUX).map(([k,v])=>`<option value="${k}" ${choix===k?'selected':''}>${v.n}</option>`).join('')}</select></label>`)}
 function tete(){$('#tete').innerHTML=`<div class="rang"><select id="s3" aria-label="Choisir un modèle en 3D">${['Lieux','Objets'].map(g=>`<optgroup label="${g}">${SCENES.filter(s=>s.g===g).map(s=>`<option value="${s.id}" ${s===S?'selected':''}>${P.esc(s.n)}</option>`).join('')}</optgroup>`).join('')}</select></div><h2 style="margin-top:10px">${P.esc(S.n)}</h2><p class="note">${P.esc(S.s)}</p>`}
 async function versets(q,k){if(!q.r)return;const el=()=>pt===k&&$('#t-vs');const[b,c,a,z]=q.r,L=[];try{for(let i=a;i<=z;i++)L.push(P.dit(P.glob(b,c,i)));const T0=await Promise.all(L);if(!el())return;el().innerHTML=T0.map((x,i)=>`<p class="v"><span class="nv">${a+i+1}</span>${P.esc(P.brut(x.t))}</p>`).join('')}catch(e){if(el())el().innerHTML='<p class="note">Le texte n\'a pas pu être chargé.</p>'}}
 function panneau(){const e=P.esc,y=$('#corps').scrollTop,L=SCENES.filter(s=>s!==S),aide=W?'Vous visitez à pied. Touchez un nom de la liste pour vous y rendre directement.'+(DETAILS[S.id]?' Touchez un élément du décor pour savoir ce que c\'est et à quoi il sert.':''):'Glissez pour tourner, molette ou deux doigts pour zoomer. Touchez un repère pour vous en approcher.'+(DETAILS[S.id]?' Touchez aussi un élément du décor : son nom et son usage s\'affichent.':'')+(S.visite?' Pour y entrer, choisissez « Visiter à pied ».':'');
