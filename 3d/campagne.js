@@ -1,6 +1,6 @@
 /* La campagne autour d'un village : parcelles irrégulières, blé, labours, vignes, oliviers, murets de pierres ramassées dans les champs, chemins, arbres isolés et maisons éloignées. */
-import{T,M,Q,relief,pente,mele,alea}from'./outils.js?v=4a6e1893';
-import{MAILLES}from'./matieres.js?v=4a6e1893';
+import{T,M,Q,relief,pente,mele,alea}from'./outils.js?v=f5620e06';
+import{MAILLES}from'./matieres.js?v=f5620e06';
 const PI=Math.PI;
 /* touffe de blé d'un mètre de côté : des tiges plates et un épi penché, 4 triangles par tige */
 function ble(){if(MAILLES.has('ble'))return;const r=alea(77),P=[],N=[],I=[];for(let i=0;i<46;i++){const x=r()-.5,z=r()-.5,a=r()*PI*2,h=.72+.22*r(),p=(r()-.5)*.3,q=(r()-.5)*.3,c=Math.cos(a),s=Math.sin(a),o=P.length/3;for(const[t,w]of[[0,.006],[.74,.006],[.8,.02],[1,.006]])for(const e of[-1,1]){P.push(x+p*t*t+c*w*e,h*t,z+q*t*t+s*w*e);N.push(-s*.5,.8,c*.5)}for(const j of[0,2,4])I.push(o+j,o+j+1,o+j+2,o+j+1,o+j+3,o+j+2)}MAILLES.set('ble',{pos:new Float32Array(P),nor:new Float32Array(N),idx:new Uint32Array(I)})}

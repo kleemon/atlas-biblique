@@ -48,4 +48,5 @@
 /* plein écran */
 #trois.plein{position:fixed;inset:0;width:100%;height:100%;z-index:1000}#trois.plein.pied #t-nom,#t-exp .cl{display:none}#trois.pris #t-exp .cl{display:block;margin-top:10px;font-size:15px;color:#c5d6dc}#trois.pris canvas{cursor:none}#trois.pris #t-exp button{display:none}
 #t-pin button.r{background:#fff;border-color:#17495b;color:#132a33}#trois.plein.pied #t-cmd{justify-content:flex-end}#trois.pris.plein #t-cmd{visibility:hidden}
+/* à la souris, un clic au centre va toujours au décor, jamais à une pastille */@media(hover:hover) and (pointer:fine){#trois.plein.pied #t-pin button{pointer-events:none}#trois.plein.pied:not(.pris)::after{content:"Cliquez pour regarder avec la souris";position:absolute;left:50%;bottom:84px;transform:translateX(-50%);padding:8px 14px;border-radius:6px;background:#0f3949e6;color:#fff;font:700 17px/1.2 "Alegreya Sans",sans-serif;white-space:nowrap;pointer-events:none;z-index:2}}
 @media(max-width:640px){#trois.plein.pied #t-exp{max-height:calc(50% - 90px)}}
