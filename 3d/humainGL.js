@@ -4,7 +4,7 @@ const CLIGNE=`float cligne(float ph,float t){float P=3.1+ph*2.3,q=t/P+ph*7.,f=fr
 /* expressions du visage et doigts : v = vie. Visage au repos par défaut ; sourcils et bouche ne bougent qu'à peine quand la personne parle ; les doigts se replient l'un après l'autre */
 const EXPR=`attribute vec3 ex1,ex2,ex3;
 vec3 expr(vec4 v,float y,float t){float ph=v.x*6.2832,pa=v.w<-1.5?0.:max(-v.w,0.),l=smoothstep(.25,.9,sin(t*.31+ph*3.));if(y>1.36){float sy=max(0.,sin(t*8.3+ph)*.55+sin(t*12.7+ph*2.)*.30+sin(t*5.1)*.35)*smoothstep(-.5,.1,sin(t*1.7+ph*5.));
- /* au repos, le visage garde la forme calée sur les planches */return ex1*.05*l*(1.-pa)+ex2*pa*(.01+.17*sy)+ex3*(.06*smoothstep(.75,1.,sin(t*.53+ph*6.))+pa*.14*smoothstep(.1,.9,sin(t*1.9+ph*2.)));}
+ /* au repos, le visage garde la forme calée sur les planches */return ex1*.05*l*(1.-pa)+ex2*pa*.15*sy+ex3*(.06*smoothstep(.75,1.,sin(t*.53+ph*6.))+pa*.14*smoothstep(.1,.9,sin(t*1.9+ph*2.)));}
  float k=.35+.65*pa,c=.22*sin(t*.47+ph)+.10*sin(t*1.1+ph*3.);return ex1*(c+k*.45*sin(t*(.7+pa*1.6)+ph))+ex2*(c+k*.4*sin(t*(.6+pa*1.3)+ph+1.9))+ex3*(c+k*.5*sin(t*(.7+pa*1.6)+ph-.8));}
 `;
 const rep=(s,a,b)=>{if(!s.includes(a))throw Error('repère absent : '+a);return s.replace(a,b)};
