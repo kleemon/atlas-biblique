@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=71bee520';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=71bee520';
-import{herode}from'./herode.js?v=71bee520';
-import{capernaum}from'./capernaum.js?v=71bee520';
-import{bethesda}from'./bethesda.js?v=71bee520';
-import{navire}from'./navire.js?v=71bee520';
-import*as O from'./objets.js?v=71bee520';
+import{C}from'./outils.js?v=3b01a638';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=3b01a638';
+import{herode}from'./herode.js?v=3b01a638';
+import{capernaum}from'./capernaum.js?v=3b01a638';
+import{bethesda}from'./bethesda.js?v=3b01a638';
+import{navire}from'./navire.js?v=3b01a638';
+import*as O from'./objets.js?v=3b01a638';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -95,7 +95,7 @@ export const SCENES=[
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
  /* portiques : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
-{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["couche","poule","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
+{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["couche","poule","ancien","homme","tireur","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
  t:'Un village de maisons basses en basalte noir, au bord du lac de Galilée. Jésus s\'y est installé au début de son activité, et Matthieu l\'appelle « sa ville ».',
  d:[['Barque','8,20 × 2,30 m','bord à 1,30 m'],['Grande pièce','environ 7 m de côté','maison dite de Pierre'],['Synagogue','environ 24 × 18 m','mur de basalte daté du Ier siècle'],['Village','1 000 à 1 500 habitants','le long du rivage']],

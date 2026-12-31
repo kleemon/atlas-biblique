@@ -25,6 +25,8 @@ export const G={homme:{taille:1.72,asym:{nez:.0020,bouche:.0011,traits:{'eyes/l-
 G.repere={...G.homme,sculpte:0,traits:{'nose/nose-hump-incr':.55,'nose/nose-scale-vert-incr':.25,'nose/nose-point-down':.35,'nose/nose-width2-incr':.2,'eyebrows/eyebrows-trans-down':.35,'cheek/x-cheek-bones-incr':.45,'cheek/x-cheek-volume-decr':.35,'head/head-oval':.3,'mouth/mouth-scale-horiz-incr':.2,'mouth/mouth-angles-up':.35,'eyes/x-eye-bag-incr':.4,'eyes/x-eye-scale-decr':.12}};
 /* le même, une main à la ceinture : outils.js partage les hommes entre les deux poses */
 G.passant={...G.homme,graine:5,bras:{L:G.homme.bras.L,R:{cible:[-.105,1.05,.205],vers:[-1,-.4,-.2],main:[.85,.10,.45],paume:[.1,-.25,-1],doigts:[.38,.44,.5,.56],pouce:.3}}};
+/* celui qui retient une corde, une main au-dessus de l'autre (toit de Capernaüm) ; vu de loin seulement, humain.mjs affiche la place des deux prises */
+G.tireur={...G.homme,graine:7,bras:{L:{cible:[.040,1.03,.300],vers:[.8,-.9,-.3],main:[-.1,.2,.95],paume:[-.97,0,-.12],doigts:[1.15,1.15,1.15,1.1],pouce:.75},R:{cible:[-.040,1.21,.265],vers:[-.9,-.8,-.3],main:[.1,.2,.95],paume:[.97,0,-.12],doigts:[1.15,1.15,1.15,1.1],pouce:.75}}};
 /* homme étendu sur le dos : la nuque se plie sur le coussin, une main sur le ventre, les pieds tombent vers l'extérieur */
 G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angles-up':0,'cheek/x-cheek-volume-decr':.6,'eyes/x-eye-bag-incr':.7},
  bras:{L:{cible:[.315,.865,-.040],vers:[.7,0,-.35],main:[-.02,-1,.03],paume:[-.12,0,-1],doigts:.22,pouce:.1},R:{cible:[-.075,1.135,.172],vers:[-1,-.35,-1.3],main:[.93,-.30,-.12],paume:[-.05,-.12,-1],doigts:.24,pouce:.08}},
