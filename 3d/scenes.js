@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=4c9eae96';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=4c9eae96';
-import{herode}from'./herode.js?v=4c9eae96';
-import{capernaum}from'./capernaum.js?v=4c9eae96';
-import{bethesda}from'./bethesda.js?v=4c9eae96';
-import{navire}from'./navire.js?v=4c9eae96';
-import*as O from'./objets.js?v=4c9eae96';
+import{C}from'./outils.js?v=e95e492d';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=e95e492d';
+import{herode}from'./herode.js?v=e95e492d';
+import{capernaum}from'./capernaum.js?v=e95e492d';
+import{bethesda}from'./bethesda.js?v=e95e492d';
+import{navire}from'./navire.js?v=e95e492d';
+import*as O from'./objets.js?v=e95e492d';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -54,7 +54,7 @@ export const SCENES=[
   {n:'Le lieu très saint',pied:[-26.4,3.5,9.9],p:v(-33,11.4,.6),vue:v(-29.3,12.4,3.9,-34,10.6,-.6),dans:1,r:[40,14,36,37],t:'Il était vide : l\'arche avait disparu depuis la destruction du premier temple. Seul le grand prêtre y entrait, une fois par an. Deux voiles le fermaient ; ils sont entrouverts pour la visite.'},
   {n:'L\'angle sud-est',pied:[132,206],p:v(151,19,249),vue:v(205,14,300,150,2,240),r:[39,3,4,6],t:'Le mur dominait ici la vallée du Cédron. On y place souvent le « haut du temple » de la tentation de Jésus, sans certitude.'}],
  sait:'Les murs de l\'esplanade existent encore en partie, dont le Mur occidental. On a retrouvé l\'inscription de la balustrade, conservée à Istanbul, et des restes des accès du sud et de l\'ouest. Du sanctuaire lui-même, détruit en 70, il ne reste rien de reconnu. Sa description vient de Josèphe, qui l\'a vu, et de la Mishna, rédigée vers l\'an 200. Les deux ne s\'accordent pas toujours : l\'autel mesure 32 coudées dans la Mishna et 50 chez Josèphe.',
- sup:'Quand les textes se contredisent, le modèle suit la Mishna pour les cours, l\'autel et le sanctuaire, et Josèphe pour les portiques. Sont supposés : la place exacte du sanctuaire sur l\'esplanade, le nombre de portes latérales, les colonnes et les plaques d\'or de la façade, l\'épaisseur des murs des cours, la hauteur du portique royal, le dessin des chandeliers et des troncs, la forteresse Antonia, les maisons et le relief. Les six salles de la cour intérieure et les cellules autour du sanctuaire ne sont pas représentées.',
+ sup:'Quand les textes se contredisent, le modèle suit la Mishna pour les cours, l\'autel et le sanctuaire, et Josèphe pour les portiques. Sont supposés : la place exacte du sanctuaire sur l\'esplanade, le nombre de portes latérales, les colonnes et les plaques d\'or de la façade, l\'épaisseur des murs des cours, la hauteur et les tuiles du portique royal, le dessin des chandeliers et des troncs, la forteresse Antonia, les maisons et le relief. Les six salles de la cour intérieure et les cellules autour du sanctuaire ne sont pas représentées.',
  src:[['Mishna, traité Middot, chapitres 2 à 5, Sefaria','https://www.sefaria.org/Mishnah_Middot.2'],['Flavius Josèphe, La Guerre des Juifs 5.5, Sefaria','https://www.sefaria.org/The_War_of_the_Jews.5.5'],['Flavius Josèphe, Antiquités juives 15.11, Sefaria','https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11'],['The Temple Mount in the Herodian Period, Biblical Archaeology Society','https://www.biblicalarchaeology.org/daily/biblical-sites-places/temple-at-jerusalem/the-temple-mount-in-the-herodian-period/'],['Temple Warning inscription, Wikipédia (en anglais)','https://en.wikipedia.org/wiki/Temple_Warning_inscription']]},
 {id:'arche-de-noe',pnj:1,yeux:1.7,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier"],visite:[15.6,31,0.08],g:'Lieux',n:'L\'arche de Noé',s:'Sur les montagnes d\'Ararat',slug:'ararat',ciel:'montagne',fait:noe,ouvre:['Ouvrir le côté','Refermer le côté'],
  vue:v(98,24,112,6,9,0),vueO:v(26,22,60,4,5,0),max:480,
@@ -109,7 +109,7 @@ export const SCENES=[
  {n:'Le toit',pied:[10.1,3.45,3.3],p:v(7.4,3.4,3.4),vue:v(12.6,7.4,9,7.3,3,3.4),ferme:1,r:[40,1,3,3],t:'Un escalier de pierre monte de la cour. Des poutres et des roseaux portent une couche de terre battue : on peut y creuser un trou, puis le reboucher.'},
  {n:'La synagogue',pied:[1.6,-31.6,.56],p:v(0,1.6,-40.5),vue:v(5.5,4.6,-30.4,-.6,1.2,-42),dans:1,r:[40,0,20,21],t:'Jésus enseigne ici le jour du sabbat. Jean y situe aussi le discours sur le pain de vie (Jean 6.59).'}],
  sait:'Les fouilles ont dégagé des maisons de basalte autour de cours, des fours, des moulins, des pressoirs et des hameçons. Un mur de basalte daté du Ier siècle se trouve sous la synagogue de calcaire que l\'on visite aujourd\'hui. La coque de la barque est conservée au musée de Ginosar.',
- sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, les restes d\'enduit, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
+ sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, l\'enduit de terre, les abris sur les toits, les cultures autour du village, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
  src:[['Simon Peter in Capernaum, Brigham Young University','https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village'],['La barque de Galilée, Wikipédia (en)','https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat'],['Capernaum, Wikipédia (en)','https://en.wikipedia.org/wiki/Capernaum'],['La synagogue de Capernaüm, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/synagogue-where-jesus-preached-found-at-capernaum/']]},
 {id:'bateau-de-paul',besoin:["homme","ancien","femme","homme~","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
  vue:v(-30,13,33,-1,3.2,0),vueO:v(-9,17,17,0,-1,0),max:230,
