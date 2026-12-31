@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=bef1d4ea';
-import{MOY,TAILLES}from'./t/moyennes.js?v=bef1d4ea';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=bef1d4ea';
-import{humain}from'./humainGL.js?v=bef1d4ea';
-import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=bef1d4ea';
+import*as T from'../lib/three/three.min.js?v=4314bf56';
+import{MOY,TAILLES}from'./t/moyennes.js?v=4314bf56';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=4314bf56';
+import{humain}from'./humainGL.js?v=4314bf56';
+import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=4314bf56';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -75,7 +75,7 @@ float al=1.-exp(-de*1.5/max(c,.25));al=mix(al,1.,F);diffuseColor.rgb=mix(diffuse
  #ifdef DOUBLE_SIDED
  gM*=faceDirection;
  #endif
- vec3 En,Er;wL=lumE(vMo,gM,nM,rM,En,Er);if(wL>0.){irradiance*=1.-wL;iblIrradiance=mix(iblIrradiance,mix(En,vec3(dot(En,vec3(.3,.6,.1)))*vec3(1.1,1.,.82),.55*uS)*PI,wL);if(uCu>.5)radiance*=1.-wL;else{
+ vec3 En,Er;wL=lumE(vMo,gM,nM,rM,En,Er);if(wL>0.){if(uCu<.5){float le=dot(En,vec3(.3,.6,.1));En=mix(En,vec3(le),uNe*smoothstep(.25,.05,le));}irradiance*=1.-wL;iblIrradiance=mix(iblIrradiance,mix(En,vec3(dot(En,vec3(.3,.6,.1)))*vec3(1.1,1.,.82),.55*uS)*PI,wL);if(uCu>.5)radiance*=1.-wL;else{
  #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_PMREM)
  vec3 e0=getIBLIrradiance((viewMatrix*vec4(rM,0.)).xyz)/PI;vec3 q=clamp(Er/max(e0,vec3(1e-4)),0.,2.5);float lq=dot(q,vec3(.33));radiance*=mix(vec3(1.),mix(vec3(lq),q,.35*(1.-.8*uS)),wL);/* dans une salle d'or, la lumière renvoyée vire au rouge à chaque rebond : l'œil s'y habitue, on en retire une part */Er=mix(Er,vec3(dot(Er,vec3(.3,.6,.1)))*vec3(1.08,1.,.84),.75*uS*material.metalness);radiance=mix(radiance,Er,wL*smoothstep(.45,1.,material.roughness));
  #endif

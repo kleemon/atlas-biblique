@@ -1,5 +1,5 @@
 /* Lumière indirecte calculée à l'avance : pour chaque lieu, une ou plusieurs grilles de points où l'on a mesuré la lumière qui arrive de tous les côtés (ciel, soleil renvoyé par les murs, lampes). Mesure : 3d/fabrique/clarte.js. Lecture : le programme des matières, ci-dessous. */
-import*as T from'../lib/three/three.min.js?v=bef1d4ea';
+import*as T from'../lib/three/three.min.js?v=4314bf56';
 /* a, b : coins de la boîte ; n : nombre de points ; m : largeur du fondu au bord ; dans : boîte d'un intérieur, éteinte quand on enlève le toit ; 1 : salle d'or, 2 : autre */
 export const GRILLES={
  'temple-de-salomon':[{a:[-34,-3,-36],b:[66,20,36],n:[60,15,42],m:4},{a:[-14.1,2.4,-5.1],b:[14.7,17,5.1],n:[32,16,12],m:.5,dans:1}],
@@ -9,7 +9,7 @@ export const GRILLES={
  tabernacle:[{a:[-20,-1,-16],b:[36,8,16],n:[40,8,24],m:3},{a:[-13.6,0,-2.35],b:[-.1,4.6,2.35],n:[28,10,10],m:.3,dans:1}],
  'arche-de-noe':[{a:[-82,-3,-26],b:[82,20,34],n:[58,10,24],m:5},{a:[-67.4,0,-11.2],b:[67.4,14.5,11.2],n:[60,10,12],m:.4,dans:2}],
  tombe:[{a:[-14,-1,-1],b:[14,8,20],n:[28,8,22],m:2},{a:[-3.4,-.7,-5.2],b:[3.4,2.6,.35],n:[24,11,20],m:.25,dans:2}]};
-export const NV=3,U={uLt:{value:null},uLa:{value:[...Array(NV)].map(()=>new T.Vector4)},uLb:{value:[...Array(NV)].map(()=>new T.Vector4)},uLn:{value:[...Array(NV)].map(()=>new T.Vector4)},uLh:{value:new T.Vector3(1,1,1)},uLo:{value:0},uCu:{value:0}};
+export const NV=3,U={uLt:{value:null},uLa:{value:[...Array(NV)].map(()=>new T.Vector4)},uLb:{value:[...Array(NV)].map(()=>new T.Vector4)},uLn:{value:[...Array(NV)].map(()=>new T.Vector4)},uLh:{value:new T.Vector3(1,1,1)},uLo:{value:0},uCu:{value:0},/* part de la couleur retirée à la lumière indirecte dans l'ombre profonde : l'œil s'habitue à la teinte renvoyée par la pierre et le cèdre */uNe:{value:.5}};
 let vide=null,G=null;const rien=()=>vide||(vide=Object.assign(new T.Data3DTexture(new Uint16Array(4),1,1,1),{type:T.HalfFloatType,format:T.RGBAFormat,needsUpdate:true}));U.uLt.value=rien();
 /* toutes les grilles d'un lieu dans une seule texture en volume : rouge, vert, bleu l'un derrière l'autre */
 export function pose(L){const w=Math.max(...L.map(g=>g.n[0])),h=Math.max(...L.map(g=>g.n[1])),d=L.reduce((s,g)=>s+g.n[2]*3,0),D=new Uint16Array(w*h*d*4),t=new T.Data3DTexture(D,w,h,d);t.type=T.HalfFloatType;t.format=T.RGBAFormat;t.minFilter=t.magFilter=T.LinearFilter;t.unpackAlignment=8;let z=0;
@@ -23,7 +23,7 @@ export function clarteEn(p){if(!G||U.uLo.value)return null;let r=null;for(const 
 /* fichier : par point et par couleur, la moyenne sur 16 bits et la direction sur 3 octets */
 export async function allume(id,ver=''){eteint();if(!GRILLES[id])return false;try{const r=await fetch(new URL(`./l/${id}.bin`,import.meta.url).href+ver);if(!r.ok)return false;const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),n=new DataView(b).getUint32(0,true),L=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));let o=4+n;pose(L);L.forEach((g,i)=>{const N=g.n[0]*g.n[1]*g.n[2],V=new Float32Array(N*12),A=new Uint16Array(b.slice(o,o+N*6));o+=N*6;const B=new Int8Array(b,o,N*9);o+=N*9;for(let p=0;p<N;p++)for(let c=0;c<3;c++){const l=T.DataUtils.fromHalfFloat(A[c*N+p]);V[p*12+c*4]=l;for(let k=0;k<3;k++)V[p*12+c*4+1+k]=B[(c*3+k)*N+p]/127*l}remplit(i,V)});return true}catch(e){console.warn('lumière',e);return false}}
 /* lumE : lumière reçue par une surface tournée vers n, divisée par π. Reconstruction de Geomerics (« Reconstructing diffuse lighting from spherical harmonic data ») */
-export const GLSL=`precision highp sampler3D;uniform sampler3D uLt;uniform vec4 uLa[${NV}],uLb[${NV}],uLn[${NV}];uniform vec3 uLh;uniform float uLo,uCu;
+export const GLSL=`precision highp sampler3D;uniform sampler3D uLt;uniform vec4 uLa[${NV}],uLb[${NV}],uLn[${NV}];uniform vec3 uLh;uniform float uLo,uCu,uNe;
 /* plancher : dans une pièce fermée, l'œil distingue encore les formes ; pas pendant la mesure */
 float lumU(vec4 s,vec3 n){float r=max(s.x,uCu>.5?1e-5:.028),l=min(length(s.yzw)/r,.95);if(l<1e-3)return r;float q=clamp(.5+.5*dot(n,normalize(s.yzw)),0.,1.),p=1.+2.*l,a=(1.-l)/(1.+l);return r*(a+(1.-a)*(p+1.)*pow(q,p));}
 /* deux directions à la fois : la normale et le reflet. w : part de la grille */
