@@ -1,5 +1,5 @@
 /* Traces de vie : ce que des gens laissent autour d'eux dans une cour, une ruelle ou sur un rivage. Tout est posé, rien n'arrête le visiteur. */
-import{T,M,Q,TEMPS,alea,betail,mtx}from'./outils.js?v=df9f586d';import{MAILLES}from'./matieres.js?v=df9f586d';
+import{T,M,Q,TEMPS,alea,betail,mtx}from'./outils.js?v=a75b0711';import{MAILLES}from'./matieres.js?v=a75b0711';
 const PI=Math.PI;
 const brin=()=>{if(MAILLES.has('brin'))return;const g=new T.CylinderGeometry(.0022,.0028,1,4,3);g.deleteAttribute('uv');g.rotateZ(PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+.03*(.25-p.getX(i)**2));g.computeVertexNormals();MAILLES.set('brin',{pos:p.array,nor:g.attributes.normal.array,idx:g.index.array})};
 /* paille éparpillée, plus serrée au centre */

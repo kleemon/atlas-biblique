@@ -1,14 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=df9f586d';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=df9f586d';
-import{Rayons}from'./rayons.js?v=df9f586d';
-import{Foule}from'./foule.js?v=df9f586d';import{animeTout}from'./anime.js?v=df9f586d';import{vivants}from'./outils.js?v=df9f586d';
-import{T,M}from'./outils.js?v=df9f586d';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=df9f586d';
-import{SCENES}from'./scenes.js?v=df9f586d';
-import{DETAILS}from'./details.js?v=df9f586d';
-import{RECITS}from'./recits.js?v=df9f586d';
-import{Murs,Marcheur}from'./visite.js?v=df9f586d';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=a75b0711';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=a75b0711';
+import{Rayons}from'./rayons.js?v=a75b0711';
+import{Foule}from'./foule.js?v=a75b0711';import{animeTout}from'./anime.js?v=a75b0711';import{vivants}from'./outils.js?v=a75b0711';
+import{T,M}from'./outils.js?v=a75b0711';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=a75b0711';
+import{SCENES}from'./scenes.js?v=a75b0711';
+import{DETAILS}from'./details.js?v=a75b0711';
+import{RECITS}from'./recits.js?v=a75b0711';
+import{Murs,Marcheur}from'./visite.js?v=a75b0711';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -31,7 +31,7 @@ function devine(){const g=R.getContext(),x=g.getExtension('WEBGL_debug_renderer_
  if(/SwiftShader|llvmpipe|Software|Basic Render/i.test(n))return'leger';if(tactile()&&petit)return mem>=8&&co>=8||/Apple GPU/.test(n)&&(devicePixelRatio||1)>=3?'moyen':'leger';if(tactile())return'moyen';
  if(/RTX\s?(20[78]0|30[6-9]0|40[6-9]0|50[6-9]0|A\d000)|RX\s?(6[789]|7[789]|90)\d\d|M\d+ (Max|Ultra)/i.test(n))return'ultra';if(/RTX|GTX\s?(10[678]|16)|RX\s?[56789]\d\d\d?|Quadro|Arc\(?|M\d+ Pro|Apple M\d/i.test(n))return'haut';return mem>=8&&co>=8&&!/Intel|Mali|Adreno|PowerVR/i.test(n)?'haut':'moyen'}
 function niveau(id){Object.assign(Q,NIVEAUX[id],{id,aniso:id==='leger'?2:id==='moyen'?6:R.capabilities.getMaxAnisotropy()});Q.o=Math.min(Q.o,R.capabilities.maxTextureSize);px=Math.min(devicePixelRatio||1,Q.px);Soleil.shadow.mapSize.set(Q.o,Q.o);Soleil.shadow.map?.dispose();Soleil.shadow.map=null;Co?.dispose();Co=null;
- if(Q.fx){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});Co=new EffectComposer(R,rt);Co.addPass(new RenderPass(Sc,Ca));Ao=new GTAOPass(Sc,Ca,4,4);Ao.updateGtaoMaterial({radius:.55,distanceExponent:1.4,thickness:1,scale:1.15,samples:Q.fx>1?20:12});Ao.blendIntensity=.95;animeTout(Ao.normalMaterial,TEMPS);Ao.setSceneClipBox(new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Co.addPass(Ao);Ra=new Rayons(Ca,Q.fx>1?28:16);Ra.sol=Soleil;Ra.prof=()=>Ao.depthTexture;Co.addPass(Ra);Hl=new UnrealBloomPass(new T.Vector2(4,4),.05,.4,2.2);Co.addPass(Hl);Co.addPass(new OutputPass)}}
+ if(Q.fx){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});Co=new EffectComposer(R,rt);Co.addPass(new RenderPass(Sc,Ca));Ao=new GTAOPass(Sc,Ca,4,4);Ao.updateGtaoMaterial({radius:.55,distanceExponent:1.4,thickness:1,scale:1.15,samples:Q.fx>1?20:12});Ao.blendIntensity=.95;animeTout(Ao.normalMaterial,TEMPS);{const m=Ao.blendMaterial;m.uniforms.tN={value:Ao.normalRenderTarget.texture};m.fragmentShader=m.fragmentShader.replace('uniform float intensity;','uniform float intensity;uniform sampler2D tN;').replace('texel.rgb, intensity','texel.rgb, intensity*texture2D(tN,vUv).a')}Ao.setSceneClipBox(new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Co.addPass(Ao);Ra=new Rayons(Ca,Q.fx>1?28:16);Ra.sol=Soleil;Ra.prof=()=>Ao.depthTexture;Co.addPass(Ra);Hl=new UnrealBloomPass(new T.Vector2(4,4),.05,.4,2.2);Co.addPass(Hl);Co.addPass(new OutputPass)}}
 
 function installe(){
  boite=document.createElement('div');boite.id='trois';boite.innerHTML='<div id="t-rep"></div><p id="t-att" role="status">Construction du modèle…</p><div id="t-nom" hidden></div><div id="t-pin"></div><div id="t-sur" hidden></div><i id="t-mire" hidden></i><section id="t-exp" aria-live="polite" hidden></section><div id="t-joy" hidden aria-hidden="true"><i></i></div><p id="t-aide" hidden></p><section id="t-rec" aria-label="Visite guidée" hidden></section><div id="t-cmd"></div>';$('#carte').append(boite);rep=$('#t-rep');
