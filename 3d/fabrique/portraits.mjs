@@ -33,6 +33,10 @@ G.passant={...G.homme,graine:5,bras:{L:G.homme.bras.L,R:{cible:[-.105,1.05,.205]
 G.tireur={...G.homme,graine:7,bras:{L:{cible:[.040,1.03,.300],vers:[.8,-.9,-.3],main:[-.1,.2,.95],paume:[-.97,0,-.12],doigts:[1.15,1.15,1.15,1.1],pouce:.75},R:{cible:[-.040,1.21,.265],vers:[-.9,-.8,-.3],main:[.1,.2,.95],paume:[.97,0,-.12],doigts:[1.15,1.15,1.15,1.1],pouce:.75}}};
 /* jeune pêcheur, tête nue : cheveux et barbe courts, tunique sous le genou, sans manteau ni voile (Joan Taylor ; Mendel Nun pour les pêcheurs du lac) */
 G['homme-pecheur']={...G.homme,age:.12,muscle:.35,poids:-.2,graine:31,barbe:.45,boucle:1.2,cheveux:1,court:.72,plis:.25,traits:{'cheek/x-cheek-volume-incr':.2},habit:{bas:.43,large:.37,manche:.44},visages:G.homme.visages.map((v,i)=>({...v,poil:[.62,.88,.5][i]}))};
+/* tête nue comme la plupart des hommes du Ier siècle. Adulte : cheveux jusqu'aux oreilles, barbe pleine, tunique longue et manteau */
+G['homme-tete']={...G.passant,age:.30,muscle:.1,poids:-.05,graine:43,barbe:1,boucle:1.3,cheveux:1.3,traits:{'nose/nose-hump-incr':.2,'cheek/x-cheek-volume-incr':.15,'head/head-oval':.2},habit:{bas:.24,manteau:{}},visages:G.homme.visages.map((v,i)=>({...v,poil:[.75,1.05,.6][i]}))};
+/* jeune homme : barbe naissante, tunique à mi-mollet, sans manteau */
+G['homme-jeune']={...G.passant,age:.04,muscle:.05,poids:-.35,graine:57,barbe:.2,boucle:1.4,cheveux:1.1,court:.36,plis:.1,traits:{'cheek/x-cheek-volume-incr':.3,'nose/nose-scale-vert-decr':.2,'chin/chin-height-decr':.2},habit:{bas:.34,large:.39,manche:.54},visages:G.homme.visages.map((v,i)=>({...v,poil:[.7,.95,.6][i]}))};
 /* homme étendu sur le dos : la nuque se plie sur le coussin, une main sur le ventre, les pieds tombent vers l'extérieur */
 G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angles-up':0,'cheek/x-cheek-volume-decr':.6,'eyes/x-eye-bag-incr':.7},
  bras:{L:{cible:[.315,.865,-.040],vers:[.7,0,-.35],main:[-.02,-1,.03],paume:[-.12,0,-1],doigts:.22,pouce:.1},R:{cible:[-.075,1.135,.172],vers:[-1,-.35,-1.3],main:[.93,-.30,-.12],paume:[-.05,-.12,-1],doigts:.24,pouce:.08}},

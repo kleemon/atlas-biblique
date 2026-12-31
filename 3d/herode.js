@@ -1,9 +1,9 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=ce5dd7cb';
-import*as V from'./vie.js?v=ce5dd7cb';
-import{interieur}from'./matieres.js?v=ce5dd7cb';
-import*as O from'./objets.js?v=ce5dd7cb';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=c97e7875';
+import*as V from'./vie.js?v=c97e7875';
+import{interieur}from'./matieres.js?v=c97e7875';
+import*as O from'./objets.js?v=c97e7875';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -201,9 +201,9 @@ export function herode(){OR=()=>M.orF();
  const LIN={robe:0xf0e9da,coiffe:0xf3ecde,ceinture:0x7a2f3a},p1=(n,x,y,z,a,o)=>personne(l,n,x,y,z,a,o);
  p1('homme',6,.3,zR+15.2,PI,{robe:0xb79a68,manteau:0x5d2b2a});p1('ancien',12.8,.3,zR+14.2,PI+.2,{manteau:0x33506b,barbe:0x9d958a});p1('femme',7.3,.3,zR+12.2,-.2,{robe:0x7d4038,coiffe:0xe3d6bb});p1('porteuse',150*C,YF,-3.5,-PI/2+.3,{manteau:0x4b2f58});p1('femme',xm+1.6,YF,-10,PI,{robe:0x3b3a42,coiffe:0x57525a});p1('ancien',xm-3,YF,-9.2,2.6,{manteau:0x5e2a2a});p1('pretre',ax+2,YP,-8.8,PI/2+.6,LIN);p1('pretre',22.5*C,YP,17*C,PI/2,{...LIN,barbe:0xa39a8e});p1('pretre',24*C,YP,-8,-1.9,LIN);p1('pretre',72.5*C,YI,9.2,-PI/2,LIN);p1('homme',72.5*C,YI,-8.6,-PI/2+.2,{robe:0xcab793,manteau:0x40583c});p1('pretre',-38.2*C,YS,.05,-PI/2,LIN);
  /* foule plus légère, répétée */
- {const a=alea(77),N=['homme~','ancien~','femme~','porteuse~'],T2=[[0xcbb893,0x6e2f27,0xe9e1cf],[0xa98f63,0x2f4a63,0xd9ccb0],[0x8a4a40,0x4d5b3a,0xe6dcc6],[0xd9cdb4,0x503a2a,0xcfc2a4]],G=[...Array(16)].map(()=>[]);/* personne dans un mur, une colonne ou un autre passant */const O=l.murs.map(o=>[o,o.m.clone().invert()]),vus=[],q=new T.Vector3,pris=(x,y,z)=>vus.some(v=>Math.hypot(v[0]-x,v[2]-z)<.65)||O.some(([o,i])=>{q.set(x,y+.9,z).applyMatrix4(i);return Math.abs(q.x)<o.x+.35&&Math.abs(q.y)<o.y&&Math.abs(q.z)<o.z+.35});const pose=(x,y,z)=>{const c=a()*16|0;if(pris(x,y,z)){a();a();return}vus.push([x,y,z]);G[c].push([x,y,z,0,a()*6.3,0,.92+.1*a()])};
+ {const a=alea(77),/* quatre groupes par modèle ; la plupart des hommes tête nue, peu d'anciens */N=i=>[['homme-tete~','homme-jeune~','homme~','homme-tete~'],['homme-jeune~','ancien~','homme-tete~','passant~'],['femme~'],['porteuse~']][i&3].at((i>>2)%((i&3)<2?4:1)),T2=[[0xcbb893,0x6e2f27,0xe9e1cf],[0xa98f63,0x2f4a63,0xd9ccb0],[0x8a4a40,0x4d5b3a,0xe6dcc6],[0xd9cdb4,0x503a2a,0xcfc2a4]],G=[...Array(16)].map(()=>[]);/* personne dans un mur, une colonne ou un autre passant */const O=l.murs.map(o=>[o,o.m.clone().invert()]),vus=[],q=new T.Vector3,pris=(x,y,z)=>vus.some(v=>Math.hypot(v[0]-x,v[2]-z)<.65)||O.some(([o,i])=>{q.set(x,y+.9,z).applyMatrix4(i);return Math.abs(q.x)<o.x+.35&&Math.abs(q.y)<o.y&&Math.abs(q.z)<o.z+.35});const pose=(x,y,z)=>{const c=a()*16|0;if(pris(x,y,z)){a();a();return}vus.push([x,y,z]);G[c].push([x,y,z,0,a()*6.3,0,.92+.1*a()])};
   for(let i=0;i<46;i++){const t=a();let x,z;if(t<.45){x=mele(-95,130,a());z=mele(50,205,a()**.7)}else if(t<.75){x=mele(114,132,a());z=mele(-190,190,a())}else{x=mele(-95,130,a());z=mele(-200,-52,a())}const n=1+(a()*3|0);for(let j=0;j<n;j++)pose(x+(a()-.5)*2.6,0,z+(a()-.5)*2.6)}for(let i=0;i<26;i++)pose(mele(-110,140,a()),.3,zR+mele(12,22,a()));for(let i=0;i<14;i++)pose(mele(FX-11,FX+20,a()),YF,(a()-.5)*20);for(let i=0;i<9;i++)pose(mele(69,75,a())*C,YI,(a()<.5?-1:1)*mele(6,26,a()));
-  G.forEach((v,i)=>{if(v.length)l.repete(v,q=>{const c=T2[i>>2];personne(q,N[i&3],0,0,0,0,{robe:c[0],manteau:c[1],coiffe:c[2],barbe:i%5===0?0xa39a8e:0x2a1d15})})})}
+  G.forEach((v,i)=>{if(v.length)l.repete(v,q=>{const c=T2[i>>2];personne(q,N(i),0,0,0,0,{robe:c[0],manteau:c[1],coiffe:c[2],barbe:i%5===0?0xa39a8e:0x2a1d15})})})}
  const couvre=k.fin();g.add(l.fin(),couvre);const dans=(x,z)=>x>OU-1&&x<ES(z)+1&&z>NO-1&&z<SU+1;
  return{g,couvre,murs:[...l.murs,...k.murs],etages:[...(l.etages||[]),...(k.etages||[])],sol:(x,z)=>dans(x,z)?0:h(x,z),lim:[13,8,300],
   zones:[{a:[-83*C,YS-.2,-10*C],b:[-19*C,YS+41*C,10*C],k:.07,m:1,e:1.6},{a:[-19*C,YS-.2,-25*C],b:[-3*C,YS+60*C,25*C],k:.3,m:1.6,e:1.12,clair:1},{a:[OU,-9,zR+1],b:[ES(SU),19,SU+4],k:.56,m:5,e:1.12,clair:1},{a:[OU-4,-9,NO],b:[OU+PW,18,SU-35],k:.62,m:5,e:1.08,clair:1},{a:[ES(0)-PW-3,-9,-74],b:[ES(0)+7,18,74],k:.62,m:5,e:1.08,clair:1}],
