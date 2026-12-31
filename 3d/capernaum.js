@@ -1,11 +1,11 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=2fe298cb';
-import{interieur,matiere,MAILLES}from'./matieres.js?v=2fe298cb';
-import{garnit}from'./lieux.js?v=2fe298cb';
-import*as V from'./vie.js?v=2fe298cb';
-import{campagne,touffes}from'./campagne.js?v=2fe298cb';
-import{poissons,peau,couche}from'./poisson.js?v=2fe298cb';
-import*as O from'./objets.js?v=2fe298cb';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=629d4a61';
+import{interieur,matiere,MAILLES}from'./matieres.js?v=629d4a61';
+import{garnit}from'./lieux.js?v=629d4a61';
+import*as V from'./vie.js?v=629d4a61';
+import{campagne,touffes}from'./campagne.js?v=629d4a61';
+import{poissons,peau,couche}from'./poisson.js?v=629d4a61';
+import*as O from'./objets.js?v=629d4a61';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{...(/pecheur/.test(n)?{/* hâlés */peau:[0x805942,0x8a6048,0x74503b][Math.abs(x*5+z*3|0)%3]}:{}),coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -167,7 +167,7 @@ export function capernaum(){
   gens(l,'ancien',-3.1,y(-3.1,20.4),20.4,1.3,{va:0,robe:0xc9b48e,manteau:0x5b3a2a,coiffe:0xd8ccb2,barbe:0xb9b2a6});gens(l,'homme-pecheur',1.6,y(1.6,20.6),20.6,-1.3,{va:0,robe:0xb79d74,manteau:0x39506b});gens(l,'homme-pecheur',1.0,y(1,22.6),22.6,-2.4,{va:0,robe:0xd8cbb0,manteau:0x6d4a2f});
   /* claie où sèche le poisson : cadre de perches, lit de roseaux serrés, poissons couchés dessus en travers */l.dans([12.6,y(12.6,19),19,0,.15,0],()=>{const pe=M.perche(),pa=matiere('roseau',{t:'debout',m:.55,c:0xc2ab78}),co=M.corde();for(const s of[-1,1])for(const e of[-1,1]){l.barre(pe,[s*1.2,-.1,e*.5],[s*1.2+(al()-.5)*.03,1.07,e*.5],.033,8);for(let q=0;q<3;q++)l.tore(co,.05,.007,s*1.2,.965+q*.013,e*.5,PI/2,0,0,PI*2,12)}
    for(const e of[-1,0,1])l.barre(pe,[-1.42,.985,e*.5],[1.42,.985,e*.5],.024,8,.021);for(const s of[-1,1])l.barre(pe,[s*1.2,.94,-.64],[s*1.2,.94,.64],.024,8);l.dur(()=>l.obstacle(2.6,1.1,1.2));
-   for(let i=0;i<66;i++){const x=-1.34+i*.0412,d=()=>(al()-.5)*.012,r=.0075+al()*.0025;l.barre(pa,[x+d(),1.018,-.6-al()*.07],[x+d(),1.018,.6+al()*.07],r,6,r*.8)}for(const e of[-.5,.5])for(let i=0;i<33;i++)l.barre(co,[-1.33+i*.0824,1.03,e-.012],[-1.33+i*.0824+.04,1.03,e+.012],.0025,4);
+   for(let i=0;i<66;i++){const x=-1.34+i*.0412,d=()=>(al()-.5)*.012,r=.0075+al()*.0025;l.barre(pa,[x+d(),1.018,-.6-al()*.07],[x+d(),1.018,.6+al()*.07],r,6,r*.8)}/* une corde continue, de chaque côté, passe sur les roseaux et les tient */for(const e of[-.535,.535])l.tube(co,Array.from({length:133},(_,i)=>[-1.36+i*.0206,i%2?1.022:1.0285,e+(i%4<2?.004:-.004)]),.0032,seg(200,90),5);
    for(let j=0;j<6;j++)for(let i=0;i<8;i++){if((i*5+j*3)%17===4)continue;const n=(i*3+j*5)%7===0||(i+j*2)%9===3,k=al();couche(l,n,-1.14+i*.325+(al()-.5)*.03,1.0265,-.47+j*.188+(al()-.5)*.016,(j%2?PI:0)+(al()-.5)*.2,n?.88+k*.14:.86+k*.17,[0xe2d0ac,0xd6bd92,0xe8dcc0,0xcbb189,0xdcc8a2][(i*3+j)%5],k>.5?1:-1)}});for(let i=0;i<4;i++)l.seme(M.panier(),'panier',[14.4+i*.5,y(14.4,19.4),19.4+(i%2)*.4,0,i,0,1.5])}
  /* barques sur le lac : l'une sous voile, les deux autres remontent un filet, comme en Luc 5 */
  coque([34,fl,78,.05,2.75,0],{g:12,voile:1,coussin:1},()=>{gens(l,'homme-pecheur',-2.6,1.0,0,PI/2,{va:0,dur:1,robe:0xb79d74,manteau:0x5d452f});gens(l,'homme-pecheur',1.6,.2,.2,PI/2,{va:0,dur:1,robe:0xc9b48e,manteau:0x39506b})});
