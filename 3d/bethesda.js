@@ -1,10 +1,10 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=1a05f8b2';
-import{garnit}from'./lieux.js?v=1a05f8b2';
-import{marches,etages,corniche}from'./herode.js?v=1a05f8b2';
-import{rond}from'./capernaum.js?v=1a05f8b2';
-import*as V from'./vie.js?v=1a05f8b2';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=f5ed8148';
+import{garnit}from'./lieux.js?v=f5ed8148';
+import{marches,etages,corniche}from'./herode.js?v=f5ed8148';
+import{rond}from'./capernaum.js?v=f5ed8148';
+import*as V from'./vie.js?v=f5ed8148';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
@@ -19,7 +19,7 @@ function linteau(l,L,z,s,fin,dy=0){const m=M.blanc();l.boite(m,L,.62,.86,0,H,z,0
 /* couverture jetée sur les jambes : elle suit le corps, retombe et fait des plis */
 /* malade étendu : tête vers -z */
 const couche=(l,n,o)=>{l.boite(M.paille(),.8,.05,1.95,0,0,0,0,false,.015,.9+.2*l.r());l.boite(M.toileV(),.5,.1,.3,0,.05,-.78,0,false,.045);l.dans([0,.15,.86,-PI/2,0,0],()=>personne(l,n.replace('homme','couche'),0,0,0,0,o));/* à portée de main */if(!n.endsWith('~')){const k=(o.manteau||0)%3;V.bol(l,.58,0,-.62+k*.1);if(k!==1)l.tour(M.argile(),[[0,0],[.07,0],[.11,.08],[.115,.16],[.07,.25],[.045,.28],[.06,.32],[.045,.32]],.66,0,-.86,20);if(k)V.sandales(l,-.55,0,.7+k*.1,.4*k);else V.plat(l,.6,0,-.25,.8)}};
-const /* calée sous le bras, dans le repère de la personne ; x>0 : à sa gauche */bequille=(l,x,z)=>{const h=x-Math.sign(x)*.10;l.barre(M.perche(),[x+Math.sign(x)*.05,0,z+.10],[h,1.27,z-.07],.02,8);l.barre(M.perche(),[h,1.28,z-.17],[h,1.28,z+.05],.022,7)};
+const /* canne à poignée, dans la main gauche de la personne */canne=l=>{l.barre(M.perche(),[.34,0,.3],[.282,.80,.12],.016,8);l.barre(M.perche(),[.285,.795,.045],[.279,.805,.19],.016,7)};
 export function bethesda(){
  const g=new T.Group,l=new Lot,k=new Lot,r=relief(37,6),r2=relief(29,5),al=alea(9),fin=Q.g>.7;
  const dansP=(x,z)=>Math.abs(x)<XO&&z>NO&&z<SO,dansG=(x,z)=>x>=XO-.1&&x<GX+GL&&Math.abs(z)<GZ;
@@ -72,12 +72,12 @@ export function bethesda(){
  {const x=-31.1,z=18;l.dans([x,0,z,0,.5,0],()=>couche(l,'homme',{robe:0xb7a486,manteau:0x6f6250,coiffe:0xb9a98c,barbe:0x8b8175}));pe('homme',x+1.35,z-.35,-PI/2-.35,{robe:0xeee6d4,manteau:0x7a3b2a,coiffe:0xf0e9da});pe('homme',x+2.1,z-1.7,-PI/2+.5,{robe:0xc9b48e,manteau:0x39506b});pe('ancien',x+.7,z-2.7,.1,{robe:0xd2c3a2,manteau:0x5b4a2f});O(l,x-1,z-1)}
  function O(l,x,z){/* cruche, écuelle et bâton du malade */l.tour(M.argile(),[[0,0],[.09,0],[.14,.1],[.15,.2],[.1,.31],[.06,.35],[.075,.4],[.06,.4]],x,0,z,20);l.tour(M.argile(),[[0,.01],[.06,0],[.12,.05],[.13,.07],[.11,.06],[0,.025]],x+.38,0,z+.1,20);l.barre(M.perche(),[x-.4,0,z],[x-.95,1.3,z-.1],.018,8)}
  /* malades sous les portiques : quelques attitudes, répétées */
- const AT=[(q,e='')=>couche(q,'homme'+e,{robe:0xa98e68,manteau:0x46553a}),(q,e='')=>couche(q,'homme'+e,{barbe:0xa39a8e,coiffe:0xc7b48f,robe:0xc9b48e,manteau:0x5d2b2a}),(q,e='')=>couche(q,'homme'+e,{robe:0xd2c3a2,manteau:0x4b3a52,coiffe:0xa08c6d}),(q,e='')=>{personne(q,'homme'+e,0,0,0,0,{va:0,dur:1,barbe:0x8b8175,robe:0xbca57c,manteau:0x4d5b3a});bequille(q,.34,.1)},(q,e='')=>{personne(q,'homme'+e,0,0,0,0,{va:0,dur:1,robe:0xcbb893,manteau:0x6e2f27,coiffe:0xd2c4a4});q.barre(M.perche(),[.3,0,.5],[.27,1.05,.14],.017,7)},(q,e='')=>{personne(q,'femme'+e,0,0,0,0,{robe:0x7d4038,manteau:0x2f4a63,coiffe:0xe3d6bb})},(q,e='')=>{personne(q,'homme'+e,0,0,0,0,{va:0,robe:0xa98f63,manteau:0x2f4a63});personne(q,'ancien'+e,.62,0,-.05,.1,{va:0,robe:0xd9ccb0,manteau:0x5a4632})}],L=AT.map(()=>[]),vus=[[-31,18],[-29.7,16.2],[-29.6,21],[-29.6,23],[-31,20.6],[-6,54],[6,54],[31,3.5]];
+ const AT=[(q,e='')=>couche(q,'homme'+e,{robe:0xa98e68,manteau:0x46553a}),(q,e='')=>couche(q,'homme'+e,{barbe:0xa39a8e,coiffe:0xc7b48f,robe:0xc9b48e,manteau:0x5d2b2a}),(q,e='')=>couche(q,'homme'+e,{robe:0xd2c3a2,manteau:0x4b3a52,coiffe:0xa08c6d}),(q,e='')=>{/* sans manteau : le bras tient la béquille */personne(q,'homme-jeune'+e,0,0,0,0,{va:0,dur:1,robe:0xbca57c});canne(q)},(q,e='')=>{personne(q,'homme-jeune'+e,0,0,0,0,{va:0,dur:1,robe:0xcbb893,manteau:0x6e2f27});q.barre(M.perche(),[.35,0,.38],[.275,.89,.085],.016,7)},(q,e='')=>{personne(q,'femme'+e,0,0,0,0,{robe:0x7d4038,manteau:0x2f4a63,coiffe:0xe3d6bb})},(q,e='')=>{personne(q,'homme'+e,0,0,0,0,{va:0,robe:0xa98f63,manteau:0x2f4a63});personne(q,'ancien'+e,.62,0,-.05,.1,{va:0,robe:0xd9ccb0,manteau:0x5a4632})}],L=AT.map(()=>[]),vus=[[-31,18],[-29.7,16.2],[-29.6,21],[-29.6,23],[-31,20.6],[-6,54],[6,54],[31,3.5]];
  const place=(x,z,ry)=>{if(vus.some(v=>Math.hypot(v[0]-x,v[1]-z)<2.3))return;vus.push([x,z]);const i=al()<.56?al()*3|0:3+(al()*4|0),t=ry+(al()-.5)*.6;/* le trajet de la visite guidée reste libre */if(i>2&&x<-4&&z>52&&z<55)return;L[i].push([x,0,z,0,t,0])};
  for(let i=0;i<34+16*Q.veg;i++){const t=al(),u=al();if(t<.4)place(-X-2.6-al()*2.8,mele(5,48,u),PI/2);else if(t<.6)place(mele(-26,26,u),al()<.5?-.6:.7,al()<.5?0:PI);else if(t<.76)place(mele(-26,26,u),S0+2.6+al()*2.8,PI);else if(t<.9)place(X+2.6+al()*2.8,mele(-38,46,u),-PI/2);else place(mele(-26,26,u),N0-2.6-al()*2.6,0)}
  L.forEach((v,i)=>{if(v.length)etages(l,v.sort((a,b)=>a[0]*.3+a[2]-b[0]*.3-b[2]),(q,f)=>AT[i](q,f?'':'~'),20,2)});
  /* sur les marches : on descend, on s'aide, on se lave */
- const yv=(v)=>-v*NM*RM,xv=v=>-X+v*VO-PAL/2;pe('homme',xv(1),12,PI/2,{robe:0xd8cbb0,manteau:0x6d4a2f},yv(1));l.dans([xv(1)+.05,yv(1),12.62],()=>{personne(l,'homme',0,0,0,PI/2-.1,{va:0,dur:1,robe:0xc9b48e,manteau:0x5b3a2a});l.dans([0,0,0,0,PI/2-.1,0],()=>bequille(l,-.34,.1))});pe('homme',xv(2),27,PI/2+.3,{robe:0xb79d74},yv(2));pe('ancien',xv(2)-.1,34.5,PI/2,{robe:0xe4d9c2,manteau:0x46553a},yv(2));pe('homme',xv(1)+.1,41,-PI/2,{robe:0xcbb893,manteau:0x39506b},yv(1));pe('femme',xv(1),21.4,PI/2-.4,{robe:0x8a4a40,manteau:0x4d5b3a},yv(1));
+ const yv=(v)=>-v*NM*RM,xv=v=>-X+v*VO-PAL/2;pe('homme',xv(1),12,PI/2,{robe:0xd8cbb0,manteau:0x6d4a2f},yv(1));l.dans([xv(1)+.05,yv(1),12.62],()=>{personne(l,'homme-jeune',0,0,0,PI/2-.1,{va:0,dur:1,robe:0xc9b48e,manteau:0x5b3a2a});l.dans([0,0,0,0,PI/2-.1,0],()=>canne(l))});pe('homme',xv(2),27,PI/2+.3,{robe:0xb79d74},yv(2));pe('ancien',xv(2)-.1,34.5,PI/2,{robe:0xe4d9c2,manteau:0x46553a},yv(2));pe('homme',xv(1)+.1,41,-PI/2,{robe:0xcbb893,manteau:0x39506b},yv(1));pe('femme',xv(1),21.4,PI/2-.4,{robe:0x8a4a40,manteau:0x4d5b3a},yv(1));
  pe('femme',tx-3.1,-1.8,.9,{robe:0x7d4038,coiffe:0xe3d6bb});pe('ancien',tx-3,5.1,PI/2,{robe:0xd9cdb4,manteau:0x503a2a});
  /* passants : proches des malades, serviteurs, gens de la ville */
  for(const[n,x,z,a,o]of[['homme',-4,-1.2,1.5,{robe:0xc9b48e,manteau:0x5b3a2a}],['femme',12,1,-1.5,{robe:0x8a4a40,coiffe:0xe3d6bb}],['ancien',14,54.5,-1.6,{robe:0xd9cdb4,manteau:0x46553a}],['porteuse',-14,55,1.5,{robe:0x9a8a6a,manteau:0x4b2f58}],['homme',31.5,20,0,{robe:0xb79d74,manteau:0x39506b}],['femme',31,34,3,{robe:0x7d4038,coiffe:0xe3d6bb}],['homme',-31.5,-20,0,{robe:0xcbb893,manteau:0x6e2f27}],['homme',4,-47,1.6,{robe:0xa98f63,manteau:0x4b3a52}]])pe(n+(n==='porteuse'?'':'~'),x,z,a,{va:15,...o});
