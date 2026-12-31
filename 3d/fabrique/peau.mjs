@@ -15,11 +15,12 @@ const al=(i,j,k,s)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.im
 export function cel(x,y,z){const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let a=9,b=9,r=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(let w=-1;w<2;w++){const I=i+u,J=j+v,K=k+w,X=I+al(I,J,K,1)-x,Y=J+al(I,J,K,2)-y,Z=K+al(I,J,K,3)-z,d=X*X+Y*Y+Z*Z;if(d<a){b=a;a=d;r=al(I,J,K,4)}else if(d<b)b=d}return[Math.sqrt(a),Math.sqrt(b),r]}
 /* lèvres : bord haut, bord bas et ligne de la bouche selon l'écart au milieu */
 export const LEVRE={coin:.0285,haut:x=>1.5478+.0016*G(x-.0065,.005)-.0085*Math.pow(x/.0285,2.2),bas:x=>1.5275+.0125*Math.pow(x/.0285,2.4),mi:x=>1.5395+.0004*Math.cos(x*300)};
-export const levres=(x,y,z)=>{x=Math.abs(x);if(z<.115||x>.031)return 0;return pe(-.0012,.0012,LEVRE.haut(x)-y)*pe(-.0012,.0012,y-LEVRE.bas(x))*pe(.0305,.027,x)};
+/* femmes : contour relevé sur les deux planches en argile, reporté par numéro de sommet sur l'homme de référence */export const LEVREF={coin:.0245,haut:x=>1.5434+.0008*G(x-.0046,.004)-.0045*Math.pow(x/.0245,1.8),bas:x=>1.5254+.0135*Math.pow(x/.0245,2.2),mi:x=>1.5385};
+export const levres=(x,y,z,V=LEVRE)=>{x=Math.abs(x);const c=V.coin;if(z<.115||x>c+.0025)return 0;return pe(-.0012,.0012,V.haut(x)-y)*pe(-.0012,.0012,y-V.bas(x))*pe(c+.002,c-.0015,x)};
 export const SOURCIL=x=>{const t=bo((x-.0095)/.044);return[1.6255+.0080*Math.sin(Math.pow(t,.85)*2.35)-.0042*t*t,.0034*Math.pow(1-t,.45)*(.72+.6*Math.min(1,t*4))*1.05+.0008]};
 /* ongles et plis des doigts : repérés par les os */
 function ride(d,l){return-Math.exp(-d*d/l/l)}
-if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=process.argv,W=+tailleS,vieux0=ageN==='vieux'?1.5:ageN==='femme'?.35:1,R0=await import(process.env.GENS),o={...R0.G.repere};delete o.muscle;delete o.asym;const b=C.base(),P=C.forme(o),L=b.F.filter(f=>f.g==='body'),B=C.squelette(P),at=atlas(b,P,L);
+if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=process.argv,W=+tailleS,LV=ageN==='femme'?LEVREF:LEVRE,vieux0=ageN==='vieux'?1.5:ageN==='femme'?.35:1,R0=await import(process.env.GENS),o={...R0.G.repere};delete o.muscle;delete o.asym;const b=C.base(),P=C.forme(o),L=b.F.filter(f=>f.g==='body'),B=C.squelette(P),at=atlas(b,P,L);
  const Q=[],T=[],U=[],zo=[];for(const q of L){const a=at(q);if(!q.v.some(i=>P[i*3+1]>1.26&&Math.abs(P[i*3])<.2||Math.abs(P[i*3])>.3||P[i*3+1]<.3))continue;if(a[0][2]===5||a[0][2]===9)continue;Q.push(...q.v);for(const[u,v,g]of a){T.push(U.length/2);U.push(u,v)}zo.push(a[0][2])}const m=C.affine({P,U,Q,T}),N=C.normalesQ(m.P,m.Q);
  const ong=[];for(const c of['L'])for(let f=1;f<=5;f++){const a=B[`finger${f}-3.${c}`].a,e=B[`finger${f}-3.${c}`].b,d=C.nrm(C.sub(e,a));ong.push({a,e,d,l:H(...C.sub(e,a)),j:[B[`finger${f}-1.${c}`].a,B[`finger${f}-2.${c}`].a,a]})}
  const dm=C.nrm(C.sub(B['finger3-1.L'].a,B['wrist.L'].a)),tr=C.sub(B['finger2-1.L'].a,B['finger5-1.L'].a),paume=C.nrm(C.cro(dm,tr)),ort=[];for(let f=1;f<=5;f++){const a=B[`toe${f}-${f===1?2:3}.L`];if(a)ort.push(a)}
@@ -29,13 +30,13 @@ if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=
  /* relief en mètres */
  const grain=(x,y,z,f)=>{const[a,b]=cel(x*f,y*f,z*f);return b-a};
  const haut=(x,y,z,g,nx,ny,nz)=>{const X=Math.abs(x);let h=0;h+=.00022*fbm(x*90,y*90,z*90,3);if(g===0||g===3){const nzT=G(H(X-.004,y-1.572,z-.158),.022),joue=G(H(X-.045,y-1.575,z-.12),.035),fr=pe(1.63,1.655,y);
-   const l=levres(x,y,z);const[a,,r]=cel(x*1150,y*1150,z*1150);h-=(1-l)*pe(.42,.1,a)*(.000035+.00005*r)*(.45+nzT*1.1+joue*.8);h+=(1-l)*.000022*(grain(x,y,z,1500)-.3);h+=.00006*bruit(x*420,y*420,z*420);
+   const l=levres(x,y,z,LV);const[a,,r]=cel(x*1150,y*1150,z*1150);h-=(1-l)*pe(.42,.1,a)*(.000035+.00005*r)*(.45+nzT*1.1+joue*.8);h+=(1-l)*.000022*(grain(x,y,z,1500)-.3);h+=.00006*bruit(x*420,y*420,z*420);
    /* rides du front */for(const[yy,k]of[[1.648,.8],[1.6585,1],[1.669,.8],[1.679,.5]]){const w=y-yy-.0022*bruit(x*38,yy*900,1)-.05*X*X*10*.1;h+=vieux*k*.00034*ride(w,.0011)*pe(.052,.03,X)*(.55+.45*bruit(x*55,yy*700,7))*(z>.07)}
    /* entre les sourcils */h+=vieux*.0003*ride(X-.0052-.0012*bruit(y*160,3,3),.0011)*pe(1.617,1.625,y)*pe(1.645,1.635,y)*(z>.12);
    /* pattes d'oie et cernes */{const dx=X-.049,dy=y-1.607,d=H(dx,dy),an=Math.atan2(dy,dx);if(dx>-.004&&z>.05)h+=vieux*.00026*ride(Math.sin(an*5.2+.6+.5*bruit(d*200,an*3,2)),.3)*pe(.002,.009,d)*pe(.03,.014,d)*pe(1.25,.7,Math.abs(an))}
    for(const[k,q]of[[.0165,1],[.0215,.6]]){const w=H((X-.03)*.62,y-1.612)-k;if(y<1.606&&X<.053&&X>.012)h+=vieux*.00024*q*ride(w-.0008*bruit(x*150,y*150,4),.0009)}
    /* pli du nez à la bouche */{const t=bo((1.571-y)/.036),px=mix(.0205,.0375,Math.pow(t,.8)),w=X-px-.001*bruit(y*140,2,5);if(z>.09)h+=vieux*.0006*ride(w,.0021)*pe(1.577,1.566,y)*pe(1.531,1.54,y)}
-   /* lèvres : sillons */if(l>0){h+=l*.00016*(Math.abs(Math.sin(x*1250+1.6*bruit(x*260,y*200,3)))-.6)*(.6+.5*bruit(x*300,y*90,1));h-=.0003*l*ride(y-LEVRE.mi(X),.0009)}
+   /* lèvres : sillons */if(l>0){h+=l*.00016*(Math.abs(Math.sin(x*1250+1.6*bruit(x*260,y*200,3)))-.6)*(.6+.5*bruit(x*300,y*90,1));h-=.0003*l*ride(y-LV.mi(X),.0009)}
    /* cou */if(g===3||y<1.5)for(const yy of[1.472,1.452,1.428]){h+=vieux*.00035*ride(y-yy-.004*bruit(x*22,yy*80,2)+.12*(z-.05)*.4,.0012)*(.6+.4*bruit(x*40,yy*60,9))}}
   else if(g===1||g===4||g===2){h+=.000035*(grain(x,y,z,900)-.4)+.00007*bruit(x*300,y*300,z*300);if(g===1){const n=nx*paume[0]+ny*paume[1]+nz*paume[2],dos=pe(.15,-.35,n);let du=1;for(const g of ong)for(const[k,j]of g.j.entries()){const d=[x-j[0],y-j[1],z-j[2]],s=d[0]*g.d[0]+d[1]*g.d[1]+d[2]*g.d[2],r=H(...d);if(r<.016){for(const q of k?[-.0032,-.0012,.0012,.0032]:[-.003,0,.003])h+=(dos*.00026+(1-dos)*(Math.abs(q)<.0013?.0004:0))*ride(s-q-.0005*bruit(x*400,y*400,z*400),.0006)*pe(.016,.008,r)}}
     /* lignes de la main, veines et tendons */const w=[x-B['wrist.L'].a[0],y-B['wrist.L'].a[1],z-B['wrist.L'].a[2]],lg=C.sca(w,dm),tv=C.sca(w,C.nrm(tr));if(dos<.3)for(const[p,q,k]of[[.075,.35,1],[.058,-.3,.9],[.03,-1.2,.7]])h+=.0005*k*ride(lg-p-q*tv-.004*bruit(tv*60,p*90,1),.0011)*pe(.008,.02,lg)*pe(.1,.085,lg);
@@ -47,7 +48,7 @@ if(process.argv[1].endsWith('peau.mjs')){const[,,out,ageN='age',tailleS='2048']=
    const ce=G(H((X-.029)*.55,y-1.5935),.0085)*(z>.09?1:0);k*=1-.13*ce;const pa=G(H((X-.03)*.5,y-1.618),.0075)*(z>.09?1:0);k*=1-.14*pa;rouge+=.25*pa+.2*ce;
    /* ombre de la barbe sous la peau */const ba=ageN==='femme'?0:barbe(x,y,z);k*=1-.2*ba*(.8+.4*bruit(x*800,y*800,z*800));c[0]*=1-.06*ba;
    /* pas d'ombre peinte sous les sourcils : ils suivent le visage sculpté */
-   const l=levres(x,y,z);if(l){const f=.92+.1*bruit(x*600,y*200,1);c=c.map((q,i)=>mix(q,[.86,.60,.58][i]*f,l*.85));k*=1-.35*G(y-LEVRE.mi(X),.0011)*pe(.031,.028,X);rouge*=1-l}
+   const l=levres(x,y,z,LV);if(l){const f=.92+.1*bruit(x*600,y*200,1);c=c.map((q,i)=>mix(q,[.86,.60,.58][i]*f,l*.85));k*=1-.35*G(y-LV.mi(X),.0011)*pe(.031,.028,X);rouge*=1-l}
    /* grains de beauté et taches */const[a,,r]=cel(x*62,y*62,z*62);if(r>.86)k*=1-.42*pe(.075+.05*r,.03,a);const[a2,,r2]=cel(x*190+5,y*190,z*190);if(r2>.72)k*=1-.12*pe(.3,.12,a2);
    const[p]=cel(x*1150,y*1150,z*1150);k*=1-.10*pe(.3,.08,p)*(.4+G(H(X-.006,y-1.57,z-.155),.024))}
   else if(g===1){const n=nx*paume[0]+ny*paume[1]+nz*paume[2],pm=pe(-.05,.5,n);k*=1+.16*pm;rouge+=.45*pm+.15;for(const u of ong){for(const[q,j]of u.j.entries()){const r=H(x-j[0],y-j[1],z-j[2]);rouge+=.45*G(r,.009)*(1-pm)*(q?1:.7);k*=1-.12*G(r,.007)*(1-pm)}}const o=ongle(x,y,z,n,ong);if(o){const f=o>1.2;c=f?[1.12,1.16,1.12]:[1.08,.98,.96];rouge=f?-.2:.1;k=1-.25*(1-Math.min(1,o))}}
