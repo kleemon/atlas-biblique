@@ -1,10 +1,10 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=e95e492d';
-import{interieur,MAILLES}from'./matieres.js?v=e95e492d';
-import{garnit}from'./lieux.js?v=e95e492d';
-import*as V from'./vie.js?v=e95e492d';
-import{campagne,touffes}from'./campagne.js?v=e95e492d';
-import*as O from'./objets.js?v=e95e492d';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=bef1d4ea';
+import{interieur,MAILLES}from'./matieres.js?v=bef1d4ea';
+import{garnit}from'./lieux.js?v=bef1d4ea';
+import*as V from'./vie.js?v=bef1d4ea';
+import{campagne,touffes}from'./campagne.js?v=bef1d4ea';
+import*as O from'./objets.js?v=bef1d4ea';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */

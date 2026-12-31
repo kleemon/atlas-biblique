@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=e95e492d';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=e95e492d';
-import{herode}from'./herode.js?v=e95e492d';
-import{capernaum}from'./capernaum.js?v=e95e492d';
-import{bethesda}from'./bethesda.js?v=e95e492d';
-import{navire}from'./navire.js?v=e95e492d';
-import*as O from'./objets.js?v=e95e492d';
+import{C}from'./outils.js?v=bef1d4ea';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=bef1d4ea';
+import{herode}from'./herode.js?v=bef1d4ea';
+import{capernaum}from'./capernaum.js?v=bef1d4ea';
+import{bethesda}from'./bethesda.js?v=bef1d4ea';
+import{navire}from'./navire.js?v=bef1d4ea';
+import*as O from'./objets.js?v=bef1d4ea';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -54,8 +54,8 @@ export const SCENES=[
   {n:'Le lieu très saint',pied:[-26.4,3.5,9.9],p:v(-33,11.4,.6),vue:v(-29.3,12.4,3.9,-34,10.6,-.6),dans:1,r:[40,14,36,37],t:'Il était vide : l\'arche avait disparu depuis la destruction du premier temple. Seul le grand prêtre y entrait, une fois par an. Deux voiles le fermaient ; ils sont entrouverts pour la visite.'},
   {n:'L\'angle sud-est',pied:[132,206],p:v(151,19,249),vue:v(205,14,300,150,2,240),r:[39,3,4,6],t:'Le mur dominait ici la vallée du Cédron. On y place souvent le « haut du temple » de la tentation de Jésus, sans certitude.'}],
  sait:'Les murs de l\'esplanade existent encore en partie, dont le Mur occidental. On a retrouvé l\'inscription de la balustrade, conservée à Istanbul, et des restes des accès du sud et de l\'ouest. Du sanctuaire lui-même, détruit en 70, il ne reste rien de reconnu. Sa description vient de Josèphe, qui l\'a vu, et de la Mishna, rédigée vers l\'an 200. Les deux ne s\'accordent pas toujours : l\'autel mesure 32 coudées dans la Mishna et 50 chez Josèphe.',
- sup:'Quand les textes se contredisent, le modèle suit la Mishna pour les cours, l\'autel et le sanctuaire, et Josèphe pour les portiques. Sont supposés : la place exacte du sanctuaire sur l\'esplanade, le nombre de portes latérales, les colonnes et les plaques d\'or de la façade, l\'épaisseur des murs des cours, la hauteur et les tuiles du portique royal, le dessin des chandeliers et des troncs, la forteresse Antonia, les maisons et le relief. Les six salles de la cour intérieure et les cellules autour du sanctuaire ne sont pas représentées.',
- src:[['Mishna, traité Middot, chapitres 2 à 5, Sefaria','https://www.sefaria.org/Mishnah_Middot.2'],['Flavius Josèphe, La Guerre des Juifs 5.5, Sefaria','https://www.sefaria.org/The_War_of_the_Jews.5.5'],['Flavius Josèphe, Antiquités juives 15.11, Sefaria','https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11'],['The Temple Mount in the Herodian Period, Biblical Archaeology Society','https://www.biblicalarchaeology.org/daily/biblical-sites-places/temple-at-jerusalem/the-temple-mount-in-the-herodian-period/'],['Temple Warning inscription, Wikipédia (en anglais)','https://en.wikipedia.org/wiki/Temple_Warning_inscription']]},
+ sup:'Josèphe parle de marbre blanc, mais les fouilles des chantiers d\'Hérode ont surtout livré du calcaire local ; le marbre importé semble réservé aux sols décorés. Les colonnes claires du modèle peuvent donc être vues comme du calcaire poli. Quand les textes se contredisent, le modèle suit la Mishna pour les cours, l\'autel et le sanctuaire, et Josèphe pour les portiques. Sont supposés : la place exacte du sanctuaire sur l\'esplanade, le nombre de portes latérales, les colonnes et les plaques d\'or de la façade, l\'épaisseur des murs des cours, la hauteur et les tuiles du portique royal, le dessin des chandeliers et des troncs, la forteresse Antonia, les maisons et le relief. Les six salles de la cour intérieure et les cellules autour du sanctuaire ne sont pas représentées.',
+ src:[['Calcaire ou marbre ?, revue Segula','https://segulamag.com/en/?p=2338'],['Mishna, traité Middot, chapitres 2 à 5, Sefaria','https://www.sefaria.org/Mishnah_Middot.2'],['Flavius Josèphe, La Guerre des Juifs 5.5, Sefaria','https://www.sefaria.org/The_War_of_the_Jews.5.5'],['Flavius Josèphe, Antiquités juives 15.11, Sefaria','https://www.sefaria.org/The_Antiquities_of_the_Jews.15.11'],['The Temple Mount in the Herodian Period, Biblical Archaeology Society','https://www.biblicalarchaeology.org/daily/biblical-sites-places/temple-at-jerusalem/the-temple-mount-in-the-herodian-period/'],['Temple Warning inscription, Wikipédia (en anglais)','https://en.wikipedia.org/wiki/Temple_Warning_inscription']]},
 {id:'arche-de-noe',pnj:1,yeux:1.7,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier"],visite:[15.6,31,0.08],g:'Lieux',n:'L\'arche de Noé',s:'Sur les montagnes d\'Ararat',slug:'ararat',ciel:'montagne',fait:noe,ouvre:['Ouvrir le côté','Refermer le côté'],
  vue:v(98,24,112,6,9,0),vueO:v(26,22,60,4,5,0),max:480,
  t:'La Genèse décrit une caisse plus qu\'un navire : ni proue, ni voile, ni gouvernail. Elle donne trois mesures, trois étages, une porte sur le côté et une ouverture en haut.',
@@ -93,7 +93,7 @@ export const SCENES=[
  {n:'Les petits bains',pied:[38.6,-3.2],p:v(44.3,1,0),vue:v(38.4,2.4,4.6,45,-.4,-1.5),dans:1,t:'À l\'est, de petits bassins à marches ont été aménagés dans des grottes. Leur usage au temps de Jésus est discuté.'},
  {n:'Le troupeau',pied:[7,63.6],p:v(18,1.5,69),vue:v(5,4.4,76,19,.4,68.5),r:[15,2,0,0],t:'La porte des Brebis est toute proche. Selon Néhémie, les prêtres l\'ont rebâtie. Le nom évoque les bêtes que l\'on menait vers le temple.'}],
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
- sup:'La hauteur et le style des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
+ sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
 {id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["poule","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
