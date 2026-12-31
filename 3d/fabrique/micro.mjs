@@ -1,0 +1,10 @@
+/* Grain de la peau à l'échelle du pore, en carreau qui se répète (1,6 cm de côté) : node micro.mjs <3d/t>. Rouge et vert : pente ; bleu : hauteur. Il faut ffmpeg. */
+import{execFileSync}from'node:child_process';import path from'node:path';
+const W=512,H=new Float32Array(W*W),al=(i,j,s)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.imul(s,1103515245);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296},pe=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const cel=(x,y,n,s,e=1)=>{const i=Math.floor(x),j=Math.floor(y);let a=9,b=9,r=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++){const I=((i+u)%n+n)%n,J=((j+v)%n+n)%n,d=Math.hypot(i+u+.5+(al(I,J,s)-.5)*e-x,j+v+.5+(al(I,J,s+1)-.5)*e-y);if(d<a){b=a;a=d;r=al(I,J,s+2)}else if(d<b)b=d}return[a,b,r]};
+const no=(x,y,n,s)=>{const i=Math.floor(x),j=Math.floor(y),f=x-i,g=y-j,q=(u,v)=>al((i+u)%n,(j+v)%n,s),a=f*f*(3-2*f),b=g*g*(3-2*g);return(q(0,0)*(1-a)+q(1,0)*a)*(1-b)+(q(0,1)*(1-a)+q(1,1)*a)*b};
+for(let y=0;y<W;y++)for(let x=0;x<W;x++){const u=x/W,v=y/W,wx=.02*(no(u*9,v*9,9,3)-.5),wy=.02*(no(u*9,v*9,9,4)-.5),U=(u+wx+1)%1,V=(v+wy+1)%1;
+ /* plis en losanges entre les pores, deux tailles */const[a,b]=cel(U*20,V*20,20,11,.95),[c,d]=cel(U*46,V*46,46,21,.95),[p,,r]=cel(u*13,v*13,13,31,.9);
+ let h=.55*pe(0,.22,b-a)+.25*pe(0,.3,d-c)+.12*no(u*64,v*64,64,5)+.1*no(u*18,v*18,18,6);h-=(.35+.5*r)*pe(.20+.08*r,.03,p);H[y*W+x]=h}
+const B=Buffer.alloc(W*W*3);let mn=9,mx=-9;for(const h of H){mn=Math.min(mn,h);mx=Math.max(mx,h)}for(let y=0;y<W;y++)for(let x=0;x<W;x++){const g=(a,b)=>H[((y+b+W)%W)*W+(x+a+W)%W],o=(y*W+x)*3;B[o]=Math.max(0,Math.min(255,127.5-(g(1,0)-g(-1,0))*330));B[o+1]=Math.max(0,Math.min(255,127.5+(g(0,1)-g(0,-1))*330));B[o+2]=255*(H[y*W+x]-mn)/(mx-mn)}
+execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s',W+'x'+W,'-i','-','-frames:v','1','-c:v','libwebp','-quality','72','-compression_level','6',path.join(process.argv[2],'peau-micro-n0.webp')],{input:B,maxBuffer:1e8});
