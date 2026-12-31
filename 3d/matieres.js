@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=a7ea24b3';
-import{MOY,TAILLES}from'./t/moyennes.js?v=a7ea24b3';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=a7ea24b3';
-import{humain}from'./humainGL.js?v=a7ea24b3';
-import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=a7ea24b3';
+import*as T from'../lib/three/three.min.js?v=58ea30f0';
+import{MOY,TAILLES}from'./t/moyennes.js?v=58ea30f0';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=58ea30f0';
+import{humain}from'./humainGL.js?v=58ea30f0';
+import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=58ea30f0';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -82,11 +82,12 @@ float al=1.-exp(-de*1.5/max(c,.25));al=mix(al,1.,F);diffuseColor.rgb=mix(diffuse
  vec3 e0=getIBLIrradiance((viewMatrix*vec4(rM,0.)).xyz)/PI;vec3 q=clamp(Er/max(e0,vec3(1e-4)),0.,2.5);float lq=dot(q,vec3(.33));kL=mix(vec3(1.),mix(vec3(lq),q,.35*(1.-.8*uS)),wL);radiance*=kL;/* dans une salle d'or, la lumière renvoyée vire au rouge à chaque rebond : l'œil s'y habitue, on en retire une part */Er=mix(Er,vec3(dot(Er,vec3(.3,.6,.1)))*vec3(1.08,1.,.84),.75*uS*material.metalness);radiance=mix(radiance,Er,wL*smoothstep(.45,1.,material.roughness));
  #endif
  }}}\n#include <lights_fragment_end>\n`+(o.jour?`#if NUM_DIR_LIGHTS>0\nreflectedLight.directDiffuse+=BRDF_Lambert(diffuseColor.rgb)*directionalLights[0].color*${o.jour.toFixed(2)}*max(0.,-dot(normal,directionalLights[0].direction))*zoneK();\n#endif\n`:''))
+ .replace('#include <color_fragment>','#include <color_fragment>'+(o.peau&&o.pnj?'\n{/* même teinte que la peau vue de près (humainGL.js) */float l=dot(diffuseColor.rgb,vec3(.30,.59,.11));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.80);}':''))
  .replace('#include <aomap_fragment>',(o.duvet?`/* fibres : l'étoffe et les cheveux accrochent la lumière sur leur contour */
 {float nv=1.-saturate(dot(normal,geometryViewDir));reflectedLight.indirectDiffuse+=(irradiance+iblIrradiance)/PI*(diffuseColor.rgb*.7+.05)*pow(nv,3.)*${o.duvet.toFixed(2)};reflectedLight.directDiffuse*=1.+pow(nv,4.)*${o.duvet.toFixed(2)};}
 `:'')+(o.peau?`/* peau : la lumière pénètre et ressort en rouge près de l'ombre */
 #if NUM_DIR_LIGHTS>0
-{float nl=dot(normal,directionalLights[0].direction);float jo=clamp(dot(reflectedLight.directDiffuse,vec3(1.)),0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.022,.012)*smoothstep(-.25,.15,nl)*(1.-smoothstep(.15,.75,nl))*(.25+.75*jo);reflectedLight.indirectDiffuse*=vec3(1.05,.99,.96);}
+{float nl=dot(normal,directionalLights[0].direction);float jo=clamp(dot(reflectedLight.directDiffuse,vec3(1.)),0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.022,.012)*smoothstep(-.25,.15,nl)*(1.-smoothstep(.15,.75,nl))*min(1.,jo*6.);/* rien à l'ombre portée : le visage y luisait en rouge */reflectedLight.indirectDiffuse*=vec3(1.02,.99,.98);}
 #endif
 `:'')+'#include <aomap_fragment>\n{float k=mix(mix(zoneK(),1.,uS),1.,wL);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k;}');
  if(o.hum==='peau')s.uniforms.uMi={value:image('peau-micro','n')};if(o.hum)f=humain(o,s,f,T.ShaderChunk);s.fragmentShader=pre+f};m.customProgramCacheKey=()=>JSON.stringify(o)+(Q.t>0);return m}
