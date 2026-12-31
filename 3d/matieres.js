@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=74ccc785';
-import{MOY,TAILLES}from'./t/moyennes.js?v=74ccc785';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=74ccc785';
-import{humain}from'./humainGL.js?v=74ccc785';
-import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=74ccc785';
+import*as T from'../lib/three/three.min.js?v=a7ea24b3';
+import{MOY,TAILLES}from'./t/moyennes.js?v=a7ea24b3';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=a7ea24b3';
+import{humain}from'./humainGL.js?v=a7ea24b3';
+import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=a7ea24b3';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -32,7 +32,7 @@ function patche(m,o){m.userData.sonde={value:0};if(o.carte){m.userData.carte={va
  s.vertexShader='varying vec3 vMo;uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vent?`{vec4 q=modelMatrix*${'vec4(transformed,1.)'};\n#ifdef USE_INSTANCING\nq=modelMatrix*instanceMatrix*vec4(transformed,1.);\n#endif\nfloat h=clamp(transformed.y,0.,1.5);transformed.x+=${o.vent.toFixed(3)}*h*sin(uT*1.4+q.x*.8+q.z*.5);transformed.z+=${(o.vent*.7).toFixed(3)}*h*sin(uT*1.1+q.z*.9);}`:'')).replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvMo=(modelMatrix*q).xyz;}');
  if(o.pnj)s.vertexShader=PNJ_GLSL.decl+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+PNJ_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\n'+PNJ_GLSL.corps);if(o.pnj)s.vertexShader=s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','').replace(/^/,'varying vec3 vMo;uniform float uT;\n');
  if(o.bete)s.vertexShader='varying vec4 vB;\n'+s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','varying vec3 vMo;uniform float uT;\n'+BETE_GLSL.decl).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+BETE_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\nvB=vec4(position,bete.y);'+BETE_GLSL.corps);
- let f=s.fragmentShader,pre=(o.bete?'varying vec4 vB;float hB,fB,oB=0.;\n':'')+'varying vec3 vMo;uniform vec4 uZA['+NZ+'],uZB['+NZ+'];uniform float uS,uT;\n'+CLARTE+BRUIT+`
+ let f=s.fragmentShader,pre=(o.bete?'varying vec4 vB;float hB,fB,oB=0.;\n':'')+'varying vec3 vMo;uniform vec4 uZA['+NZ+'],uZB['+NZ+'];uniform float uS,uT;/* part du ciel qui arrive ici, pour les reflets ajoutés */vec3 kL=vec3(1.);\n'+CLARTE+BRUIT+`
  float zoneK(){float k=1.;for(int i=0;i<${NZ};i++){vec3 c=(uZA[i].xyz+uZB[i].xyz)*.5,h=(uZB[i].xyz-uZA[i].xyz)*.5,d=abs(vMo-c)-h;float e=max(d.x,max(d.y,d.z));k=min(k,mix(uZA[i].w,1.,smoothstep(-uZB[i].w,uZB[i].w*.25,e)));}return k;}\n`;
  /* poil couché, laine bouclée, plumes : relief et teinte fins, effacés quand ils deviennent plus petits qu'un point de l'écran */if(o.bete)f=f.replace('#include <color_fragment>',`#include <color_fragment>
 {vec3 q=vB.xyz;fB=clamp(1.4-length(fwidth(q))*(vB.w<2.5?170.:300.),0.,1.);float a;if(vB.w<1.5){/* mèches bouclées sur la toison, poil ras sur la face et les pattes */float ax=(q.z-.625)*.8-(q.y-.785)*.6;float ras=max(smoothstep(-.02,.02,ax)*step(.5,q.y),1.-smoothstep(.29,.37,q.y+.03*bz(q*40.)));vec3 w=q+.018*vec3(bz(q*31.),bz(q*31.+9.),bz(q*31.+17.));float r1=1.-abs(2.*bz(w*44.)-1.),r2=1.-abs(2.*bz(w*105.+3.)-1.),c1=bz(q*vec3(420.,150.,150.));float la=r1*.5+r2*.32+c1*.18,po=bz(q*vec3(330.,330.,90.))*.6+bz(q*vec3(120.,120.,40.))*.4;a=mix(la,.32+.36*po,ras);hB=mix(la*.0085,po*.0008,ras);
@@ -77,9 +77,9 @@ float al=1.-exp(-de*1.5/max(c,.25));al=mix(al,1.,F);diffuseColor.rgb=mix(diffuse
  #ifdef DOUBLE_SIDED
  gM*=faceDirection;
  #endif
- vec3 En,Er;wL=lumE(vMo,gM,nM,rM,En,Er);if(wL>0.){if(uCu<.5){float le=dot(En,vec3(.3,.6,.1));En=mix(En,vec3(le),uNe*smoothstep(.25,.05,le));}irradiance*=1.-wL;iblIrradiance=mix(iblIrradiance,mix(En,vec3(dot(En,vec3(.3,.6,.1)))*vec3(1.1,1.,.82),.55*uS)*PI,wL);if(uCu>.5)radiance*=1.-wL;else{
+ vec3 En,Er;wL=lumE(vMo,gM,nM,rM,En,Er);if(wL>0.){if(uCu<.5){float le=dot(En,vec3(.3,.6,.1));En=mix(En,vec3(le),uNe*smoothstep(.25,.05,le));}irradiance*=1.-wL;iblIrradiance=mix(iblIrradiance,mix(En,vec3(dot(En,vec3(.3,.6,.1)))*vec3(1.1,1.,.82),.55*uS)*PI,wL);if(uCu>.5){kL=vec3(1.-wL);radiance*=kL;}else{
  #if defined(USE_ENVMAP)&&defined(ENVMAP_TYPE_PMREM)
- vec3 e0=getIBLIrradiance((viewMatrix*vec4(rM,0.)).xyz)/PI;vec3 q=clamp(Er/max(e0,vec3(1e-4)),0.,2.5);float lq=dot(q,vec3(.33));radiance*=mix(vec3(1.),mix(vec3(lq),q,.35*(1.-.8*uS)),wL);/* dans une salle d'or, la lumière renvoyée vire au rouge à chaque rebond : l'œil s'y habitue, on en retire une part */Er=mix(Er,vec3(dot(Er,vec3(.3,.6,.1)))*vec3(1.08,1.,.84),.75*uS*material.metalness);radiance=mix(radiance,Er,wL*smoothstep(.45,1.,material.roughness));
+ vec3 e0=getIBLIrradiance((viewMatrix*vec4(rM,0.)).xyz)/PI;vec3 q=clamp(Er/max(e0,vec3(1e-4)),0.,2.5);float lq=dot(q,vec3(.33));kL=mix(vec3(1.),mix(vec3(lq),q,.35*(1.-.8*uS)),wL);radiance*=kL;/* dans une salle d'or, la lumière renvoyée vire au rouge à chaque rebond : l'œil s'y habitue, on en retire une part */Er=mix(Er,vec3(dot(Er,vec3(.3,.6,.1)))*vec3(1.08,1.,.84),.75*uS*material.metalness);radiance=mix(radiance,Er,wL*smoothstep(.45,1.,material.roughness));
  #endif
  }}}\n#include <lights_fragment_end>\n`+(o.jour?`#if NUM_DIR_LIGHTS>0\nreflectedLight.directDiffuse+=BRDF_Lambert(diffuseColor.rgb)*directionalLights[0].color*${o.jour.toFixed(2)}*max(0.,-dot(normal,directionalLights[0].direction))*zoneK();\n#endif\n`:''))
  .replace('#include <aomap_fragment>',(o.duvet?`/* fibres : l'étoffe et les cheveux accrochent la lumière sur leur contour */
