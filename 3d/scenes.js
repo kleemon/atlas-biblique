@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=ea6d5329';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=ea6d5329';
-import{herode}from'./herode.js?v=ea6d5329';
-import{capernaum}from'./capernaum.js?v=ea6d5329';
-import{bethesda}from'./bethesda.js?v=ea6d5329';
-import{navire}from'./navire.js?v=ea6d5329';
-import*as O from'./objets.js?v=ea6d5329';
+import{C}from'./outils.js?v=74ccc785';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=74ccc785';
+import{herode}from'./herode.js?v=74ccc785';
+import{capernaum}from'./capernaum.js?v=74ccc785';
+import{bethesda}from'./bethesda.js?v=74ccc785';
+import{navire}from'./navire.js?v=74ccc785';
+import*as O from'./objets.js?v=74ccc785';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -40,7 +40,7 @@ export const SCENES=[
  sait:'Aucun reste de ce temple n\'a été identifié. Son plan allongé ressemble à ceux d\'Aïn Dara et de Tell Tayinat, deux temples du nord de la Syrie et du sud de la Turquie. Les spécialistes ne sont pas d\'accord sur le plus proche des deux.',
  sup:'Les portes et le voile sont ouverts pour la visite. L\'épaisseur des murs, le socle de six coudées (repris d\'Ézéchiel 41.8), le toit plat, les créneaux, la forme des chérubins, les dimensions de la cour et la place des colonnes devant le portique plutôt que dedans.',
  src:[['The New \'Ain Dara Temple: Closest Solomonic Parallel, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/the-new-ain-dara-temple-closest-solomonic-parallel/'],['Solomon\'s Temple in Context, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/solomons-temple-in-context/'],T1]},
-{id:'temple-d-herode',pnj:1,vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton","colombe"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
+{id:'temple-d-herode',pnj:1,/* portiques profonds : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton","colombe"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
  t:'C\'est le temple que Jésus et les apôtres ont connu. Hérode a fait reconstruire le sanctuaire à partir de 20 ou 19 avant J.-C. et a presque doublé l\'esplanade. On y entre par les portiques, puis on monte de cour en cour jusqu\'au sanctuaire.',
  d:[['Esplanade','environ 485 × 280 à 315 m','relevés de l\'enceinte'],['Cour des femmes','135 × 135 coudées','60,75 m de côté'],['Cour intérieure','187 × 135 coudées','84 × 61 m'],['Façade du sanctuaire','100 × 100 coudées','45 × 45 m'],['Grande salle','40 × 20 × 40 coudées','18 × 9 × 18 m'],['Lieu très saint','20 × 20 coudées','9 × 9 m'],['Autel','32 × 32 × 10 coudées','14,4 × 14,4 × 4,5 m']],
  pts:[{n:'Le portique de Salomon',pied:[142,-6],p:v(150,6,0),vue:v(104,9,30,150,5,-6),r:[42,9,21,22],t:'Le portique de l\'est, à double rangée de colonnes. Jésus y marche en hiver, et les premiers chrétiens s\'y réunissent (Actes 3.11 et 5.12).'},
@@ -93,7 +93,7 @@ export const SCENES=[
  {n:'Les petits bains',pied:[38.6,-3.2],p:v(44.3,1,0),vue:v(38.4,2.4,4.6,45,-.4,-1.5),dans:1,t:'À l\'est, de petits bassins à marches ont été aménagés dans des grottes. Leur usage au temps de Jésus est discuté.'},
  {n:'Le troupeau',pied:[7,63.6],p:v(18,1.5,69),vue:v(5,4.4,76,19,.4,68.5),r:[15,2,0,0],t:'La porte des Brebis est toute proche. Selon Néhémie, les prêtres l\'ont rebâtie. Le nom évoque les bêtes que l\'on menait vers le temple.'}],
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
- sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
+ /* portiques : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
 {id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["couche","poule","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,

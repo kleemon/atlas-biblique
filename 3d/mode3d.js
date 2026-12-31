@@ -1,14 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=ea6d5329';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=ea6d5329';
-import{Rayons}from'./rayons.js?v=ea6d5329';
-import{Foule}from'./foule.js?v=ea6d5329';import{animeTout}from'./anime.js?v=ea6d5329';import{vivants}from'./outils.js?v=ea6d5329';
-import{T,M}from'./outils.js?v=ea6d5329';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=ea6d5329';
-import{SCENES}from'./scenes.js?v=ea6d5329';
-import{DETAILS}from'./details.js?v=ea6d5329';
-import{RECITS}from'./recits.js?v=ea6d5329';
-import{Murs,Marcheur}from'./visite.js?v=ea6d5329';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=74ccc785';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=74ccc785';
+import{Rayons}from'./rayons.js?v=74ccc785';
+import{Foule}from'./foule.js?v=74ccc785';import{animeTout}from'./anime.js?v=74ccc785';import{vivants}from'./outils.js?v=74ccc785';
+import{T,M}from'./outils.js?v=74ccc785';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=74ccc785';
+import{SCENES}from'./scenes.js?v=74ccc785';
+import{DETAILS}from'./details.js?v=74ccc785';
+import{RECITS}from'./recits.js?v=74ccc785';
+import{Murs,Marcheur}from'./visite.js?v=74ccc785';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -184,7 +184,7 @@ function dessine(){if(!X||!actif)return;recul();Co?Co.render():R.render(Sc,Ca);i
  const pris=pl.map(p=>[p[2]-14,p[3]-14,p[2]+14,p[3]+14]);pl.sort((a,b)=>a[0]-b[0]).forEach(([,e,x,y,g])=>{const n=e._l??=e.lastChild.offsetWidth||0,q=g?[x-20-n,y-13,x-16,y+13]:[x+16,y-13,x+20+n,y+13],ko=pris.some(p=>q[0]<p[2]&&q[2]>p[0]&&q[1]<p[3]&&q[3]>p[1]);e.classList.toggle('m',ko);if(!ko)pris.push(q)});sale=false}
 /* l'œil s'habitue à la pénombre des intérieurs */
 /* l'œil se règle sur la lumière du lieu et, si elle est plus forte, sur celle de ce qu'il regarde */
-const Vu=new T.Vector3();function pupille(dt){let e=expo,cl=clarteEn(Ca.position);if(cl!=null){Ca.getWorldDirection(Vu).multiplyScalar(16).add(Ca.position);const v=clarteEn(Vu);if(v>cl)cl=Math.pow(Math.max(cl,.01),.35)*Math.pow(v,.65)}if(cl!=null)e*=Math.min(3,Math.max(.92,(.62/Math.max(cl,.01))**.52))*(1+(S.yeux||0)*(1-Math.min(1,cl/.4)));else if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}
+const Vu=new T.Vector3();function pupille(dt){let e=expo,cl=clarteEn(Ca.position);if(cl!=null){Ca.getWorldDirection(Vu).multiplyScalar(16).add(Ca.position);const v=clarteEn(Vu);if(v>cl)cl=Math.pow(Math.max(cl,.01),.35)*Math.pow(v,.65)}if(cl!=null)e*=Math.min(3,Math.max(.92,(.62/Math.max(cl,.01))**.52))*(1+(S.yeux||0)*(1-Math.min(1,cl/.4))**(S.seuil||1));else if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}
 /* si l'appareil peine, on baisse la finesse de l'image, puis le niveau de détail */
 function surveille(dt){if(document.hidden||dt>.5)return;img++;if(img<12)return;lents=lents*.94+dt*.06;if(img<70)return;if(lents>.042){img=0;lents=.02;if(px>.8){px=Math.max(.75,px*.8);taille()}else if(choix==='auto'&&Q.id!=='leger'){const o=Object.keys(NIVEAUX);change(o[o.indexOf(Q.id)-1])}}}
 function boucle(){if(raf||!actif)return;dernier=0;const f=t=>{raf=0;if(!actif)return;raf=requestAnimationFrame(f);if(!X)return;const dt=dernier?Math.min(.1,(t-dernier)/1000):.016,brut=dernier?(t-dernier)/1000:0;dernier=t;
