@@ -1,7 +1,7 @@
 /* Explications affichées quand on clique sur un élément d'un modèle. Pour chacun : n nom, q ce que c'est, u à quoi il sert,
    s source ou part supposée, r passage [livre, chapitre, premier et dernier verset, comptés depuis 0], b boîtes [x0,y0,z0,x1,y1,z1] en mètres.
    La plus petite boîte qui contient le point touché l'emporte. g : partie générale (sol, mur) ; i : place des pastilles. */
-import{C}from'./outils.js?v=5c0ef639';
+import{C}from'./outils.js?v=2fe298cb';
 const bo=(x,y,z,a,h,c=a)=>[x-a,y,z-c,x+a,y+h,z+c],deux=f=>[-1,1].map(f),pl=(L,f)=>L.map(f),de=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const MI='Mishna, Middot ',JO='Flavius Josèphe, ';
 const YF=6*C,YI=13.5*C,YP=16*C,YS=22*C,XM=148.5*C,AX=38*C,RO=214.9,ES=z=>153+27*(250-z)/483;
@@ -167,7 +167,7 @@ const CAPERNAUM=[
 {n:'Le filet qui sèche',q:'Un filet de lin suspendu à des piquets.',u:'Le lin pourrit s\'il reste mouillé. Après chaque nuit de pêche, il fallait laver le filet, le faire sécher et réparer les mailles.',s:'Marc 1 montre Jacques et Jean qui réparent leurs filets.',r:[40,0,18,19],b:[[-2.8,-.5,18,3.5,2.2,19.4]]},
 {n:'Les poids du filet',q:'Des pierres percées, attachées au bord du filet.',u:'Elles font descendre le bas du filet au fond, pendant que le haut reste à la surface.',s:'On en a retrouvé un grand nombre autour du lac, en pierre et en plomb.',b:[[-3.3,-.9,21.95,1.4,.15,22.4]]},
 {n:'Le filet étalé',q:'Un grand filet posé à terre, que des pêcheurs réparent.',u:'On le déploie en arc de cercle, puis on le tire vers le rivage. Jésus en fait une parabole.',r:[39,12,46,47],b:[[-3.4,-.7,19.6,1.5,.35,21.95]]},
-{n:'Le poisson qui sèche',q:'Des poissons ouverts à l\'air sur une claie de roseaux.',u:'Séché et salé, le poisson se garde et se transporte. Le lac en vendait loin.',s:'La ville voisine de Magdala était connue pour son poisson salé. La claie est supposée.',b:[[11.1,-.3,18.1,14.1,1.4,19.9]]},
+{n:'Le poisson qui sèche',q:'Des poissons couchés à l\'air sur une claie de roseaux : des tilapias, hautes et plates, et des barbeaux, plus longs.',u:'Séché et salé, le poisson se garde et se transporte. Le lac en vendait loin.',s:'La ville voisine de Magdala était connue pour son poisson salé. Les espèces séchées ici et la claie sont supposées.',b:[[11.1,-.3,18.1,14.1,1.4,19.9]]},
 {n:'Les paniers',q:'Des paniers tressés.',u:'Ils servaient à porter le poisson du rivage au village.',b:[[14,-.4,19,16.5,.7,20.3]]},
 {n:'Les pièces d\'argent',q:'De petites pièces d\'argent, posées sur la table.',u:'Les taxes se payaient en monnaie. Une pièce de quatre drachmes suffisait pour l\'impôt du temple de deux personnes, comme celle que Pierre trouve dans la bouche d\'un poisson.',s:'Matthieu 17, à Capernaüm.',r:[39,16,23,26],b:[bo(21.68,.55,16.68,.22,.3)]},
 {n:'Le poste de péage',q:'Une table à l\'ombre d\'une toile, avec un coffre et un registre.',u:'La frontière passait tout près, entre le territoire d\'Hérode Antipas et celui de Philippe. On taxait les marchandises et sans doute la pêche. Lévi, aussi appelé Matthieu, travaillait à un bureau de ce type.',s:'Marc 2. L\'emplacement et l\'aspect sont supposés.',r:[40,1,13,13],b:[[19.3,-.4,14.7,23.8,2.8,18.2]]},
