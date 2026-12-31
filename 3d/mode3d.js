@@ -1,14 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=3b01a638';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=3b01a638';
-import{Rayons}from'./rayons.js?v=3b01a638';
-import{Foule}from'./foule.js?v=3b01a638';import{animeTout}from'./anime.js?v=3b01a638';import{vivants}from'./outils.js?v=3b01a638';
-import{T,M}from'./outils.js?v=3b01a638';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=3b01a638';
-import{SCENES}from'./scenes.js?v=3b01a638';
-import{DETAILS}from'./details.js?v=3b01a638';
-import{RECITS}from'./recits.js?v=3b01a638';
-import{Murs,Marcheur}from'./visite.js?v=3b01a638';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=2bcbcb7f';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=2bcbcb7f';
+import{Rayons}from'./rayons.js?v=2bcbcb7f';
+import{Foule}from'./foule.js?v=2bcbcb7f';import{animeTout}from'./anime.js?v=2bcbcb7f';import{vivants}from'./outils.js?v=2bcbcb7f';
+import{T,M}from'./outils.js?v=2bcbcb7f';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=2bcbcb7f';
+import{SCENES}from'./scenes.js?v=2bcbcb7f';
+import{DETAILS}from'./details.js?v=2bcbcb7f';
+import{RECITS}from'./recits.js?v=2bcbcb7f';
+import{Murs,Marcheur}from'./visite.js?v=2bcbcb7f';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -98,7 +98,7 @@ function vue(v,ensemble){const c=V(v),t=V(v,3);if(ensemble&&Ca.aspect<1.25)c.sub
 const deEnsemble=v=>v===S.vue||v===S.vueO;
 function place(v){const[c,t]=vue(v,deEnsemble(v));Ca.position.copy(c);Or.target.copy(t);Or.update();sale=true}
 function vers(v){if(P.doux)return place(v);const[c,t]=vue(v,deEnsemble(v));vol={t0:performance.now(),d:1300,c0:Ca.position.clone(),t0v:Or.target.clone(),c,t};boucle()}
-function ouvrir(o,bougeVue){ouvert=o;if(X.couvre)X.couvre.visible=!o;dedans(o);R.shadowMap.needsUpdate=true;if(bougeVue){pt=null;vers(o&&S.vueO||S.vue);panneau()}cmd();sale=true}
+function ouvrir(o,bougeVue){ouvert=o;if(X.couvre)X.couvre.visible=!o;if(X.foule){X.foule.ouvert=o;X.foule.pose()}dedans(o);R.shadowMap.needsUpdate=true;if(bougeVue){pt=null;vers(o&&S.vueO||S.vue);panneau()}cmd();sale=true}
 function roule(k,net){if(!X.roule)return;const a=roul,t0=performance.now();roul=k;const fin=()=>{if(X.bl){X.bl.m.setPosition(-1.62*k,.77,.27);Mu=new Murs(X.murs);if(W)W.murs=Mu}};if(P.doux||net){bouge=null;X.roule(k);fin();R.shadowMap.needsUpdate=sale=true}else bouge=t=>{const u=Math.min(1,(t-t0)/2200),e=u*u*(3-2*u);X.roule(a+(k-a)*e);R.shadowMap.needsUpdate=true;sale=true;if(u>=1){bouge=null;fin()}};cmd();boucle()}
 function point(k){const q=S.pts[k];if(G)finRecit(true);ferme();pt=k;if(W){debout(q);panneau();P.montre?.();return}if(q.dans&&!ouvert&&X.couvre)ouvrir(true);if(q.ferme&&ouvert)ouvrir(false);vers(q.vue);panneau();P.montre?.()}
 

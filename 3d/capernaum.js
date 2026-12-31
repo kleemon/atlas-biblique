@@ -1,10 +1,10 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=3b01a638';
-import{interieur,MAILLES}from'./matieres.js?v=3b01a638';
-import{garnit}from'./lieux.js?v=3b01a638';
-import*as V from'./vie.js?v=3b01a638';
-import{campagne,touffes}from'./campagne.js?v=3b01a638';
-import*as O from'./objets.js?v=3b01a638';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=2bcbcb7f';
+import{interieur,MAILLES}from'./matieres.js?v=2bcbcb7f';
+import{garnit}from'./lieux.js?v=2bcbcb7f';
+import*as V from'./vie.js?v=2bcbcb7f';
+import{campagne,touffes}from'./campagne.js?v=2bcbcb7f';
+import*as O from'./objets.js?v=2bcbcb7f';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -139,7 +139,7 @@ export function capernaum(){
   for(const[sx,sz,x,z]of[[-1,-1,6.2,2.1],[1,-1,8.5,2.1],[-1,1,6.2,4.75],[1,1,8.5,4.75]]){const co=[N[0]+sx*.42,N[1]+.04,N[2]+sz*.95],bo=[sx<0?T4[0]-.03:T4[2]+.03,yP+.06,mele(co[2],z,.25)];l.barre(M.corde(),co,bo,.012,6);/* la corde passe dans les deux poings (places données par humain.mjs), puis son bout retombe */const q=Math.atan2(bo[0]-x,bo[2]-z),e=1.7/1.72,g=(u,y,v)=>[x+(u*Math.cos(q)+v*Math.sin(q))*e,yP+y*e,z+(v*Math.cos(q)-u*Math.sin(q))*e],A=g(-.002,1.053,.404),B=g(.002,1.233,.369),C=[g(.003,1.27,.362),g(.006,1.315,.372),g(.022,1.325,.40),g(.040,1.28,.432),g(.046,1.15,.445),g(.040,.98,.437),g(.052,.80,.446),g(.060,.62,.44)].map(p=>new T.Vector3(...p));TIRE.push([x,z,q]);l.barre(M.corde(),bo,A,.012,6);l.barre(M.corde(),A,B,.012,6);l.pose(M.corde(),new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(...B),...C]),seg(36,14),.012,6),[],.075,.9)}
   for(const[n,x,z,q,o]of[['ancien',5.1,1.5,1.0,{robe:0xc9b48e,manteau:0x5b3a2a,coiffe:0xd8ccb2,barbe:0xb9b2a6}],['homme',5.0,3.1,1.5,{robe:0xb79d74,manteau:0x39506b}],['femme',4.75,4.5,1.8,{robe:0x9c4a36,coiffe:0xdccfb4}],['homme',9.9,2.2,-1.2,{robe:0xd8cbb0,manteau:0x6d4a2f}],['ancien',9.8,4.2,-1.7,{robe:0xe0d4bb,manteau:0x4d4038,coiffe:0xe6dcc6}],['homme',8.6,6.1,-2.7,{robe:0xa98e68,manteau:0x7a3b2a}]])gens(l,n,x,.05,z,q,{...o,va:0});
   l.dans([10.55,1.35,.6],()=>{l.boite(M.basalteT(),.3,.06,.3,0,-.07,0);l.tour(M.argile(),[[0,0],[.05,.004],[.07,.03],[.05,.05],[.02,.052]],0,0,0,20);l.flamme(-.07,.05,0,.1)})});
- for(const[x,z,q,o]of[[6.2,2.1,.8,{robe:0xb79d74,manteau:0x5d452f}],[8.5,2.1,-.8,{robe:0xc9b48e,manteau:0x39506b}],[6.2,4.75,2.3,{robe:0xa98e68,manteau:0x7a3b2a}],[8.5,4.75,-2.3,{robe:0xd8cbb0,manteau:0x46553a}]])gens(k,'tireur',x,yP,z,TIRE.find(t=>t[0]===x&&t[1]===z)?.[2]??q,{...o,stat:1});
+ for(const[x,z,q,o]of[[6.2,2.1,.8,{robe:0xb79d74,manteau:0x5d452f}],[8.5,2.1,-.8,{robe:0xc9b48e,manteau:0x39506b}],[6.2,4.75,2.3,{robe:0xa98e68,manteau:0x7a3b2a}],[8.5,4.75,-2.3,{robe:0xd8cbb0,manteau:0x46553a}]])gens(k,'tireur',x,yP,z,TIRE.find(t=>t[0]===x&&t[1]===z)?.[2]??q,{...o,va:0,dur:1,couvre:1});
  k.dans([-8.4,yT+.1,-4,0,.5,PI/2],()=>k.cyl(M.basalteT(),.14,.14,.8,0,-.4,0,20));for(let i=0;i<5;i++)k.boite(M.linge(),.9,.03,.6,-8.6+(i%2)*1.2,yT+.05,1+i*.75,i*.3,false,.01);
  /* ---------- la synagogue ---------- */
  {const x0=-9.2,x1=9.3,z0=-53,z1=-28.6,y=.5,HS=5.1,S='synagogue',o={e:1.1,t:.42,taille:1,y},fe=(...q)=>q.map(p=>[p-.35,3.3,.7,1]);l.dur(()=>l.boite(M.basalteT(),x1-x0+1.3,.62,z1-z0+1.3,(x0+x1)/2,-.14,(z0+z1)/2,0,false,.03));
