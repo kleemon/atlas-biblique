@@ -15,7 +15,7 @@ const al=(i,j,k,s)=>{let h=Math.imul(i,374761393)^Math.imul(j,668265263)^Math.im
 export function cel(x,y,z){const i=Math.floor(x),j=Math.floor(y),k=Math.floor(z);let a=9,b=9,r=0;for(let u=-1;u<2;u++)for(let v=-1;v<2;v++)for(let w=-1;w<2;w++){const I=i+u,J=j+v,K=k+w,X=I+al(I,J,K,1)-x,Y=J+al(I,J,K,2)-y,Z=K+al(I,J,K,3)-z,d=X*X+Y*Y+Z*Z;if(d<a){b=a;a=d;r=al(I,J,K,4)}else if(d<b)b=d}return[Math.sqrt(a),Math.sqrt(b),r]}
 /* lèvres : bord haut, bord bas et ligne de la bouche selon l'écart au milieu */
 export const LEVRE={coin:.0285,haut:x=>1.5478+.0016*G(x-.0065,.005)-.0085*Math.pow(x/.0285,2.2),bas:x=>1.5275+.0125*Math.pow(x/.0285,2.4),mi:x=>1.5395+.0004*Math.cos(x*300)};
-/* femmes : contour relevé sur les deux planches en argile, reporté par numéro de sommet sur l'homme de référence */export const LEVREF={coin:.0245,haut:x=>1.5434+.0008*G(x-.0046,.004)-.0045*Math.pow(x/.0245,1.8),bas:x=>1.5254+.0135*Math.pow(x/.0245,2.2),mi:x=>1.5385};
+/* femmes : contour relevé sur les deux planches en argile, reporté par numéro de sommet sur l'homme de référence */export const LEVREF={coin:.0262,haut:x=>1.5434+.0008*G(x-.0046,.004)-.0045*Math.pow(x/.0262,1.8),bas:x=>1.5254+.0135*Math.pow(x/.0262,2.2),mi:x=>1.5385};
 export const levres=(x,y,z,V=LEVRE)=>{x=Math.abs(x);const c=V.coin;if(z<.115||x>c+.0025)return 0;return pe(-.0012,.0012,V.haut(x)-y)*pe(-.0012,.0012,y-V.bas(x))*pe(c+.002,c-.0015,x)};
 export const SOURCIL=x=>{const t=bo((x-.0095)/.044);return[1.6255+.0080*Math.sin(Math.pow(t,.85)*2.35)-.0042*t*t,.0034*Math.pow(1-t,.45)*(.72+.6*Math.min(1,t*4))*1.05+.0008]};
 /* ongles et plis des doigts : repérés par les os */
