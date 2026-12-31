@@ -23,6 +23,10 @@ export const G={homme:{taille:1.72,asym:{nez:.0020,bouche:.0011,traits:{'eyes/l-
   visages:[{traits:{'nose/nose-hump-decr':.6,'head/head-round':.6,'nose/nose-width3-incr':.5,'mouth/mouth-lowerlip-volume-incr':.5}},{traits:{'nose/nose-scale-vert-incr':.5,'head/head-oval':.6,'cheek/x-cheek-inner-decr':.5}}]}};
 /* forme d'avant la sculpture : repères de la peau, des lèvres et de la barbe */
 G.repere={...G.homme,sculpte:0,traits:{'nose/nose-hump-incr':.55,'nose/nose-scale-vert-incr':.25,'nose/nose-point-down':.35,'nose/nose-width2-incr':.2,'eyebrows/eyebrows-trans-down':.35,'cheek/x-cheek-bones-incr':.45,'cheek/x-cheek-volume-decr':.35,'head/head-oval':.3,'mouth/mouth-scale-horiz-incr':.2,'mouth/mouth-angles-up':.35,'eyes/x-eye-bag-incr':.4,'eyes/x-eye-scale-decr':.12}};
+/* yeux des autres visages : même œil d'adulte (globe centré, iris de 11,8 mm), chacun garde la forme de ses paupières */
+{const o=G.homme.oeil,part=(L,k)=>L.map(([x,y])=>[x,y*k]),forme=(h,b,c)=>({haut:part(o.forme.haut,h),bas:part(o.forme.bas,b),coins:part(o.forme.coins,c)});
+G.ancien.oeil={...o,haut:1.2,bas:.6,forme:forme(.45,.3,.5),pli:{...o.pli,trace:o.pli.trace.map(([x,y])=>[x,y-1.2]),avance:part(o.pli.avance,.45),tombe:.7,creux:.3}};G.pretre.oeil={...o,haut:1.7,forme:forme(.8,.4,.7),pli:{...o.pli,avance:part(o.pli.avance,.8)}};
+G.femme.oeil={coins:[[20,18.9],[41,42.6]],globe:[1.0,-.5,1.2],mince:2,haut:0,bas:.1,ferme:.07,milieu:-2,iris:11.8,abaisse:0};G.porteuse.oeil={...G.femme.oeil}}
 /* le même, une main à la ceinture : outils.js partage les hommes entre les deux poses */
 G.passant={...G.homme,graine:5,bras:{L:G.homme.bras.L,R:{cible:[-.105,1.05,.205],vers:[-1,-.4,-.2],main:[.85,.10,.45],paume:[.1,-.25,-1],doigts:[.38,.44,.5,.56],pouce:.3}}};
 /* celui qui retient une corde, une main au-dessus de l'autre (toit de Capernaüm) ; vu de loin seulement, humain.mjs affiche la place des deux prises */
