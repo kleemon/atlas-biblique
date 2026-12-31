@@ -23,5 +23,25 @@ vec3 anime(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832,a=max(vie.w,0.),pa
   float r=a*.085*s1*(smoothstep(.95,1.25,p.y)-smoothstep(1.4,1.5,p.y));p.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*p.xz;p.x+=a*.012*sin(vie.z*2.+p.y*7.)*bas*(1.-smoothstep(0.,.12,.12-p.y));}
  return p;}`,
  corps:'{vec3 nq=objectNormal;transformed=anime(transformed,nq,uT);}',normale:'{vec3 pq=position;pq=anime(pq,objectNormal,uT);}'};
+/* Bêtes. bete : hasard (>0), espèce (1 mouton, 2 bœuf, 3 poule, 4 colombe), envie de brouter, second hasard. Cotes de figures.mjs, en mètres depuis le sol, tête vers +z. */
+export const BETE_GLSL={decl:`attribute vec4 bete;
+void penche(inout vec3 p,inout vec3 n,vec2 o,float a){float c=cos(a),s=sin(a);vec2 q=p.yz-o;p.yz=o+vec2(q.x*c-q.y*s,q.x*s+q.y*c);n.yz=vec2(n.y*c-n.z*s,n.y*s+n.z*c);}
+void vire(inout vec3 p,inout vec3 n,float z0,float a){float c=cos(a),s=sin(a);p.z-=z0;p.xz=vec2(p.x*c+p.z*s,p.z*c-p.x*s);p.z+=z0;n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}
+float bref(float t,float d){return smoothstep(0.,.1*d,t)*(1.-smoothstep(.7*d,d,t));}
+/* regard d'oiseau : la tête saute d'une position à l'autre */float saute(float t,float g){float i=floor(t),f=smoothstep(0.,.11,t-i);return mix(fract(sin(i*12.99+g*78.2)*437.5),fract(sin((i+1.)*12.99+g*78.2)*437.5),f)-.5;}
+vec3 animal(vec3 p,inout vec3 n,float t){float ph=bete.x*6.2832,e=bete.y;
+ if(e<1.5){/* mouton : broute longuement, relève la tête, regarde */
+  float g=bete.z*smoothstep(-.15,.4,sin(t*.13+ph)+.4*sin(t*.057+ph*3.)),o=bref(fract(t*.19+bete.w),.05)+bref(fract(t*.13+bete.x),.04);
+  p.x*=1.+.022*sin(t*2.1+ph)*(1.-smoothstep(.2,.42,abs(p.z)))*smoothstep(.34,.5,p.y);
+  p.y+=.03*o*sin(t*24.)*smoothstep(.075,.13,abs(p.x))*smoothstep(.72,.78,p.y)*smoothstep(.36,.42,p.z);p.x+=.035*sin(t*11.)*bref(fract(t*.09+bete.w),.16)*(1.-smoothstep(-.5,-.42,p.z))*(1.-smoothstep(.5,.62,p.y));
+  float wt=smoothstep(.36,.47,p.z)*smoothstep(.62,.75,p.y),w=smoothstep(.18,.5,p.z)*smoothstep(.42,.64,p.y+(p.z-.3)*.6);p.x+=wt*g*.004*sin(t*7.+ph)*smoothstep(.6,.67,p.z);
+  penche(p,n,vec2(.8,.5),wt*(-.8*g+(1.-g)*.10*sin(t*.4+ph)));vire(p,n,.42,wt*(1.-g)*.55*sin(t*.27+ph*2.)*smoothstep(.1,.5,abs(sin(t*.11+ph))));p.yz=vec2(.56,.26)+(p.yz-vec2(.56,.26))*(1.+.15*g*w);penche(p,n,vec2(.56,.26),w*(1.62*g+.05*g*sin(t*3.+ph)));vire(p,n,.2,w*g*.22*sin(t*.5+ph));}
+ else if(e<2.5){/* bœuf : rumine, balance la queue */
+  float w=smoothstep(.5,1.05,p.z)*smoothstep(.8,1.12,p.y),g=bete.z*smoothstep(.1,.7,sin(t*.09+ph)),q=(1.-smoothstep(-.88,-.8,p.z))*(1.-smoothstep(.45,1.28,p.y));
+  p.x*=1.+.014*sin(t*1.5+ph)*(1.-smoothstep(.4,.75,abs(p.z)))*smoothstep(.6,.85,p.y);p.x+=q*(.07*sin(t*.9+ph)+.30*sin(t*3.3)*bref(fract(t*.07+bete.w),.28));
+  p.x+=.011*sin(t*4.4+ph)*smoothstep(1.2,1.36,p.z)*(1.-smoothstep(1.08,1.24,p.y));penche(p,n,vec2(1.15,.5),w*(.42*g+.05*sin(t*.5+ph)));vire(p,n,.5,w*.26*sin(t*.19+ph*2.));}
+ else{/* oiseaux : la colombe est ramenée aux cotes de la poule */float k=e>3.5?1.93:1.;p*=k;float u=fract(t*.11+bete.w),pe=(e>3.5?.55:1.)*smoothstep(0.,.05,u)*(1.-smoothstep(.36,.42,u))*step(.3,fract(sin(floor(t*.11+bete.w)*7.7+bete.x*9.)*91.7)),c=.5+.5*sin(t*13.+ph);
+  float co=smoothstep(.02,.10,p.z)*smoothstep(.22,.33,p.y),te=smoothstep(.03,.09,p.z)*smoothstep(.29,.36,p.y);vire(p,n,.11,te*(1.-min(1.,pe*1.4))*1.5*saute(t*.8+ph,bete.x));penche(p,n,vec2(.37,.14),te*(1.-pe)*.35*saute(t*.8+ph,bete.w));penche(p,n,vec2(.25,.07),co*pe*(1.15+.38*c));penche(p,n,vec2(.17,-.01),smoothstep(.11,.18,p.y+co*pe)*(.55*pe+.03*sin(t*.7+ph)));p/=k;}
+ return p;}\n`,corps:'if(bete.x>0.){vec3 nq=objectNormal;transformed=animal(transformed,nq,uT);}',normale:'if(bete.x>0.){vec3 pq=position;pq=animal(pq,objectNormal,uT);}'};
 /* même mouvement pour une matière qui dessine tout le lieu (calcul des creux) : les copies qui ne sont pas des personnages n'ont pas l'attribut vie, leur phase vaut 0 */
-export function animeTout(m,uT){m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n#ifdef USE_INSTANCING\n'+PNJ_GLSL.decl+'\n#endif\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\nif(vie.x>0.)'+PNJ_GLSL.normale+'\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nif(vie.x>0.)'+PNJ_GLSL.corps+'\n#endif')}}
+export function animeTout(m,uT){m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n#ifdef USE_INSTANCING\n'+PNJ_GLSL.decl+BETE_GLSL.decl+'\n#endif\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\nif(vie.x>0.)'+PNJ_GLSL.normale+BETE_GLSL.normale+'\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nif(vie.x>0.)'+PNJ_GLSL.corps+BETE_GLSL.corps+'\n#endif')}}

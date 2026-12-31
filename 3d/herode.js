@@ -1,9 +1,9 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=ba917311';
-import*as V from'./vie.js?v=ba917311';
-import{interieur}from'./matieres.js?v=ba917311';
-import*as O from'./objets.js?v=ba917311';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=c704a655';
+import*as V from'./vie.js?v=c704a655';
+import{interieur}from'./matieres.js?v=c704a655';
+import*as O from'./objets.js?v=c704a655';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -194,7 +194,7 @@ export function herode(){OR=()=>M.orF();
  {/* toujours vus de loin : un tronc et une couronne bosselée suffisent */const a=alea(12),n=Math.round(260+380*Q.veg),V=[[],[],[]];for(let i=0;i<n;i++){const z=(a()-.5)*900,x=ES(z)+50+Math.pow(a(),.8)*560;V[i%3].push([x,h(x,z)-.2,z,0,a()*6.3,0,.8+a()*.7])}V.forEach((v,n)=>l.repete(v,q=>{const b=alea(n+50),f=relief(n+70,3);q.barre(M.tronc(),[0,0,0],[.2,2.2,.1],.38,7,.26);for(let i=0;i<4;i++){const s=1.5+b()*.7,g=new T.IcosahedronGeometry(s,2),p=g.attributes.position,c=new Float32Array(p.count*3),X=(b()-.5)*2.4,Y=2.9+b()*1.2,Z=(b()-.5)*2.4;for(let j=0;j<p.count;j++){const x=p.getX(j),y=p.getY(j),z=p.getZ(j),k=.68+.62*f(x*1.7+z+20,y*1.7+z*.6+i*9+20);p.setXYZ(j,x*k,y*k*.78,z*k);const o=(.45+.55*pente(-s,s,y))*(.6+.7*(k-.68));c.set([o,o,o],j*3)}g.computeVertexNormals();g.setAttribute('color',new T.BufferAttribute(c,3));q.pose(M.bosquet(),g,[X,Y,Z])}}))}
  /* ---- changeurs, colombes et bétail sous le portique royal ---- */
  const zR=SU-35.1,chg=(x,z,ry,s)=>l.dans([x,.3,z,0,ry,0],()=>{l.boite(M.bois(),1.5,.07,.75,0,.76,0,0,false,.015,1);for(const a of[-1,1])for(const b2 of[-1,1])l.boite(M.bois(),.08,.76,.08,a*.65,0,b2*.28,0,true,.01,.9);l.obstacle(1.5,.85,.75);const r2=alea(s);for(let i=0;i<11;i++){const q=.012,n=2+(r2()*9|0),x2=(r2()-.5)*1.25,z2=(r2()-.5)*.5;for(let j=0;j<n;j++)l.cyl(i%3?M.argent():M.bronze(),.017,.017,.005,x2+(r2()-.5)*.003,.83+j*.0055,z2,10)}/* balance */l.barre(M.bronze(),[.45,.83,.1],[.45,1.3,.1],.012,8);l.barre(M.bronze(),[.2,1.28,.1],[.7,1.28,.1],.009,6);for(const a of[-1,1]){for(let i=0;i<3;i++)l.barre(M.bronze(),[.45+a*.25,1.28,.1],[.45+a*.25+cs(i*2.1)*.07,.98,.1+sn(i*2.1)*.07],.002,3);l.tour(M.bronze(),[[0,.965],[.05,.97],[.08,.985],[.076,.985],[0,.972]],.45+a*.25,0,.1,18)}});
- const cage=(x,z,ry)=>l.dans([x,.3,z,0,ry,0],()=>{for(let e=0;e<2;e++)l.dans([0,e*.5,0],()=>{for(const y of[0,.44])l.boite(M.bois(),.9,.04,.6,0,y,0,0,false,.01,.9);for(let i=0;i<=12;i++)for(const s of[-1,1])l.barre(M.branche(),[-.43+i*.0717,.02,s*.28],[-.43+i*.0717,.46,s*.28],.007,4);for(let i=0;i<4;i++)l.dans([-.3+i*.2,.04,(i%2-.5)*.2,0,i*2.1,0],()=>{const b2=M.marbre();l.boule(b2,.07,0,.08,0,.8,.85,1.35,10);l.boule(b2,.034,0,.155,.075,1,1,1.1,8);l.boite(b2,.05,.012,.11,0,.075,-.12,0,false,.004,.9);l.pose(M.bronze(),new T.ConeGeometry(.009,.025,5),[0,.153,.118,PI/2,0,0])})});l.obstacle(.9,1,.6)});
+ const cage=(x,z,ry)=>l.dans([x,.3,z,0,ry,0],()=>{for(let e=0;e<2;e++)l.dans([0,e*.5,0],()=>{for(const y of[0,.44])l.boite(M.bois(),.9,.04,.6,0,y,0,0,false,.01,.9);for(let i=0;i<=12;i++)for(const s of[-1,1])l.barre(M.branche(),[-.43+i*.0717,.02,s*.28],[-.43+i*.0717,.46,s*.28],.007,4);for(let i=0;i<5;i++)betail(l,'colombe',-.33+i*.165,.045,(i%2-.5)*.24,i*2.1+x+e*1.3,[0xe9e6df,0xb9bcc4,0xe9e6df,0x9aa0ab,0xd8cfc2][(i+e)%5],1);});l.obstacle(.9,1,.6)});
  chg(6,zR+14,0,3);chg(12.5,zR+13,.2,8);chg(-1,zR+19,PI,5);chg(20,zR+18,-.3,11);chg(-9,zR+13.6,.1,14);cage(8.6,zR+18.6,.2);cage(16.5,zR+14,-.3);cage(-5,zR+17.5,.6);for(const[x,z,a]of[[26,15,.6],[27.4,16.4,.2],[25.6,17.6,1.4],[28.8,14.4,2.2]])betail(l,'mouton',x,.3,zR+z,a,0xddd2ba);betail(l,'boeuf',32,.3,zR+17,-.7,0x7c4a2c);betail(l,'boeuf',35.4,.3,zR+15.4,-.3,0x9a7650);betail(l,'mouton',ax+4,YP,-42*C,2,0xe2d8c4);
  V.paille(l,27,.305,zR+15.9,2.2,260,1);V.paille(l,33.6,.305,zR+16.2,2.4,280,2);for(const[i,x,z]of[[3,8.6,18.6],[4,16.5,14],[5,-5,17.5]])V.paille(l,x,.305,zR+z,.95,80,i);V.rouleau(l,30.4,.305,zR+17.8,.2,5);V.rouleau(l,17.6,.305,zR+14.5,.17,3);V.bol(l,9.35,.3,zR+18.9);V.bol(l,-4.2,.3,zR+17.2);
  /* ---- personnages ---- */
