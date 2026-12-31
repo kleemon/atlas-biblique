@@ -19,6 +19,7 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Lettre de Lakis** (`img/o-lettres.webp`, `img/o5.webp`) : © The Trustees of the British Museum, CC BY-NC-SA 4.0. Pas d'usage commercial.
 - **Modèles en 3D** (dossier `3d/`) : construits pour cet atlas d'après les mesures du texte biblique. Chaque modèle indique ce qui vient du texte et ce qui est supposé. Les formes sculptées (`3d/m/`) existent en trois niveaux de détail et les images de matières (`3d/t/`) en trois tailles, choisis selon l'appareil. Les programmes qui les fabriquent sont dans `3d/fabrique/` ; `node 3d/fabrique/versions.mjs` est à lancer avant chaque publication.
 - **Matières, ciels et objets numérisés du mode 3D** : Poly Haven et ambientCG, domaine public (CC0).
+- **Corps des personnages du mode 3D** : forme humaine de MakeHuman (makehumancommunity/mpfb2), domaine public (CC0) ; habits, peau et barbes calculés pour cet atlas.
 - **three.js** : MIT (`lib/three/`, version 0.187 réduite aux parties utilisées).
 - **Leaflet** : BSD 2 clauses. **Polices Alegreya, Alegreya Sans et Noto Serif Hebrew** : SIL Open Font License.
 

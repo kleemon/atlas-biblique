@@ -1,14 +1,14 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=a01c3b63';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=a01c3b63';
-import{Rayons}from'./rayons.js?v=a01c3b63';
-import{Foule}from'./foule.js?v=a01c3b63';import{animeTout}from'./anime.js?v=a01c3b63';import{vivants}from'./outils.js?v=a01c3b63';
-import{T,M}from'./outils.js?v=a01c3b63';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=a01c3b63';
-import{SCENES}from'./scenes.js?v=a01c3b63';
-import{DETAILS}from'./details.js?v=a01c3b63';
-import{RECITS}from'./recits.js?v=a01c3b63';
-import{Murs,Marcheur}from'./visite.js?v=a01c3b63';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=8cd18047';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=8cd18047';
+import{Rayons}from'./rayons.js?v=8cd18047';
+import{Foule}from'./foule.js?v=8cd18047';import{animeTout}from'./anime.js?v=8cd18047';import{vivants}from'./outils.js?v=8cd18047';
+import{T,M}from'./outils.js?v=8cd18047';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=8cd18047';
+import{SCENES}from'./scenes.js?v=8cd18047';
+import{DETAILS}from'./details.js?v=8cd18047';
+import{RECITS}from'./recits.js?v=8cd18047';
+import{Murs,Marcheur}from'./visite.js?v=8cd18047';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -67,10 +67,12 @@ async function lumiere(){const c=CIEL[S.ciel],u=Dome.material.uniforms,s=V(c.s).
  expo=c.e;R.toneMappingExposure=c.e;Sc.fog=c.br?new T.Fog(c.b,...c.br):null;if(Ra){const u=Ra.u;u.co.value.set(c.c).multiplyScalar(c.f*.62);u.ci.value.set(c.b).multiplyScalar(.3);Ra.enabled=!c.o}
  const pm=new T.PMREMGenerator(R),e=new T.Scene,d=Dome.clone();if(c.o)for(const[x,y,z,w,h,k]of[[6,6,3,5,5,11],[-7,4,2,3,7,5],[0,9,-2,8,4,6],[2,3,-8,9,4,1.6],[-1,2.5,9,8,3.5,6],[-5,1.5,-6,1.2,6,9]]){const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({color:new T.Color(1,.9,.76).multiplyScalar(k),side:T.DoubleSide}));q.position.set(x,y,z);q.lookAt(0,0,0);e.add(q)}e.add(d);Env?.dispose();Env=pm.fromScene(e,.01,.1,6000);pm.dispose();e.traverse(o=>{if(o.isMesh&&o!==d){o.geometry.dispose();o.material.dispose()}});Sc.environment=Env.texture;Sc.environmentIntensity=c.o?.9:1.05;
  Soleil.color.set(c.c);Soleil.intensity=c.f;/* le sol éclairé renvoie sa couleur vers le haut */Amb.color.set(0xffffff);Amb.groundColor.set(c.o?0x33291e:0xb89468);Amb.intensity=c.o?.1:.55}
-function vide(){ferme();G=null;$('#t-rec').hidden=true;boite.classList.remove('guide');Or.enabled=true;sur(null);if(pins)pins.innerHTML='';pinE=[];if(!X)return;W?.fin();W=null;Sc.remove(X.g);X.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.dispose?.();if(!o.material.userData.garde)o.material.dispose()}if(o.isLight)o.dispose()});X=null;for(const s of sondes)s.t.dispose();sondes=[];zones();eteint();ouverte(false)}
+function vide(){ferme();G=null;$('#t-rec').hidden=true;boite.classList.remove('guide');Or.enabled=true;sur(null);if(pins)pins.innerHTML='';pinE=[];if(!X)return;W?.fin();W=null;if(X.foule)X.foule.fini=true;Sc.remove(X.g);X.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.dispose?.();if(!o.material.userData.garde)o.material.dispose()}if(o.isLight)o.dispose()});X=null;for(const s of sondes)s.t.dispose();sondes=[];zones();eteint();ouverte(false)}
 /* reflets des intérieurs : image prise sur place, plusieurs fois, pour que la lumière rebondisse d'une paroi à l'autre */
 function reflets(){zones(X.zones);R.shadowMap.needsUpdate=true;for(const q of X.sondes||[]){const L=deInterieur(q.n);let t=null;for(let i=0;i<2;i++){const pm=new T.PMREMGenerator(R),n=pm.fromScene(Sc,0,.05,4000,{position:V(q.p),size:Q.sonde});pm.dispose();for(const m of L){m.envMap=n.texture;m.envMapIntensity=1.1;m.userData.sonde.value=1;m.needsUpdate=true}t?.dispose();t=n}sondes.push({t,L})}}
 function dedans(o){/* modèle ouvert : le jour entre partout */zones(o?[]:X.zones);ouverte(o);/* l'or garde ses reflets d'intérieur, sinon il prend la couleur du ciel */const or=S.id==='tabernacle'||S.id.startsWith('temple');for(const s of sondes)for(const m of s.L){m.envMap=o&&!or?null:s.t.texture;m.envMapIntensity=o&&or?1.2:1.1;m.userData.sonde.value=o&&!or?0:1;m.needsUpdate=true}}
+/* personnage détaillé qui arrive en cours de visite : images et programmes prêts avant de le montrer, sans figer l'écran */
+async function prepare(L){await pret();const vus=new Set;for(const m of L)for(const t of[m.material.map,m.material.normalMap,m.material.roughnessMap])if(t?.image&&!vus.has(t)){vus.add(t);R.initTexture(t);await souffle()}const c=R.getRenderTarget();R.setRenderTarget(Co?Co.readBuffer:null);const p=L.map(m=>R.compileAsync(m,Ca,Sc));R.setRenderTarget(c);await Promise.all(p);sale=true}
 const souffle=()=>new Promise(r=>setTimeout(r,16));
 async function change(id){if(id===Q.id)return cmd();const s=S,k=G?.k;vide();S=null;oublie();niveau(id);await entre(P,s.id);if(k!=null&&S===s&&X)recit(k)}
 
@@ -82,7 +84,7 @@ export async function entre(p,id){
   try{await charge(S.besoin||[],(a,b)=>{if(!perime())att.textContent=`Chargement des formes… ${Math.round(a/b*100)} %`});if(perime())return;await lumiere();if(perime())return;att.textContent='Construction du modèle…';await souffle();if(perime())return;
    vivants(!!S.pnj);const x=S.fait(),gens=vivants(false);await pret((a,b)=>{if(!perime())att.textContent=`Chargement des matières… ${Math.round(a/b*100)} %`});if(perime()){x.g.traverse(o=>o.isMesh&&o.geometry.dispose());return}att.textContent='Mise en lumière…';await souffle();if(perime())return;
    X=x;Sc.add(X.g);Ao?.setSceneClipBox(S.vaste?new T.Box3(new T.Vector3(-160,-45,-300),new T.Vector3(220,70,300)):new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Feux=false;X.g.traverse(o=>{if(o.userData.feu||o.material===M.eau())Feux=true;/* feuillages découpés, flammes : hors du calcul des creux, qui les verrait pleins */if(o.isMesh&&(o.material.alphaTest>0||o.material.transparent))o.isLine=true});if(Ra){const z=X.zones?.find(z=>!z.clair);if(z){Ra.u.dA.value.set(...z.a);Ra.u.dB.value.set(...z.b)}else{Ra.u.dA.value.set(0,-1e5,0);Ra.u.dB.value.set(0,-1e5,0)}}(X.lampes||[]).forEach((l,i)=>{const o=new T.PointLight(l[3],l[4],l[5]*1.7,1.7);o.position.set(l[0],l[1],l[2]);o.userData.i=l[4];if(Q.fx&&i<(S.vaste?1:2)){o.castShadow=true;o.shadow.mapSize.set(1024,1024);o.shadow.bias=-.003;o.shadow.normalBias=.02;o.shadow.radius=4;o.shadow.camera.near=.12}X.g.add(o)});X.L=X.g.children.filter(o=>o.isPointLight);
-   Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);if(RECITS[S.id]){const C=RECITS[S.id].e.flatMap(e=>[...(e.par||[]),e.p]);X.foule.evite=C.slice(1).map((c,i)=>[C[i][0],C[i][2],c[0],c[2]])}X.g.add(X.foule.G);tF=performance.now()}large();await allume(S.id,new URL(import.meta.url).search);if(perime())return;reflets()}catch(e){if(!perime()){att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
+   Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);if(RECITS[S.id]){const C=RECITS[S.id].e.flatMap(e=>[...(e.par||[]),e.p]);X.foule.evite=C.slice(1).map((c,i)=>[C[i][0],C[i][2],c[0],c[2]])}X.foule.prepare=prepare;X.g.add(X.foule.G);tF=performance.now()}large();await allume(S.id,new URL(import.meta.url).search);if(perime())return;reflets()}catch(e){if(!perime()){att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
   rep.innerHTML=S.pts.map((q,k)=>`<button data-k="${k}" aria-label="${P.esc(q.n)}"><i>${k+1}</i><span>${P.esc(q.n)}</span></button>`).join('');att.hidden=true;$('#t-cmd').hidden=false;Or.maxDistance=S.max;Or.minDistance=.25;lents=img=0;panneau()}
  else{tete();panneau()}
  cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle()}

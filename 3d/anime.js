@@ -10,7 +10,7 @@ vec3 anime(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832,a=vie.w,cs=smooths
   float br=smoothstep(.17,.27,abs(p.x))*smoothstep(1.38,1.1,p.y)*smoothstep(.6,.85,p.y);p.z-=a*.075*s1*sign(p.x)*br;
   float r=a*.07*s1*(smoothstep(.95,1.25,p.y)-smoothstep(1.4,1.5,p.y));p.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*p.xz;p.x+=a*.012*sin(vie.z*2.+p.y*7.)*bas*(1.-smoothstep(0.,.12,.12-p.y));}
  /* tête : la coiffe suit, jusqu'aux épaules */
- float w=smoothstep(1.33,1.53,p.y),g=vie.y*w;mat2 M=mat2(cos(g),-sin(g),sin(g),cos(g));p.z+=.012;p.xz=M*p.xz;p.z-=.012;n.xz=M*n.xz;p.z+=w*.01*sin(t*.8+ph*2.);return p;}`,
+ /* ce qui est tenu à bout de bras ne tourne pas avec elle */float w=smoothstep(1.33,1.53,p.y)*(1.-smoothstep(.21,.27,length(p.xz))),g=vie.y*w;mat2 M=mat2(cos(g),-sin(g),sin(g),cos(g));p.z+=.012;p.xz=M*p.xz;p.z-=.012;n.xz=M*n.xz;p.z+=w*.01*sin(t*.8+ph*2.);return p;}`,
  corps:'{vec3 nq=objectNormal;transformed=anime(transformed,nq,uT);}',normale:'{vec3 pq=position;pq=anime(pq,objectNormal,uT);}'};
 /* même mouvement pour une matière qui dessine tout le lieu (calcul des creux) : les copies qui ne sont pas des personnages n'ont pas l'attribut vie, leur phase vaut 0 */
 export function animeTout(m,uT){m.onBeforeCompile=s=>{s.uniforms.uT=uT;s.vertexShader='uniform float uT;\n#ifdef USE_INSTANCING\n'+PNJ_GLSL.decl+'\n#endif\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n#ifdef USE_INSTANCING\nif(vie.x>0.)'+PNJ_GLSL.normale+'\n#endif').replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nif(vie.x>0.)'+PNJ_GLSL.corps+'\n#endif')}}

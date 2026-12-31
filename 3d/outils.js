@@ -1,6 +1,6 @@
 /* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
-import*as T from'../lib/three/three.min.js?v=a01c3b63';
-import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=a01c3b63';
+import*as T from'../lib/three/three.min.js?v=8cd18047';
+import{detaille,lit,formes as formesH}from'./humain.js?v=8cd18047';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=8cd18047';
 export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
 export const C=.45;const PI=Math.PI;
@@ -104,7 +104,7 @@ function partie(s,garde){const R=new Int32Array(s.pos.length/3).fill(-1),V=[],I=
 const ETOFFE=q=>q>1&&q<6||q===0,POIL=q=>q===6,PEAUX=q=>!ETOFFE(q)&&!POIL(q);
 export function personne(l,nom,x,y,z,ry,o={}){const p={robe:0xe4d9c2,manteau:0x7a3b2a,coiffe:0xe9e1cf,ceinture:0x8c2f2a,barbe:0x2a1d15,raie:0x3d2c22,peau:PEAU[(Math.abs(x*7+z*3)|0)%4],...o},K={1:p.peau,2:p.robe,3:p.manteau,4:p.coiffe,5:p.ceinture,6:p.barbe,7:0x5a3b25,8:nom==='pretre'?0xb07a3c:0x5d432c,9:0xb06a42,10:0x5a381e,11:0xc9bcab,13:0x0c0806},c={};for(const k in K)c[k]=co(K[k]);const raie=co(p.raie);
  const teinte=(q,ao,mo)=>{let k=c[q]||c[2];if(q===3&&mo)k=raie;const a=.25+.75*ao;return q===1?[k[0]*(a*.8+.2),k[1]*a,k[2]*a]:[k[0]*a,k[1]*a,k[2]*a]};
- /* couché, ou posé sur un toit qu'on enlève : reste dans le décor */const E=vivant&&!o.stat&&l.la.elements;if(E&&E[5]/Math.hypot(E[4],E[5],E[6])>.96){const mt=[M.gensA(),M.chairA(),M.poilA()];(l.pnj??=[]).push({m:l.la.clone().multiply(mtx(x,y,z,0,ry,0,(o.H||1.7)/1.72)),cle:nom+mt[0].uuid+JSON.stringify(p),va:o.va??11,dur:!!o.dur,tete:nom.startsWith('porteuse')?.14:1.05,/* fin : version détaillée, pour ceux qu'on approche */fin:nom.endsWith('~')&&Q.lod<2&&MAILLES.has(nom.slice(0,-1)),formes:fin=>[ETOFFE,PEAUX,POIL].map((garde,i)=>{const q=new Lot;q.maille(mt[i],fin?nom.slice(0,-1):nom,[],teinte,1,garde);return[q.p.get(mt[i])[0],mt[i]]}).filter(e=>e[0].index.count)});return}
+ /* couché, ou posé sur un toit qu'on enlève : reste dans le décor */const E=vivant&&!o.stat&&l.la.elements;if(E&&E[5]/Math.hypot(E[4],E[5],E[6])>.96){const mt=[M.gensA(),M.chairA(),M.poilA()];(l.pnj??=[]).push({m:l.la.clone().multiply(mtx(x,y,z,0,ry,0,(o.H||1.7)/1.72)),cle:nom+mt[0].uuid+JSON.stringify(p),va:o.va??11,dur:!!o.dur,tete:nom.startsWith('femme')?.12:1.0,/* fin : version détaillée, pour ceux qu'on approche *//* humain : version très détaillée, demandée quand on approche */humain:detaille(nom)?()=>lit(nom).then(d=>formesH(d,p,nom.replace('~',''),o.visage??[...JSON.stringify(p)].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7)>>>4)):null,fin:!detaille(nom)&&nom.endsWith('~')&&Q.lod<2&&MAILLES.has(nom.slice(0,-1)),formes:fin=>[ETOFFE,PEAUX,POIL].map((garde,i)=>{const q=new Lot;q.maille(mt[i],fin?nom.slice(0,-1):nom,[],teinte,1,garde);return[q.p.get(mt[i])[0],mt[i]]}).filter(e=>e[0].index.count)});return}
  for(const[mt,garde]of[[M.gens(),ETOFFE],[M.chair(),PEAUX],[M.poil(),POIL]])l.maille(mt,nom,[x,y,z,0,ry,0,(o.H||1.7)/1.72],teinte,1,garde);l.pilier(.24,1.7,x,y,z)}
 /* personnages vivants : au lieu d'être fondus dans le décor, ils sont mis de côté pour foule.js */
 let vivant=false,VIVANTS=[];export const vivants=o=>{const L=VIVANTS;VIVANTS=[];vivant=o;return L};
