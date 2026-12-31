@@ -1,5 +1,5 @@
 /* Personnages détaillés, vus de près : un fichier par personnage (3d/h), demandé seulement quand le visiteur approche. */
-import*as T from'../lib/three/three.min.js?v=0518918f';import{M,Q,HUMAINS}from'./matieres.js?v=0518918f';
+import*as T from'../lib/three/three.min.js?v=353c38ac';import{M,Q,HUMAINS}from'./matieres.js?v=353c38ac';
 const base=new URL('./',import.meta.url).href,VER=new URL(import.meta.url).search,LUS=new Map;
 /* place dans la barbe : 1 au milieu, 0 au bord. Au bord, les racines voisines sont toutes du même côté. Rend une fonction (x, y, z) -> place */
 function barbe(p){const t=.008,M=new Map,cle=(a,b,c)=>(a+512)*1048576+(b+512)*1024+c+512,C=p.c;let nb=0,bas=9,haut=-9;for(let i=0;i<p.n;i++)if(p.a[i*4+2]===1){const x=C[i*15],y=C[i*15+1],z=C[i*15+2];bas=Math.min(bas,y);haut=Math.max(haut,y);const k=cle(Math.floor(x/t),Math.floor(y/t),Math.floor(z/t));let q=M.get(k);if(!q)M.set(k,q=[0,0,0,0]);q[0]++;q[1]+=x;q[2]+=y;q[3]+=z;nb++}
