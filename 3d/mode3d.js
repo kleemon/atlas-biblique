@@ -1,18 +1,19 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=08711a5e';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=08711a5e';
-import{Rayons}from'./rayons.js?v=08711a5e';
-import{Foule}from'./foule.js?v=08711a5e';import{animeTout}from'./anime.js?v=08711a5e';import{vivants}from'./outils.js?v=08711a5e';
-import{T,M}from'./outils.js?v=08711a5e';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=08711a5e';
-import{SCENES}from'./scenes.js?v=08711a5e';
-import{DETAILS}from'./details.js?v=08711a5e';
-import{RECITS}from'./recits.js?v=08711a5e';
-import{Murs,Marcheur}from'./visite.js?v=08711a5e';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=4c9eae96';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=4c9eae96';
+import{Rayons}from'./rayons.js?v=4c9eae96';
+import{Foule}from'./foule.js?v=4c9eae96';import{animeTout}from'./anime.js?v=4c9eae96';import{vivants}from'./outils.js?v=4c9eae96';
+import{T,M}from'./outils.js?v=4c9eae96';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=4c9eae96';
+import{SCENES}from'./scenes.js?v=4c9eae96';
+import{DETAILS}from'./details.js?v=4c9eae96';
+import{RECITS}from'./recits.js?v=4c9eae96';
+import{Murs,Marcheur}from'./visite.js?v=4c9eae96';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
  jourO:{s:[.5,.8,.6],c:0xfff0d8,f:3.8,i:'nuages',k:1.0,b:0xd9e2e4,e:.85},
+ /* fin d'après-midi : soleil bas au sud-ouest */soir:{s:[-.60,.47,.64],c:0xffc489,f:5.4,i:'nuages',k:.8,b:0xd9c9b2,br:[180,1700],e:.86},
  matin:{s:[.84,.46,.38],c:0xffe5c4,f:4.9,i:'nuages',k:1.0,b:0xd3d4d0,br:[260,1500],e:.8},
  matinE:{s:[.84,.5,.36],c:0xffe5c4,f:4.7,i:'nuages',k:.95,b:0xc9ced0,br:[900,4600],e:.78},
  esplanade:{s:[.66,.62,.5],c:0xfff0d6,f:4.1,i:'nuages',k:.95,b:0xc3d0d9,br:[900,4600],e:.77},

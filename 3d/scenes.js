@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=08711a5e';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=08711a5e';
-import{herode}from'./herode.js?v=08711a5e';
-import{capernaum}from'./capernaum.js?v=08711a5e';
-import{bethesda}from'./bethesda.js?v=08711a5e';
-import{navire}from'./navire.js?v=08711a5e';
-import*as O from'./objets.js?v=08711a5e';
+import{C}from'./outils.js?v=4c9eae96';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=4c9eae96';
+import{herode}from'./herode.js?v=4c9eae96';
+import{capernaum}from'./capernaum.js?v=4c9eae96';
+import{bethesda}from'./bethesda.js?v=4c9eae96';
+import{navire}from'./navire.js?v=4c9eae96';
+import*as O from'./objets.js?v=4c9eae96';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -95,7 +95,7 @@ export const SCENES=[
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
  sup:'La hauteur et le style des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
-{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["couche","poule","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'jour',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
+{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["couche","poule","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
  t:'Un village de maisons basses en basalte noir, au bord du lac de Galilée. Jésus s\'y est installé au début de son activité, et Matthieu l\'appelle « sa ville ».',
  d:[['Barque','8,20 × 2,30 m','bord à 1,30 m'],['Grande pièce','environ 7 m de côté','maison dite de Pierre'],['Synagogue','environ 24 × 18 m','mur de basalte daté du Ier siècle'],['Village','1 000 à 1 500 habitants','le long du rivage']],
@@ -109,7 +109,7 @@ export const SCENES=[
  {n:'Le toit',pied:[10.1,3.45,3.3],p:v(7.4,3.4,3.4),vue:v(12.6,7.4,9,7.3,3,3.4),ferme:1,r:[40,1,3,3],t:'Un escalier de pierre monte de la cour. Des poutres et des roseaux portent une couche de terre battue : on peut y creuser un trou, puis le reboucher.'},
  {n:'La synagogue',pied:[1.6,-31.6,.56],p:v(0,1.6,-40.5),vue:v(5.5,4.6,-30.4,-.6,1.2,-42),dans:1,r:[40,0,20,21],t:'Jésus enseigne ici le jour du sabbat. Jean y situe aussi le discours sur le pain de vie (Jean 6.59).'}],
  sait:'Les fouilles ont dégagé des maisons de basalte autour de cours, des fours, des moulins, des pressoirs et des hameçons. Un mur de basalte daté du Ier siècle se trouve sous la synagogue de calcaire que l\'on visite aujourd\'hui. La coque de la barque est conservée au musée de Ginosar.',
- sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
+ sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, les restes d\'enduit, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
  src:[['Simon Peter in Capernaum, Brigham Young University','https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village'],['La barque de Galilée, Wikipédia (en)','https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat'],['Capernaum, Wikipédia (en)','https://en.wikipedia.org/wiki/Capernaum'],['La synagogue de Capernaüm, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/synagogue-where-jesus-preached-found-at-capernaum/']]},
 {id:'bateau-de-paul',besoin:["homme","ancien","femme","homme~","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
  vue:v(-30,13,33,-1,3.2,0),vueO:v(-9,17,17,0,-1,0),max:230,

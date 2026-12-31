@@ -1,5 +1,5 @@
 /* Lumière indirecte calculée à l'avance : pour chaque lieu, une ou plusieurs grilles de points où l'on a mesuré la lumière qui arrive de tous les côtés (ciel, soleil renvoyé par les murs, lampes). Mesure : 3d/fabrique/clarte.js. Lecture : le programme des matières, ci-dessous. */
-import*as T from'../lib/three/three.min.js?v=08711a5e';
+import*as T from'../lib/three/three.min.js?v=4c9eae96';
 /* a, b : coins de la boîte ; n : nombre de points ; m : largeur du fondu au bord ; dans : boîte d'un intérieur, éteinte quand on enlève le toit ; 1 : salle d'or, 2 : autre */
 export const GRILLES={
  'temple-de-salomon':[{a:[-34,-3,-36],b:[66,20,36],n:[60,15,42],m:4},{a:[-14.1,2.4,-5.1],b:[14.7,17,5.1],n:[32,16,12],m:.5,dans:1}],
@@ -28,6 +28,6 @@ export const GLSL=`precision highp sampler3D;uniform sampler3D uLt;uniform vec4 
 float lumU(vec4 s,vec3 n){float r=max(s.x,uCu>.5?1e-5:.028),l=min(length(s.yzw)/r,.95);if(l<1e-3)return r;float q=clamp(.5+.5*dot(n,normalize(s.yzw)),0.,1.),p=1.+2.*l,a=(1.-l)/(1.+l);return r*(a+(1.-a)*(p+1.)*pow(q,p));}
 /* deux directions à la fois : la normale et le reflet. w : part de la grille */
 float lumE(vec3 p,vec3 g,vec3 n,vec3 r,out vec3 En,out vec3 Er){float w=0.;En=Er=vec3(0.);for(int i=0;i<${NV};i++){vec4 N=uLn[i];if(N.x<.5)continue;vec3 a=uLa[i].xyz,b=uLb[i].xyz,c=(b-a)/N.xyz;vec3 d=min(p-a,b-p);float k=smoothstep(0.,uLa[i].w,min(d.x,min(d.y,d.z)));if(uLb[i].w>.5&&uLo>.5){w*=1.-k;En*=1.-k;Er*=1.-k;continue;}if(k<=0.)continue;
- vec3 q=clamp((p+g*min(c.x,min(c.y,c.z))*.55-a)/c,vec3(.5),N.xyz-.5);vec4 R=textureLod(uLt,vec3(q.xy,q.z+N.w)/uLh,0.),V=textureLod(uLt,vec3(q.xy,q.z+N.w+N.z)/uLh,0.),B=textureLod(uLt,vec3(q.xy,q.z+N.w+N.z*2.)/uLh,0.);
+ vec3 q=clamp((p+g*min(c.x,min(c.y,c.z))*.55-a)/c,vec3(.5),N.xyz-.5);/* dans une pièce, on ne lit que les points de cette pièce : la lumière du dehors ne traverse plus les murs */if(uLa[i].w<1.)for(int z=0;z<5;z++){vec3 u=uZA[z].xyz,v=uZB[z].xyz,e=min(p-u,v-p);float s=smoothstep(0.,.1,min(e.x,min(e.y,e.z)));if(s<=0.)continue;vec3 lo=ceil((u+.17-a)/c-.5)+.5,hi=floor((v-.17-a)/c-.5)+.5;if(any(greaterThan(lo,hi)))continue;q=mix(q,clamp(q,lo,hi),s);}vec4 R=textureLod(uLt,vec3(q.xy,q.z+N.w)/uLh,0.),V=textureLod(uLt,vec3(q.xy,q.z+N.w+N.z)/uLh,0.),B=textureLod(uLt,vec3(q.xy,q.z+N.w+N.z*2.)/uLh,0.);
  En=mix(En,vec3(lumU(R,n),lumU(V,n),lumU(B,n)),k);Er=mix(Er,vec3(lumU(R,r),lumU(V,r),lumU(B,r)),k);w=mix(w,1.,k);}return w;}
 `;
