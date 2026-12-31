@@ -1,5 +1,5 @@
 /* Mouvements simples des personnages, calculés sommet par sommet par la carte graphique. p en mètres depuis les pieds, z vers l'avant. */
-/* vie : phase, tête (droite-gauche), pas, allure (0 arrêté, 1 en marche, de 0 à -1 : arrêté et qui parle avec la main) */
+/* vie : phase, tête (droite-gauche), pas (plus huit tours pour qui porte un bâton), allure (0 arrêté, 1 en marche, de 0 à -1 : arrêté et qui parle avec la main) */
 export const PNJ_GLSL={decl:`attribute vec4 vie;float gTi=0.,gJa=0.;/* gJa : 1 sur la peau, jambes nues comprises *//* 1 sur la tunique, le manteau et le voile : jamais pris pour un pied */
 /* Marche. Une foulée (deux pas) fait 1,08 m sur un corps de 1,72 m : foule.js avance la phase d'autant, si bien qu'un pied posé recule sous le corps exactement à la vitesse où le corps avance, donc ne glisse pas.
    u : phase d'une jambe, 0 quand le talon touche, appui jusqu'à .62, puis le pied passe devant. Rend la cheville A, le genou K (z, y), l'angle du pied (> 0 : talon levé), son avance et sa levée. Appui 62 %, talon levé dès 36 % : Perry, Gait Analysis, 1992. Genou placé par les deux longueurs de la jambe (loi des cosinus). */
@@ -12,7 +12,7 @@ void jambe(float u,vec2 H,out vec2 K,out vec2 A,out float th,out float bz,out fl
  A=pied(cA,th,bz,le);vec2 d=A-H;const float l1=.4015,l2=.4325;float D=min(length(d),l1+l2-.001),g=atan(d.x,-d.y)+acos(clamp((l1*l1+D*D-l2*l2)/(2.*l1*D),-1.,1.));K=H+l1*vec2(sin(g),-cos(g));}
 /* place de la jambe à la hauteur y, moins sa place au repos. L'étoffe ne moule pas la jambe : devant (fr = 1) elle tombe du genou, derrière elle va droit de la hanche au talon ; et le côté que la jambe ne pousse pas ne suit qu'en partie */
 float avance(float y,vec2 H,vec2 K,vec2 A,float fr){float z=y>K.y?mix(K.x,H.x,clamp((y-K.y)/(H.y-K.y),0.,1.)):mix(A.x,K.x,clamp((y-A.y)/(K.y-A.y),0.,1.));float zf=y<K.y?max(z,K.x-.22*(K.y-y)):z,zb=min(z,mix(A.x,H.x,clamp((y-A.y)/(H.y-A.y),0.,1.)));z=mix(zb,zf,fr)-(y>cK.y?mix(cK.x,cH.x,clamp((y-cK.y)/(cH.y-cK.y),0.,1.)):mix(cA.x,cK.x,clamp((y-cA.y)/(cK.y-cA.y),0.,1.)));return z*(z>0.?mix(.38,1.,fr):mix(1.,.38,fr));}
-vec3 anime(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832;
+vec3 corps(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832;
  /* étendu sur le dos (vie.w=-2) : il respire et tourne un peu la tête sur le coussin, rien d'autre */if(vie.w<-1.5){float re=sin(t*1.25+ph),h=smoothstep(-.03,.08,p.z);p.z+=re*h*(.0065*smoothstep(1.,1.12,p.y)*(1.-smoothstep(1.2,1.32,p.y))+.0045*smoothstep(1.18,1.3,p.y)*(1.-smoothstep(1.38,1.47,p.y)));float g=vie.y*smoothstep(1.46,1.56,p.y)*smoothstep(-.02,.05,p.z)*(1.-smoothstep(.13,.2,abs(p.x)));mat2 M=mat2(cos(g),-sin(g),sin(g),cos(g));p.z-=.03;p.xz=M*p.xz;p.z+=.03;n.xz=M*n.xz;return p;}
  float a=max(vie.w,0.),pa=max(-vie.w,0.),cs=smoothstep(-.07,.07,p.x)*2.-1.,s1=sin(vie.z),c1=cos(vie.z);
  float bas=clamp(1.-p.y/.88,0.,1.),haut=smoothstep(.85,1.15,p.y),R=length(p.xz);
@@ -30,17 +30,23 @@ vec3 anime(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832;
  /* marche */
  if(a>.001){vec3 q=p;float co=fract(vie.z/6.2832-.25),ba=.008+.035*s1*s1,cd=p.x>0.?1.:-1.,th1,bz1,le1,th2,bz2,le2;vec2 K1,A1,K2,A2,H1=cH+vec2(.03*s1*cd,-ba),H2=cH+vec2(-.03*s1*cd,-ba);
   jambe(cd>0.?co:fract(co+.5),H1,K1,A1,th1,bz1,le1);jambe(cd>0.?fract(co+.5):co,H2,K2,A2,th2,bz2,le2);
-  /* bâton : posé avec le pied d'en face, il pivote dans la main */float bt=smoothstep(.165,.185,-p.x)*smoothstep(.295,.318,p.z)*(1.-smoothstep(1.15,1.25,p.y));
   /* étoffe : poussée en avant par la jambe de devant, en arrière par celle de derrière */
   float y=p.y-ba*.6,fr=smoothstep(-.10,.11,p.z),d1=avance(y,H1,K1,A1,fr),d2=avance(y,H2,K2,A2,fr),mi=.5-.5*smoothstep(0.,.13,abs(p.x)),k=mix(d2<d1?.42:0.,d2>d1?.42:0.,fr),dz=mix(d1,d2,max(k,mi))*smoothstep(.98,.84,p.y);/* manteau, loin de la jambe : il se balance d'une pièce, sans marquer le genou */dz=mix(dz,.42*(A1.x-cA.x)*clamp(1.12-p.y/.85,0.,1.),smoothstep(.13,.27,abs(p.x)));
   vec3 e=p;e.z+=dz;e.y-=ba*(1.-smoothstep(.2,.0,p.y));e.x-=sign(p.x)*.05*smoothstep(0.,.1,abs(p.x))*clamp(1.-p.y/.9,0.,1.);e.z-=.03*smoothstep(-.04,-.18,p.z)*bas*smoothstep(.1,.3,p.y);
   /* jambe et pied nus, sous l'ourlet */float lx=abs(p.x)-(cd>0.?.128:.149),ha=.108-.42*max(p.z-.06,0.),ri=max((1.-smoothstep(.10,.17,p.y))*(1.-smoothstep(.058,.078,length(vec2(lx,p.z-.018)))),(1.-smoothstep(ha,ha+.014,p.y))*(1.-smoothstep(.066,.082,abs(lx+.012)))*smoothstep(-.085,-.07,p.z))*(1.-gTi);ri=max(ri,gJa*(1.-smoothstep(.45,.50,p.y)));if(ri>0.){vec2 v=p.zy;float sh=atan(A1.x-K1.x,K1.y-A1.y)-atan(cA.x-cK.x,cK.y-cA.y);vec2 S=A1+tz(v-cA,-sh),F=pied(v,th1,bz1,le1);float wf=1.-smoothstep(.055,.095,p.y);v=mix(S,F,wf);vec3 r=vec3(p.x-cd*(cd>0.?.068:.088)*(1.-p.y/.9),v.y,v.x);e=mix(e,r,ri);n.zy=mix(n.zy,tz(n.zy,mix(-sh,th1,wf)),ri*a);}
-  if(bt>0.){vec2 K3,A3;float th3,bz3,le3;jambe(co,cH,K3,A3,th3,bz3,le3);e=mix(e,q+vec3(0.,le3*.8,bz3*(1.-q.y/1.19)),bt);}
   p=mix(p,e,a);
   /* le poids passe sur la jambe posée ; la hanche de l'autre côté descend un peu */p.x-=a*.016*c1*smoothstep(.3,1.1,q.y);p.z+=a*.035*smoothstep(.8,1.5,q.y);p.y-=a*.022*c1*q.x*smoothstep(.75,.95,q.y)*(1.-smoothstep(1.1,1.3,q.y));
-  float br=smoothstep(.17,.27,abs(q.x))*smoothstep(1.38,1.1,q.y)*smoothstep(.6,.85,q.y)*(1.-bt);p.z-=a*.065*s1*sign(q.x)*br;
+  float br=smoothstep(.17,.27,abs(q.x))*smoothstep(1.38,1.1,q.y)*smoothstep(.6,.85,q.y);p.z-=a*.065*s1*sign(q.x)*br;
   float r=a*.085*s1*(smoothstep(.95,1.25,q.y)-smoothstep(1.4,1.5,q.y));p.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*p.xz;p.x+=a*.008*sin(vie.z*2.+q.y*7.)*bas*smoothstep(.17,.3,q.y);}
- return p;}`,
+ return p;}
+/* Bâton de l'ancien : le bois et la main qui le serre forment un seul bloc rigide, l'avant-bras fait la liaison avec le corps. bG : prise, bC : coude (écrits par humain.mjs).
+   La main suit le corps ; le bout du bâton reste planté au sol, et en marche il avance avec le pied d'en face, comme un pied. Sa longueur ne change jamais : la main descend un peu quand il penche. */
+const vec3 bG=vec3(-.232,1.210,.329),bC=vec3(-.322,1.177,.017);
+float bloc(vec3 p){if(p.x>-.08||p.z<.02)return 0.;float w=(1.-gTi)*(1.-smoothstep(.042,.050,length(p.xz-bG.xz)));vec3 v=bC-bG;float l=length(v),s=dot(p-bG,v)/l,r=length(p-bG-clamp(s,-.09,l)*v/l);return max(w,(1.-smoothstep(.11,l*.95,s))*(1.-smoothstep(.075,.17,r)));}
+vec3 anime(vec3 p,inout vec3 n,float t){float w=vie.w<-1.5||vie.z<40.?0.:bloc(p);vec3 n0=n,c=corps(p,n,t);if(w<=0.)return c;
+ vec3 z=vec3(0.,1.,0.),m=corps(bG,z,t),b=vec3(bG.x,0.,bG.z);float a=max(vie.w,0.);if(a>.001){/* planté devant, il est levé dès qu'il arrive à hauteur du corps, sinon il traverserait le manteau */float u=fract(vie.z/6.2832-.25),v=(u-.46)/.54,z=1.08*(.30-u),e=0.;if(v>0.){float q=v*v*(3.-2.*v);z=mix(-.1728,.324,q)-.5832*v*(1.-v)*(1.-2.*v);e=.06*sin(3.1416*v);}b.yz+=a*vec2(e,z+.05);}
+ vec2 h=(m.xz-b.xz)/bG.y;float y=sqrt(max(1.-dot(h,h),.5));m.y=b.y+bG.y*y;vec3 k=vec3(h.y,0.,-h.x),v=p-bG;
+ v=v*y+cross(k,v)+k*dot(k,v)/(1.+y);n=mix(n,n0*y+cross(k,n0)+k*dot(k,n0)/(1.+y),w);return mix(c,m+v,w);}`,
  corps:'{vec3 nq=objectNormal;transformed=anime(transformed,nq,uT);}',normale:'{vec3 pq=position;pq=anime(pq,objectNormal,uT);}'};
 /* Bêtes. bete : hasard (>0), espèce (1 mouton, 2 bœuf, 3 poule, 4 colombe), envie de brouter, second hasard. Cotes de figures.mjs, en mètres depuis le sol, tête vers +z. */
 export const BETE_GLSL={decl:`attribute vec4 bete;
