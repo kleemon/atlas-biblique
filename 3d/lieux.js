@@ -1,7 +1,8 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=3fa4db1d';
-import{interieur}from'./matieres.js?v=3fa4db1d';
-import*as O from'./objets.js?v=3fa4db1d';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=ba917311';
+import{interieur}from'./matieres.js?v=ba917311';
+import*as O from'./objets.js?v=ba917311';
+import*as V from'./vie.js?v=ba917311';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -54,6 +55,7 @@ export function noe(){
  const y=(x,z)=>h(x,z);for(const[n,x,z,a,o]of[['ancien',px+1.1,W/2+12.5,PI*.93,{robe:0xc9b48e,manteau:0x5b3a2a,coiffe:0xd8ccb2,barbe:0xb9b2a6}],['femme',px-1.5,W/2+13.6,2.7,{robe:0x9c4a36,coiffe:0xdccfb4}],['homme',px+3.6,W/2+16,3.5,{robe:0xd8cbb0,manteau:0x39506b}],['homme',px-6,W/2+10.5,2.2,{robe:0xb79d74,manteau:0x6d4a2f}]])personne(l,n,x,y(x,z),z,a,o);
  for(const[x,z,a,c]of[[px+7,W/2+13,1.2,0x7a4d30],[px+9.6,W/2+15.5,2.1,0x4c3324]])betail(l,'boeuf',x,y(x,z),z,a,c);for(let i=0;i<7;i++){const x=px-9-al()*7,z=W/2+11+al()*9;betail(l,'mouton',x,y(x,z),z,al()*6,[0xcfc3aa,0xbfae92,0x7d6650][i%3])}
  for(const x of[-40,-12,28,50])for(let i=0;i<4;i++)l.barre(M.tronc(),[x+i*.3,y(x,W/2+17)+.15,W/2+17+i*.4],[x+3.6+i*.2,y(x,W/2+17)+.25+i*.12,W/2+18-i*.5],.17,14,.14);
+ /* chantier : copeaux, cordages, bois à brûler, fourrage */for(const[i,x]of[-40,-12,28,50].entries())V.paille(l,x+1.8,y(x+1.8,W/2+16.6)+.01,W/2+16.6,2.2,190,i+1);V.paille(l,px+8,y(px+8,W/2+14)+.01,W/2+14,2.4,260,7);V.rouleau(l,px+2.7,y(px+2.7,W/2+10.2)+.01,W/2+10.2,.3,7);V.rouleau(l,px+3.4,y(px+3.4,W/2+10.6)+.01,W/2+10.6,.24,4);V.fagot(l,px-3.4,y(px-3.4,W/2+11),W/2+11,.5,1.3,2);
  garnit(l,h,{g:5,cx:8,cz:24,r0:3,r1:46,p:.7,pierres:260,herbes:900,buissons:30,branches:24,sec:.45,gros:5,libre:(x,z)=>z>W/2+1.6&&Math.abs(x)<80&&!(Math.abs(x-px)<3&&z<W/2+11)});
  const couvre=k.fin();g.add(l.fin(),couvre);return{g,couvre,murs:[...l.murs,...k.murs],sol:h,lim:[6,14,74],zones:[{a:[-L/2,-.3,-W/2],b:[L/2,H+1.85,W/2],k:.13,m:.6,e:2.5}],sondes:[{n:'arche',p:[8,2.4,0]}],
   lampes:[[14,2.7,1.6,0xffd0a0,9,16],[-14,2.7,1.6,0xffd0a0,8,15],[14,7.2,1.6,0xffd0a0,8,15],[-14,11.7,1.6,0xffd0a0,8,15]]}}
@@ -100,6 +102,7 @@ export function tabernacle(){
  const P=(n,x,z,a,o)=>personne(l,n,x*C,h(x*C,z*C),z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a};
  P('pretre',16,1.6,-PI/2+.2,LIN);P('pretre',32.6,4.4,-PI/2-.2,{...LIN,barbe:0x8d8478});P('homme',38,-6,-PI/2-.3,{robe:0xcdbb97,manteau:0x7d3527});P('ancien',55,-3.4,-PI/2,{manteau:0x3f4f63,barbe:0xaaa296});P('femme',58.6,3.4,-PI/2-.4,{robe:0x6b3a4c,coiffe:0xd9c9a8});P('homme',61,-1,-PI/2+.3,{robe:0xb59a6c,manteau:0x54402f});P('porteuse',63,6,-2,{robe:0xc7a878,manteau:0x35536a});
  betail(l,'mouton',34.6*C,h(15,-1.4),-2.8*C,-PI/2+.2,0xe0d6c0);betail(l,'mouton',36.4*C,h(16,-2),-4.6*C,-1.2,0xd2c4a8);betail(l,'boeuf',58*C,h(26,-6),-14*C,-1.2,0x7b4c2e);const a=alea(8);for(let i=0;i<16;i++){const x=30+a()*14,z=9+a()*12;betail(l,'mouton',x,h(x,z),z,a()*6,[0xcfc3aa,0xbfae92,0x5b4838][i%3])}
+ /* cendres jetées à l'orient de l'autel (Lévitique 1.16), bois, fourrage, cordes de rechange */V.cendres(l,25*C+2.7,h(15.8,-2.7),-2.7,.75,1);V.fagot(l,25*C-1.2,h(12,3.3),3.3,.2,1.3,1);V.fagot(l,25*C-1.1,h(12,3.8),3.8,.05,1.3,2);V.paille(l,35.5*C,h(18.6,-2)+.01,-2,1.7,170,3);V.paille(l,36,h(36,15)+.01,15,5,300,4);V.rouleau(l,-3,h(-3,5.6)+.01,5.6,.22,5);V.rouleau(l,-3.5,h(-3.5,6)+.01,6,.18,3);
  /* camp */const PL=[];for(let i=0;i<72;i++){const t=a()*6.283,R=(i<16?44:60)+a()*74,x=Math.cos(t)*R*1.1,z=Math.sin(t)*R;if(Math.abs(z)<15&&x>0&&x<60)continue;PL.push([x,h(x,z),z,0,Math.round(a()*3)*PI/2+a()*.3,0,.85+a()*.3])}for(let v=0;v<3;v++)l.repete(PL.filter((_,i)=>i%3===v),q=>{tente(q,v===1?M.chevreC():M.chevre(),v+1);q.obstacle(6.6,2,5,0,0,0)});
  garnit(l,h,{g:9,r0:4,r1:95,p:.75,pierres:650,herbes:420,buissons:46,branches:40,sec:.85,gros:5,libre:(x,z)=>!(Math.abs(x)<24&&Math.abs(z)<13)&&!(x>20&&x<34&&Math.abs(z)<4)});garnit(l,h,{g:10,r0:0,r1:22,p:.6,pierres:170,gros:.01,libre:(x,z)=>x>1&&x<22&&Math.abs(z)<10.6||x<1&&x>-22&&Math.abs(z)<10.6&&Math.abs(z)>5.4});
  const couvre=k.fin();g.add(l.fin(),couvre);return{g,couvre,murs:[...l.murs,...k.murs],sol:h,lim:[6,0,72],zones:[{a:[-30*C-.1,-.2,-hw-.1],b:[-.2,Ht+.3,hw+.1],k:.035,m:.7,e:1.7}],sondes:[{n:'tente',p:[-6.1,1.7,0]}],
@@ -156,6 +159,7 @@ export function salomon(){
  const Pe=(n,x,z,a,o,y=0)=>personne(l,n,x*C,y,z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a};
  Pe('pretre',66,3.4,-PI/2+.1,LIN);Pe('pretre',68.5,-1.5,-PI/2-.3,{...LIN,barbe:0x9a9186});Pe('pretre',55,30,.7,LIN);Pe('pretre',94,31,PI,LIN);Pe('homme',80,17,.6,{robe:0xcbb893,manteau:0x6e2f27});Pe('ancien',113,-5,-PI/2,{manteau:0x34506a,barbe:0xa9a196});Pe('femme',116,4,-PI/2-.3,{robe:0x8a3f3a,coiffe:0xe0d2b4});Pe('homme',117.5,-8,-PI/2+.4,{robe:0xb89c6c,manteau:0x4b3a2c});Pe('porteuse',108,14,-2,{manteau:0x5d2f4a});Pe('homme',25,-33,.4,{manteau:0x45603f});Pe('pretre',13,2.6,-PI/2,LIN,y0+.13);
  betail(l,'mouton',98*C,0,20*C,2.6,0xe0d6c0);betail(l,'mouton',101*C,0,22*C,2.2,0xd2c4a8);betail(l,'boeuf',104*C,0,27*C,2.4,0x7b4c2e);
+ V.paille(l,101*C,.03,23*C,2.4,260,1);V.fagot(l,76*C,0,-10*C,1.4,1.3,1);V.fagot(l,75*C,0,-10.6*C,1.5,1.3,2);V.fagot(l,75.5*C,.33,-10.3*C,1.45,1.3,3);V.rouleau(l,99*C,.02,26*C,.2,4);
  const a=alea(12);for(let i=0;i<Math.round(22+38*Q.veg);i++){const t=a()*6.283,R=68+a()*62,x=16+Math.cos(t)*R,z=Math.sin(t)*R*.85;olivier(l,x,h(x,z)-.1,z,1.5+a()*.8,i,true)}
  garnit(l,h,{g:21,cx:16,r0:55,r1:120,p:.9,pierres:380,herbes:500,buissons:60,sec:.4,gros:6,libre:(x,z)=>Math.abs(x-16)>46||Math.abs(z)>29.5});
  const couvre=k.fin();g.add(l.fin(),couvre);return{g,couvre,murs:[...l.murs,...k.murs],sol:h,lim:[18,0,64],zones:[{a:[-30*C,y0-.2,-10*C],b:[31*C,y0+31*C,10*C],k:.07,m:1,e:1.55}],sondes:[{n:'temple',p:[8*C,y0+2.4,.5]}],
@@ -199,6 +203,7 @@ export function tombe(){
  const a=alea(31);for(const[x,z,s]of[[-8.5,7,1.25],[12,5.5,1.4],[-14,15,1.5],[13.5,17,1.3],[4,24,1.5],[-5.5,26,1.3],[21,11,1.5],[-23,10,1.4],[-16,30,1.6],[14,34,1.6],[29,26,1.5]])olivier(l,x,h(x,z)-.08,z,s*1.15,(x*7|0)&7,z>20);
  for(let i=0;i<64;i++){const x=-14+i*.45;if(Math.abs(x+.5*Math.sin(4.8))<1.6)continue;for(let j=0;j<4;j++){const s=1.0+a()*.75;l.seme(M.rocher(),'rocher-'+'ab'[(i+j)%2],[x+a()*.2,h(x,12)-.03+j*.2,12+(a()-.5)*.22,a()*.6,a()*6.3,a()*.6,s*1.1,s*.85,s])}}for(const[x0,x1]of[[-14,-2.1],[1.2,14.8]])l.obstacle(x1-x0,.9,.5,(x0+x1)/2,-.1,12);
  l.boite(M.vieux(),1.6,.08,.36,5.2,.42,3.1,-.35);for(const s of[-1,1])l.dans([5.2,0,3.1,0,-.35,0],()=>l.boite(R,.3,.44,.34,s*.55,-.02,0,0,false,.04));l.obstacle(1.6,.5,.4,5.2,0,3.1,-.35);O.jarre(l,3.3,h(3.3,1.6),1.6,.62,4);O.jarre(l,3.9,h(3.9,1.4),1.4,.5,7);
+ /* le jardinier : herbes au pied du muret, corde, écuelle sur le banc, pot cassé */V.pied(l,h,[-14,11.68],[-2.2,11.68],1,5);V.pied(l,h,[1.3,11.68],[14.6,11.68],2,5);V.pied(l,h,[14.6,12.34],[1.3,12.34],3,4);V.rouleau(l,6.35,h(6.35,3.2)+.01,3.2,.2,5);V.bol(l,5.55,.5,3.23);V.plat(l,5.0,.5,3.03,.8);V.tessons(l,-3.6,h(-3.6,2.6),2.6,4);
  const libre=(x,z)=>z>1.3+(Math.abs(x)/44)**2*20+(Math.abs(x)>2.6?.6:0)&&che(x,z)>1.15&&Math.hypot(x-3.4,(z-3.7)*1.3)>2.1;garnit(l,h,{g:33,cx:0,cz:9,r0:0,r1:19,p:.7,herbes:3600,buissons:56,pierres:150,branches:20,sec:.18,gros:1.4,libre});garnit(l,h,{g:34,cx:0,cz:14,r0:12,r1:42,p:.8,herbes:1500,buissons:70,pierres:120,sec:.35,gros:3,libre:(x,z)=>z>3+(Math.abs(x)/44)**2*20});
  {const r3=alea(77);for(let i=0;i<Math.round(260*Q.veg);i++){const x=(r3()-.5)*22,z=2+r3()*14;if(!libre(x,z))continue;const y=h(x,z),H=.16+r3()*.16,c=[0xb3261e,0xb3261e,0xe8d9d2][r3()*3|0];l.barre(M.feuille(),[x,y,z],[x+.02,y+H,z],.003,5);const m=FLEUR(c);for(let q=0;q<5;q++){const t=q*1.257;l.pose(m,new T.SphereGeometry(.5,7,5),[x+.02+Math.cos(t)*.018,y+H+.008,z+Math.sin(t)*.018,Math.sin(t)*.5,0,-Math.cos(t)*.5,.036,.008,.034])}l.boule(M.noir(),.007,x+.02,y+H+.008,z,1,.7,1,6)}}
  personne(l,'porteuse',2.3,h(2.3,3.8),3.8,PI*1.13,{va:0,robe:0xcdb58e,manteau:0x3f5a78,coiffe:0xdfd3ba,H:1.6});personne(l,'femme',3.5,h(3.5,4.6),4.6,PI*1.17,{va:0,robe:0x8b4438,coiffe:0xcbb48c,H:1.62});personne(l,'porteuse',4.4,h(4.4,3.4),3.4,PI*1.3,{va:0,robe:0x9a8a6a,manteau:0x6d3044,coiffe:0xe6dcc6,H:1.58});

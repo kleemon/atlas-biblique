@@ -1,9 +1,10 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=3fa4db1d';
-import{garnit}from'./lieux.js?v=3fa4db1d';
-import{marches,etages,corniche}from'./herode.js?v=3fa4db1d';
-import{rond}from'./capernaum.js?v=3fa4db1d';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=ba917311';
+import{garnit}from'./lieux.js?v=ba917311';
+import{marches,etages,corniche}from'./herode.js?v=ba917311';
+import{rond}from'./capernaum.js?v=ba917311';
+import*as V from'./vie.js?v=ba917311';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
@@ -18,7 +19,7 @@ function linteau(l,L,z,s,fin,dy=0){const m=M.blanc();l.boite(m,L,.62,.86,0,H,z,0
 /* couverture jetée sur les jambes : elle suit le corps, retombe et fait des plis */
 const drap=(l,m)=>{const g=new T.PlaneGeometry(1,1.12,seg(30,14),seg(28,12));g.rotateX(-PI/2);const p=g.attributes.position,q=relief(13,5),s=l.r()*9;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i)+.46,j=.055+.03*Math.cos(x*22),c=Math.exp(-(((x)/.29)**4)),f=pente(.62,.82,z)*(1-pente(.94,1.02,z));p.setXYZ(i,x*(1-.12*c),.062+c*(.27+.1*f)*(1-.85*pente(.9,1.02,z))+(j-.05)*c+.05*q(x*5+s,z*4+s)*(.4+c),z)}g.computeVertexNormals();l.pose(m,g,[],1,1.12)};
 /* malade étendu : tête vers -z */
-const couche=(l,n,o)=>{l.boite(M.paille(),.8,.05,1.95,0,0,0,0,false,.015,.9+.2*l.r());l.boite(o.drap||M.tissage(),.5,.1,.3,0,.05,-.78,0,false,.045);l.dans([0,.2,.84,-PI/2,0,0],()=>personne(l,n,0,0,0,0,o));if(o.couv)drap(l,o.couv)};
+const couche=(l,n,o)=>{l.boite(M.paille(),.8,.05,1.95,0,0,0,0,false,.015,.9+.2*l.r());l.boite(o.drap||M.tissage(),.5,.1,.3,0,.05,-.78,0,false,.045);l.dans([0,.2,.84,-PI/2,0,0],()=>personne(l,n,0,0,0,0,o));if(o.couv)drap(l,o.couv);/* à portée de main */if(!n.endsWith('~')){const k=(o.manteau||0)%3;V.bol(l,.58,0,-.62+k*.1);if(k!==1)l.tour(M.argile(),[[0,0],[.07,0],[.11,.08],[.115,.16],[.07,.25],[.045,.28],[.06,.32],[.045,.32]],.66,0,-.86,20);if(k)V.sandales(l,-.55,0,.7+k*.1,.4*k);else V.plat(l,.6,0,-.25,.8)}};
 const bequille=(l,x,z)=>{l.barre(M.perche(),[x,0,z+.12],[x*.93,1.22,z],.02,8);l.barre(M.perche(),[x*.93-.1,1.23,z],[x*.93+.1,1.23,z],.022,7)};
 export function bethesda(){
  const g=new T.Group,l=new Lot,k=new Lot,r=relief(37,6),r2=relief(29,5),al=alea(9),fin=Q.g>.7;
@@ -91,6 +92,10 @@ export function bethesda(){
  for(const[x,z,s]of[[-46,-30,1.3],[-52,-4,1.4],[-45,24,1.2],[-50,44,1.4],[46,-34,1.3],[56,-26,1.4],[47,30,1.3],[58,44,1.4],[-14,-64,1.3],[10,-68,1.4],[30,-62,1.2],[-30,72,1.3],[44,62,1.3],[64,16,1.3]])olivier(l,x,h(x,z)-.08,z,s*1.2,(Math.abs(x)*7|0)&7,true);
  {const a=alea(53);for(let i=0;i<22;i++){const t=a()*6.283,q=75+a()*110,x=Math.cos(t)*q,z=Math.sin(t)*q;if(z<150&&!(Math.abs(z-68)<8))olivier(l,x,h(x,z)-.1,z,1.2+a()*.7,i&7,true)}}
  const libre=(x,z)=>!(Math.abs(x)<XO+1.2&&z>NO-1.2&&z<SO+1.2)&&!(x>XO-2&&x<GX+GL+1.5&&Math.abs(z)<GZ+1.5)&&!(Math.abs(z-68)<5);
+ /* ---------- traces de vie ---------- */
+ V.paille(l,18,h(18,69)+.01,69,5,420,1);V.pied(l,h,[-XO,SO+.3],[4,SO+.3],1,4);V.pied(l,h,[8,SO+.3],[XO,SO+.3],2,4);V.pied(l,h,[-XO-.3,NO],[-XO-.3,SO],3,3);V.pied(l,h,[XO+.3,14],[XO+.3,SO],4,3);
+ V.sandales(l,tx-2.75,0,-.7,PI/2);V.sandales(l,tx-2.8,0,6.0,PI/2-.3);V.sandales(l,tx-2.7,0,-5.7,PI/2+.2);V.linge(l,[tx+3,2.15,-2.95],[tx+3,2.1,2.95],[[.2,.8,1.1,M.linge()],[.46,.7,.95,M.laine()],[.75,.85,1.15,M.linge()]],9);V.bol(l,tx+2.9,0,4.4);
+ V.tessons(l,-31.8,0,-38.5,3);V.tessons(l,31.6,0,44,5);V.balai(l,XO-E-.42,0,-6,-PI/2);V.rouleau(l,8,0,D-1.6,.22,5);
  garnit(l,h,{g:71,cx:0,cz:4,r0:36,r1:96,p:.9,herbes:2600,buissons:90,pierres:200,branches:14,sec:.5,gros:2,libre});
  const couvre=k.fin();g.add(l.fin(),couvre);
  return{g,couvre,murs:l.murs,etages:l.etages||[],lim:[0,0,82],

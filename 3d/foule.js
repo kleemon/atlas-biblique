@@ -1,5 +1,5 @@
 /* Personnages vivants. Le corps est déformé par la carte graphique (respiration, tête, pas, balancement) ; ici on décide seulement où va chacun et ce qu'il regarde. Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=3fa4db1d';import{Marcheur}from'./visite.js?v=3fa4db1d';
+import*as T from'../lib/three/three.min.js?v=ba917311';import{Marcheur}from'./visite.js?v=ba917311';
 const PI=Math.PI,h1=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},tourne=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 export class Foule{
  constructor(L,murs,sol,ombre){this.L=[];this.G=new T.Group;this.murs=murs;const S=this.s=Object.create(Marcheur.prototype);Object.assign(S,{murs,sol,y:0});const groupes=new Map,p=new T.Vector3,q=new T.Quaternion,e=new T.Vector3,E=new T.Euler;
@@ -19,11 +19,12 @@ export class Foule{
  libre(o,x,z){const S=this.s,d=Math.hypot(x-o.x,z-o.z),n=Math.ceil(d/.35);let y=o.y;for(let i=1;i<=n;i++){const a=o.x+(x-o.x)*i/n,b=o.z+(z-o.z)*i/n;S.y=y;const[c,e]=S.degage(a,b);if(Math.abs(c-a)+Math.abs(e-b)>.004)return false;if(this.evite&&this.surChemin(a,b))return false;const t=S.terre(a,b,y+.3);if(Math.abs(t-y)>.26)return false;y=t}return true}
  /* le chemin des visites guidées reste dégagé */
  surChemin(x,z){for(const[a,b,c,d]of this.evite){const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));if(Math.hypot(a+u*t-x,b+v*t-z)<1.3)return true}return false}
- avance(dt,cam,pied){this.cam=cam;dt=Math.min(dt,.1);const L=this.L;for(const o of L){const dx=cam.x-o.x,dz=cam.z-o.z,D=Math.hypot(dx,dz),pres=D<(pied?4.5:0)&&Math.abs(cam.y-o.y-1.6)<1.2;let vise=0;
+ avance(dt,cam,pied){this.cam=cam;dt=Math.min(dt,.1);this.te=(this.te||0)+dt;const L=this.L;for(const o of L){const dx=cam.x-o.x,dz=cam.z-o.z,D=Math.hypot(dx,dz),pres=D<(pied?4.5:0)&&Math.abs(cam.y-o.y-1.6)<1.2;let vise=0;
    if(o.but){const bx=o.but[0]-o.x,bz=o.but[1]-o.z,d=Math.hypot(bx,bz),c=Math.atan2(bx,bz);let v=o.vit;/* quelqu'un devant : on s'arrête, puis on change d'idée */for(const u of this.voisins(o)){const ex=u.x-o.x,ez=u.z-o.z,k=Math.hypot(ex,ez);if(k<1.15&&Math.abs(tourne(c,Math.atan2(ex,ez)))<.9){v=0;break}}if(pied&&D<1.25&&Math.abs(tourne(c,Math.atan2(dx,dz)))<1.2)v=0;
      const t=tourne(o.cap,c);o.cap+=Math.max(-2.2*dt,Math.min(2.2*dt,t));if(Math.abs(t)>1)v*=.15;else if(d<.7)v*=.35+d*.9;if(v===0){if((o.bloc=(o.bloc||0)+dt)>2.5){o.but=null;o.att=1+this.al(o)*3;o.bloc=0}}else o.bloc=0;
      o.v+=(v-o.v)*(1-Math.exp(-dt*4));const p=Math.min(d,o.v*dt);o.x+=Math.sin(o.cap)*p;o.z+=Math.cos(o.cap)*p;o.pas+=p*4.1;this.s.y=o.y;const y=this.s.terre(o.x,o.z,o.y+.3);o.y+=(y-o.y)*(1-Math.exp(-dt*10));if(d<.18){o.but=null;o.att=3+this.al(o)*11;o.cap0=o.cap}}
    else{o.v*=Math.exp(-dt*5);if(!o.fixe&&(o.att-=dt)<0&&!pres)this.choisit(o);}
+   /* deux amis arrêtés parlent chacun leur tour ; seuls ceux qui ont la main libre font des gestes */{const u=o.ami,k=u&&!o.but&&!u.but&&o.g.x.cle.startsWith('homme')&&Math.floor(this.te/5.3+Math.min(o.i,u.i)*.37)%2===(o.i<u.i?0:1);o.pa=(o.pa||0)+((k?1:0)-(o.pa||0))*(1-Math.exp(-dt*2))}
    o.a+=((o.but?Math.min(1,o.v/.7):0)-o.a)*(1-Math.exp(-dt*5));
    /* regard : le visiteur d'abord, puis l'ami, sinon au hasard */
    if(pres){vise=tourne(o.cap,Math.atan2(dx,dz));if(Math.abs(vise)>2)vise=0;else if(!o.but&&Math.abs(vise)>.8&&!o.dur)o.cap+=Math.sign(vise)*dt*.8}
@@ -33,6 +34,6 @@ export class Foule{
  al(o){return h1(o.r1++)}
  voisins(o){/* liste refaite de temps en temps */if(!o.vo||(o.tv=(o.tv||0)-1)<0){o.tv=20;o.vo=this.L.filter(u=>u!==o&&Math.abs(u.x-o.x)<4&&Math.abs(u.z-o.z)<4&&Math.abs(u.y-o.y)<1)}return o.vo}
  choisit(o){for(let k=0;k<5;k++){const a=this.al(o)*2*PI,r=o.r*(.3+.7*Math.sqrt(this.al(o))),x=o.mx+Math.sin(a)*r,z=o.mz+Math.cos(a)*r;if(Math.hypot(x-o.x,z-o.z)>2&&this.libre(o,x,z)){o.but=[x,z];o.vit=.75+h1(o.i+3)*.4;return}}o.att=2+this.al(o)*4}
- pose(){const m=this.mm,c0=this.cam;for(const g of this.groupes){const A=g.loin,B=g.pres;A.n=0;if(B)B.n=0;for(const o of g.L){const s=Math.sin(o.cap)*o.e,c=Math.cos(o.cap)*o.e;m.set(c,0,s,o.x,0,o.e,0,o.y,-s,0,c,o.z,0,0,0,1);const dC=c0?Math.hypot(c0.x-o.x,c0.y-o.y-1.5,c0.z-o.z):99;if(dC<13&&g.x.humain)this.approche(g);const J=B&&dC<9&&B.n<B.max?B:A,n=J.n++;for(const M of J.o)M.setMatrixAt(n,m);J.vie.setXYZW(n,o.ph,o.tete,o.pas%(2*PI),o.a)}for(const J of[A,B])if(J){J.vie.needsUpdate=true;for(const M of J.o){M.count=J.n;M.visible=J.n>0;M.instanceMatrix.needsUpdate=true}}}
+ pose(){const m=this.mm,c0=this.cam;for(const g of this.groupes){const A=g.loin,B=g.pres;A.n=0;if(B)B.n=0;/* les plus proches ont la version détaillée */if(B&&c0&&g.L.length>B.max){for(const o of g.L)o.dC=Math.hypot(c0.x-o.x,c0.y-o.y-1.5,c0.z-o.z);g.L.sort((a,b)=>a.dC-b.dC)}for(const o of g.L){const s=Math.sin(o.cap)*o.e,c=Math.cos(o.cap)*o.e;m.set(c,0,s,o.x,0,o.e,0,o.y,-s,0,c,o.z,0,0,0,1);const dC=c0?Math.hypot(c0.x-o.x,c0.y-o.y-1.5,c0.z-o.z):99;if(dC<13&&g.x.humain)this.approche(g);const J=B&&dC<9&&B.n<B.max?B:A,n=J.n++;for(const M of J.o)M.setMatrixAt(n,m);J.vie.setXYZW(n,o.ph,o.tete,o.pas%(2*PI)+2*PI*(o.g.x.cle.startsWith('homme')?Math.floor(h1(o.i+57)*19):0),o.a>.01?o.a:-(o.pa||0))}for(const J of[A,B])if(J){J.vie.needsUpdate=true;for(const M of J.o){M.count=J.n;M.visible=J.n>0;M.instanceMatrix.needsUpdate=true}}}
   if(this.oM){this.O.forEach((o,i)=>this.ob.setXYZW(i,o.x,o.y,o.z,o.e));this.ob.needsUpdate=true}}
 }

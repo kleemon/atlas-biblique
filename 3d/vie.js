@@ -1,5 +1,5 @@
 /* Traces de vie : ce que des gens laissent autour d'eux dans une cour, une ruelle ou sur un rivage. Tout est posé, rien n'arrête le visiteur. */
-import{T,M,Q,alea,betail,mtx}from'./outils.js?v=3fa4db1d';import{MAILLES}from'./matieres.js?v=3fa4db1d';
+import{T,M,Q,alea,betail,mtx}from'./outils.js?v=ba917311';import{MAILLES}from'./matieres.js?v=ba917311';
 const PI=Math.PI;
 const brin=()=>{if(MAILLES.has('brin'))return;const g=new T.CylinderGeometry(.0022,.0028,1,4,3);g.deleteAttribute('uv');g.rotateZ(PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)+.03*(.25-p.getX(i)**2));g.computeVertexNormals();MAILLES.set('brin',{pos:p.array,nor:g.attributes.normal.array,idx:g.index.array})};
 /* paille éparpillée, plus serrée au centre */
@@ -17,3 +17,7 @@ export function tessons(l,x,y,z,g=1){const a=alea(g*29);for(let i=0;i<16;i++){co
 export const sandales=(l,x,y,z,ry)=>l.dans([x,y,z,0,ry,0],()=>{for(const s of[-1,1])l.dans([s*.07,0,s*.02,0,s*.12+(s>0?.1:0),0],()=>{for(let i=0;i<9;i++){const t=i/8*2-1,w=.043*(1-.35*t*t)*(t<0?.86:1.05);l.boite(M.vieux(),w*2,.011,.034,0,0,t*.115,0,false,.004,.7)}l.tube(M.corde(),[[-.04,.01,.03],[-.02,.045,.05],[0,.05,.075],[.02,.045,.05],[.04,.01,.03]],.004,14,5);l.tube(M.corde(),[[-.036,.01,-.05],[-.03,.05,-.07],[0,.06,-.1],[.03,.05,-.07],[.036,.01,-.05]],.004,14,5)})});
 export const rouleau=(l,x,y,z,R=.2,n=5)=>{for(let i=0;i<n;i++)l.tore(M.corde(),R*(1-.05*(i%3)),.014,x+.01*(i%2),y+.014+i*.022,z,PI/2+.03*(i%2),0,0,PI*2,30)};
 export function poules(l,L){for(const[x,y,z,a,c=0x7a4526,s=1]of L)betail(l,'poule',x,y,z,a,c,s)}
+/* fagot de bois lié */
+export function fagot(l,x,y,z,ry,L=1.2,g=1){const a=alea(g*67);l.dans([x,y,z,0,ry,0],()=>{for(let i=0;i<22;i++){const t=a()*6.28,r=.17*Math.sqrt(a()),e=(a()-.5)*.16;l.barre(i%3?M.branche():M.vieux(),[-L/2+e,.2+Math.sin(t)*r,Math.cos(t)*r],[L/2+e,.2+Math.sin(t+.3)*r,Math.cos(t+.3)*r],.014+.018*a(),7)}for(const s of[-1,1])l.tore(M.corde(),.2,.012,s*L*.27,.2,0,0,PI/2)})}
+/* cendres et charbons, au pied d'un autel ou d'un four */
+export function cendres(l,x,y,z,r=.7,g=1){const a=alea(g*71),q=new T.SphereGeometry(.5,28,12,0,PI*2,0,PI/2),p=q.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Z=p.getZ(i),d=Math.hypot(X,Z),t=Math.atan2(Z,X),k=1+.14*Math.sin(t*3+g)+.07*Math.sin(t*7+g*2);p.setXYZ(i,X*k,Math.pow(p.getY(i)*2,1.5)*.5*(.8+.12*Math.sin(X*7+g)*Math.sin(Z*6)),Z*k);q.attributes.uv.setXY(i,X*r*.9,Z*r*.9)}q.computeVertexNormals();l.pose(M.rude(),q,[x,y-.01,z,0,0,0,r*2,r*.42,r*2],0,0,[.36,.37,.41]);for(let i=0;i<26;i++){const t=a()*6.28,R=r*1.15*Math.sqrt(a()),s=.02+.05*a();l.boite(M.noir(),s*1.6,s*.6,s,x+Math.cos(t)*R,y+Math.max(0,.24*r*(1-R/r)),z+Math.sin(t)*R,a()*6,false,.006,1)}}
