@@ -31,6 +31,8 @@ G.femme.oeil={coins:[[20,18.9],[41,42.6]],globe:[1.0,-.5,1.2],mince:2,haut:0,bas
 G.passant={...G.homme,graine:5,bras:{L:G.homme.bras.L,R:{cible:[-.105,1.05,.205],vers:[-1,-.4,-.2],main:[.85,.10,.45],paume:[.1,-.25,-1],doigts:[.38,.44,.5,.56],pouce:.3}}};
 /* celui qui retient une corde, une main au-dessus de l'autre (toit de Capernaüm) ; vu de loin seulement, humain.mjs affiche la place des deux prises */
 G.tireur={...G.homme,graine:7,bras:{L:{cible:[.040,1.03,.300],vers:[.8,-.9,-.3],main:[-.1,.2,.95],paume:[-.97,0,-.12],doigts:[1.15,1.15,1.15,1.1],pouce:.75},R:{cible:[-.040,1.21,.265],vers:[-.9,-.8,-.3],main:[.1,.2,.95],paume:[.97,0,-.12],doigts:[1.15,1.15,1.15,1.1],pouce:.75}}};
+/* jeune pêcheur, tête nue : cheveux et barbe courts, tunique sous le genou, sans manteau ni voile (Joan Taylor ; Mendel Nun pour les pêcheurs du lac) */
+G['homme-pecheur']={...G.homme,age:.12,muscle:.35,poids:-.2,graine:31,barbe:.45,boucle:1.2,cheveux:1,court:.72,plis:.25,traits:{'cheek/x-cheek-volume-incr':.2},habit:{bas:.43,large:.37,manche:.44},visages:G.homme.visages.map((v,i)=>({...v,poil:[.62,.88,.5][i]}))};
 /* homme étendu sur le dos : la nuque se plie sur le coussin, une main sur le ventre, les pieds tombent vers l'extérieur */
 G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angles-up':0,'cheek/x-cheek-volume-decr':.6,'eyes/x-eye-bag-incr':.7},
  bras:{L:{cible:[.315,.865,-.040],vers:[.7,0,-.35],main:[-.02,-1,.03],paume:[-.12,0,-1],doigts:.22,pouce:.1},R:{cible:[-.075,1.135,.172],vers:[-1,-.35,-1.3],main:[.93,-.30,-.12],paume:[-.05,-.12,-1],doigts:.24,pouce:.08}},
