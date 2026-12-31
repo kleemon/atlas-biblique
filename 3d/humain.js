@@ -1,5 +1,5 @@
 /* Personnages détaillés, vus de près : un fichier par personnage (3d/h), demandé seulement quand le visiteur approche. */
-import*as T from'../lib/three/three.min.js?v=085784d0';import{M,Q,HUMAINS}from'./matieres.js?v=085784d0';
+import*as T from'../lib/three/three.min.js?v=3b7982dc';import{M,Q,HUMAINS}from'./matieres.js?v=3b7982dc';
 const base=new URL('./',import.meta.url).href,VER=new URL(import.meta.url).search,LUS=new Map;
 /* orientation de la peau une fois l'œil fermé, adoucie sur les voisins (les déplacements sont rangés au dixième de mm) */
 function ferme(p){const n=p.n,I=p.idx,V=new Float32Array(n*3),N=new Float32Array(n*3),K=new Map,J=new Int32Array(n);for(let i=0;i<n;i++){let l=0;for(let j=0;j<3;j++){const d=p.col[i*3+j]/127*.0179;V[i*3+j]=p.pos[i*3+j]+d;l+=d*d}const k=[0,1,2].map(j=>Math.round(p.pos[i*3+j]*2e4)).join();if(!K.has(k))K.set(k,i);J[i]=K.get(k)}

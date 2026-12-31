@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=085784d0';
-import{MOY,TAILLES}from'./t/moyennes.js?v=085784d0';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=085784d0';
-import{humain}from'./humainGL.js?v=085784d0';
-import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=085784d0';
+import*as T from'../lib/three/three.min.js?v=3b7982dc';
+import{MOY,TAILLES}from'./t/moyennes.js?v=3b7982dc';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=3b7982dc';
+import{humain}from'./humainGL.js?v=3b7982dc';
+import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=3b7982dc';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
