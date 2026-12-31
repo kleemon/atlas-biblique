@@ -16,8 +16,6 @@ vec3 anime(vec3 p,inout vec3 n,float t){float ph=vie.x*6.2832;
   p.y+=co*k*p.x*(.075*smoothstep(.7,.95,p.y)*(1.-smoothstep(1.05,1.22,p.y))-.105*smoothstep(1.05,1.35,p.y)*(1.-smoothstep(1.42,1.54,p.y)));
   float e=(p.y-.50)/.21;p.z+=co*abs(k)*.075*exp(-e*e)*smoothstep(-.01,.09,-sign(k)*p.x)*smoothstep(-.16,.05,p.z);
   float r=co*k*.07*(smoothstep(1.,1.3,p.y)-smoothstep(1.4,1.52,p.y));p.xz=mat2(cos(r),-sin(r),sin(r),cos(r))*p.xz;p.z+=(1.-a)*.005*sin(t*.61+ph)*smoothstep(.1,1.4,p.y)*co;}
- /* avant-bras droit : plus ou moins baissé selon la personne (tours entiers ajoutés à vie.z), et il accompagne la parole */
- float ba=floor(vie.z/6.2832+.0005)/20.;if(ba>.01||pa>.001){float b0=smoothstep(.10,.30,p.z)*smoothstep(-.04,-.13,p.x)*smoothstep(.86,1.02,p.y)*(1.-smoothstep(1.34,1.46,p.y)),an=b0*ba*(1.-.75*pa);p.yz-=vec2(1.12,.07);p.yz=mat2(cos(an),sin(an),-sin(an),cos(an))*p.yz;p.yz+=vec2(1.12,.07);n.yz=mat2(cos(an),sin(an),-sin(an),cos(an))*n.yz;float b=pa*b0;p.y+=b*(.045*sin(t*2.1+ph)+.028*sin(t*3.7+ph*2.));p.x+=b*.045*sin(t*1.3+ph*4.);p.z+=b*.02*sin(t*1.9);}
  /* marche : jambes sous la robe, pied levé, bassin et épaules en sens contraire, bras ; l'étoffe traîne un peu derrière */
  if(a>.001){p.z+=a*.21*s1*cs*bas*(1.-.25*bas);p.y+=a*.055*max(0.,c1*cs)*smoothstep(.3,.02,p.y);p.x+=a*.018*c1*haut;p.y-=a*.018*abs(s1);p.z+=a*.045*smoothstep(.8,1.5,p.y);p.z-=a*.05*smoothstep(-.04,-.18,p.z)*bas*smoothstep(.1,.3,p.y);
   p.y+=a*.035*c1*p.x*smoothstep(.75,.95,p.y)*(1.-smoothstep(1.1,1.3,p.y));
