@@ -1,9 +1,9 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{nappe}from'./eau.js?v=73c5d41a';
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=73c5d41a';
-import{interieur}from'./matieres.js?v=73c5d41a';
-import*as O from'./objets.js?v=73c5d41a';
-import*as V from'./vie.js?v=73c5d41a';
+import{nappe}from'./eau.js?v=e3ebc87b';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=e3ebc87b';
+import{interieur}from'./matieres.js?v=e3ebc87b';
+import*as O from'./objets.js?v=e3ebc87b';
+import*as V from'./vie.js?v=e3ebc87b';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -214,4 +214,4 @@ const FLEUR=c=>{const m=c===0xb3261e?M.belier():M.linge();return m};
 
 /* ---------- objets seuls, sur un dallage, avec une personne pour l'échelle ---------- */
 export const objet=(f,R,px,pz,ry,nom='pretre')=>()=>{const g=new T.Group,l=new Lot,r=alea(R*10|0);const n=Math.max(2,Math.round(R/.62));l.cyl(M.enduit(),R*1.02,R*1.02,.12,0,-.16,0,110,.6);let R0=0;for(let i=0;i<n;i++){const R1=(i+1)*R/n,m=Math.max(1,Math.round((i+.5)*5.2));for(let q=0;q<m;q++){const a0=q/m*6.283+i*.4,a1=(q+1)/m*6.283+i*.4,s=new T.Shape,e=.004,na=Math.max(2,Math.ceil((a1-a0)*R1/.12));for(let j=0;j<=na;j++){const a=a0+e/R1+(a1-a0-2*e/R1)*j/na;s[j?'lineTo':'moveTo'](Math.cos(a)*(R1-e),Math.sin(a)*(R1-e))}if(R0)for(let j=na;j>=0;j--){const a=a0+e/R0+(a1-a0-2*e/R0)*j/na;s.lineTo(Math.cos(a)*(R0+e),Math.sin(a)*(R0+e))}else if(m<2)0;else s.lineTo(0,0);const k=.84+.26*r(),ge=new T.ExtrudeGeometry(s,{depth:.09,bevelEnabled:true,bevelSize:.006,bevelThickness:.006,bevelSegments:2,curveSegments:4}),u=ge.attributes.uv,o=r()*9;for(let j=0;j<u.count;j++)u.setXY(j,u.getX(j)/3.4+o,u.getY(j)/3.4+o);l.pose(M.dalle(),ge,[0,-.1,0,-PI/2],0,0,[k,k*.985,k*.96])}R0=R1}
- l.cyl(M.enduit(),R*1.12,R*1.14,.26,0,-.4,0,120,.7);f(l);personne(l,nom,px,0,pz,ry,{robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a});g.add(l.fin());return{g}};
+ l.cyl(M.enduit(),R*1.12,R*1.14,.26,0,-.4,0,120,.7);f(l);personne(l,nom,px,0,pz,ry,{robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a,va:0});g.add(l.fin());/* murs et sol : demandés par les personnages vivants (foule.js) */return{g,murs:l.murs,sol:()=>0}};

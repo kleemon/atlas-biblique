@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=73c5d41a';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=73c5d41a';
-import*as EAU from'./eau.js?v=73c5d41a';import{Rayons}from'./rayons.js?v=73c5d41a';
-import{Foule}from'./foule.js?v=73c5d41a';import{animeTout}from'./anime.js?v=73c5d41a';import{vivants}from'./outils.js?v=73c5d41a';
-import{T,M}from'./outils.js?v=73c5d41a';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=73c5d41a';
-import{SCENES}from'./scenes.js?v=73c5d41a';
-import{DETAILS}from'./details.js?v=73c5d41a';
-import{RECITS}from'./recits.js?v=73c5d41a';
-import*as DIT from'./dialogues.js?v=73c5d41a';import*as SONS from'./sons.js?v=73c5d41a';
-import{Murs,Marcheur}from'./visite.js?v=73c5d41a';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=e3ebc87b';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=e3ebc87b';
+import*as EAU from'./eau.js?v=e3ebc87b';import{Rayons}from'./rayons.js?v=e3ebc87b';
+import{Foule}from'./foule.js?v=e3ebc87b';import{animeTout}from'./anime.js?v=e3ebc87b';import{vivants}from'./outils.js?v=e3ebc87b';
+import{T,M}from'./outils.js?v=e3ebc87b';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=e3ebc87b';
+import{SCENES}from'./scenes.js?v=e3ebc87b';
+import{DETAILS}from'./details.js?v=e3ebc87b';
+import{RECITS}from'./recits.js?v=e3ebc87b';
+import*as DIT from'./dialogues.js?v=e3ebc87b';import*as SONS from'./sons.js?v=e3ebc87b';
+import{Murs,Marcheur}from'./visite.js?v=e3ebc87b';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},

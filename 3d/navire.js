@@ -1,9 +1,9 @@
 /* Le navire de Paul, au matin du quatorzième jour (Actes 27) : ancré par l'arrière devant Malte. La proue est vers l'ouest (x négatif), la côte aussi. y = 0 : niveau moyen de la mer. */
-import{nappe}from'./eau.js?v=73c5d41a';
-import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=73c5d41a';
-import{interieur,MAILLES,matiere}from'./matieres.js?v=73c5d41a';
-import{barque}from'./capernaum.js?v=73c5d41a';
-import*as O from'./objets.js?v=73c5d41a';
+import{nappe}from'./eau.js?v=e3ebc87b';
+import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=e3ebc87b';
+import{interieur,MAILLES,matiere}from'./matieres.js?v=e3ebc87b';
+import{barque}from'./capernaum.js?v=e3ebc87b';
+import*as O from'./objets.js?v=e3ebc87b';
 const PI=Math.PI,L=21,QU=3.6,PONT=2,FOND=-2.4;
 /* ---------- forme de la coque ; les mêmes formules servent en GLSL, pour que la mer s'arrête au bordé ---------- */
 const bord=t=>3.1+(t<0?1.9:3)*Math.abs(t)**3,fond=t=>-QU+Math.pow(Math.max(0,(Math.abs(t)-.7)/.3),2.2)*(QU+bord(t)-.25),demi=t=>5.5*Math.pow(Math.max(0,1-Math.abs(t)**2.8),.7)+.05;
@@ -113,7 +113,7 @@ export function navire(){formes();const g=new T.Group,l=new Lot,k=new Lot,al=ale
  for(let i=0;i<5;i++)k.seme(M.panier(),'panier',[-14.6+(i%2)*.5,PONT,-1.3+i*.55,0,i*2,0,1.2]);
  /* ---------- les gens : [forme, x, z, regard, tenue, hauteur du sol] ---------- */
  const vers=(x,z)=>Math.atan2(PA[0]-x,PA[1]-z),SO={robe:0x8e3a2c,manteau:0x5a2620,coiffe:0x6b4a34,ceinture:0x4a2d1c},tons=[[0xb79d74,0x39506b],[0xc9b48e,0x5b3a2a],[0xa98e68,0x4d4038],[0xd8cbb0,0x6d4a2f],[0x8f7d63,0x46553a],[0xbfa67c,0x7a3b2a]],co=[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94];
- const G=(n,x,z,ry,o={},y=PONT,q=k)=>{const i=Math.abs(x*7+z*13|0);personne(q,n,x,y,z,ry,{robe:tons[i%6][0],manteau:tons[i%6][1],coiffe:co[i%5],...o})};
+ const G=(n,x,z,ry,o={},y=PONT,q=k)=>{const i=Math.abs(x*7+z*13|0);personne(q,n,x,y,z,ry,{robe:tons[i%6][0],manteau:tons[i%6][1],coiffe:co[i%5],va:0,/* ceux du pont s'effacent quand on l'enlève */couvre:q===k,...o})};
  G('ancien',PA[0]+.1,PA[1]-1,0,{robe:0xe2d6bd,manteau:0x6b3f2c,coiffe:0xe6dcc6,barbe:0x8d857a});/* Paul */
  G('homme',PA[0]-1.15,PA[1]-.75,.8,{robe:0xcdbb95,manteau:0x3c5a4a});G('homme',PA[0]+1.25,PA[1]-.8,-.8,{robe:0xb9a27a,manteau:0x4a5672});/* Luc et Aristarque */
  for(const[n,a,R]of[['homme',-1.55,2.1],['ancien',-1.08,2.5],['homme',.62,2.3],['ancien',1.0,2.8],['homme~',1.4,2.4],['homme~',.8,3.7],['homme~',1.15,3.9],['homme~',-1.35,3.3]]){const x=PA[0]+Math.sin(a)*R*1.15,z=PA[1]+Math.cos(a)*R*.86;if(z<large(x,2)-.6)G(n,x,z,vers(x,z))}
