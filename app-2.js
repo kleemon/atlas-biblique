@@ -178,7 +178,7 @@ const CREDITS=`<details class="note"><summary>Sources et licences</summary><p>Te
 let tour=0;
 /* ---------- lecteur audio ---------- */
 let LEC=null;const AL={E,LIV,LANGV,grille:null,refT:(...a)=>refT(...a),chap:(...a)=>chap(...a),brut:t=>brut(t),va:(b,c)=>va(b,c),moi:0,repere:()=>{noteRepere();const v=repere;repere=null;return v}};
-function ecoute(){AL.grille=grille;import('./lecteur.js?v=e8ee3a49').then(m=>{LEC=m;m.ouvre(AL)},()=>{$('#becoute')?.setAttribute('title','Le lecteur n\'a pas pu être chargé. Réessayez.')})}
+function ecoute(){AL.grille=grille;import('./lecteur.js?v=17d148bc').then(m=>{LEC=m;m.ouvre(AL)},()=>{$('#becoute')?.setAttribute('title','Le lecteur n\'a pas pu être chargé. Réessayez.')})}
 async function texte(){
  peau();LEC?.change();if(E.mode==='lire'&&E.roman)return roman();
  const n=++tour,{b,c}=E;tete();zones();cLien.clearLayers();let A,B;
