@@ -1,5 +1,5 @@
 /* Objets décrits par le texte, posés sur y = 0 au centre du repère. Mesures en coudées (C = 0,45 m). */
-import{T,C,M,Q,seg,relief,alea,pente,bloc}from'./outils.js?v=7b4e2e05';
+import{T,C,M,Q,seg,relief,alea,pente,bloc}from'./outils.js?v=ac311780';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* perle, godron et feuille : ornements répétés le long d'un cadre rectangulaire */
 function autour(w,d,pas,f){for(const[L,a,ox,oz]of[[w,0,0,d/2],[d,PI/2,w/2,0],[w,PI,0,-d/2],[d,-PI/2,-w/2,0]]){const n=Math.max(1,Math.round(L/pas));for(let i=0;i<n;i++){const t=(i+.5)/n*L-L/2;f(ox+t*cs(a),oz-t*sn(a),a,i)}}}
@@ -55,8 +55,17 @@ export function autelBronze(l){const b=M.bronze(),w=5*C,h=3*C,r=alea(3);l.dur(()
  for(const k of[-1,1]){for(const s of[-1,1])anneau(l,b,s*(w/2-.14),h*.45,k*(w/2+.115),.08,.019);l.barre(b,[-1.85,h*.45,k*(w/2+.115)],[1.85,h*.45,k*(w/2+.115)],.05,22);for(const s of[-1,1])bout(l,b,s*1.85,h*.45,k*(w/2+.115),.05,s)}
  l.boite(M.charbon(),w-.22,.05,w-.22,0,h-.36,0);bois(l,1.9,h-.26);foyer(l,.72,h-.14,.95)}
 
-export function cuve(l,R=.5){const b=M.bronze();l.pilier(R,1.05,0,0,0);l.tour(b,[[.44*R/.5,0],[.47*R/.5,.02],[.45*R/.5,.055],[.38*R/.5,.075],[.3,.1],[.2,.15],[.14,.24],[.115,.36],[.15,.41],[.16,.44],[.12,.47],[.15,.55],[.25,.63],[R*.72,.72],[R*.93,.85],[R,.97],[R*1.07,1.02],[R*1.08,1.045],[R*1.03,1.05],[R*.95,1.0],[R*.88,.88],[R*.6,.76],[0,.7]],0,0,0,72,(a,y)=>y>.6&&y<.98?1+.018*cs(a*24):y<.35&&y>.1?1+.05*cs(a*12):1);
- for(let i=0;i<(Q.g<.7?20:44);i++){const a=i*2*PI/(Q.g<.7?20:44);l.boule(b,.012,cs(a)*R*1.075,1.022,sn(a)*R*1.075,1,1,1,8)}for(const s of[-1,1]){l.tube(b,[[s*R*.98,.93,-.09],[s*R*1.2,.95,-.07],[s*R*1.27,.95,0],[s*R*1.2,.95,.07],[s*R*.98,.93,.09]],.016,24,10)}
+export function cuve(l,R=.5,robinets=0){const b=M.bronze();l.pilier(R,1.05,0,0,0);const P=[[.44*R/.5,0],[.47*R/.5,.02],[.45*R/.5,.055],[.38*R/.5,.075],[.3,.1],[.2,.15],[.14,.24],[.115,.36],[.15,.41],[.16,.44],[.12,.47],[.15,.55],[.25,.63],[R*.72,.72],[R*.93,.85],[R,.97],[R*1.07,1.02],[R*1.08,1.045],[R*1.03,1.05],[R*.95,1.0],[R*.88,.88],[R*.6,.76],[0,.7]];l.tour(b,P,0,0,0,72,(a,y)=>y>.6&&y<.98?1+.018*cs(a*24):y<.35&&y>.1?1+.05*cs(a*12):1);
+ for(let i=0;i<(Q.g<.7?20:44);i++){const a=i*2*PI/(Q.g<.7?20:44);l.boule(b,.012,cs(a)*R*1.075,1.022,sn(a)*R*1.075,1,1,1,8)}
+ /* rayon extérieur du bol à la hauteur y, sur la même courbe que celle de tour() : poignées et robinets partent de la paroi, jamais d'à côté */
+ const paroi=y=>{for(let i=12;i<17;i++){const p=P[i-1],a=P[i],c=P[i+1],q=P[i+2];for(let j=0;j<40;j++){const f=(s,u)=>{const m0=(c[s]-p[s])*.44,m1=(q[s]-a[s])*.44,u2=u*u,u3=u2*u;return(2*u3-3*u2+1)*a[s]+(u3-2*u2+u)*m0+(-2*u3+3*u2)*c[s]+(u3-u2)*m1};if(f(1,(j+1)/40)>=y)return f(0,(j+.5)/40)}}return R};
+ /* platine ronde posée à plat sur la paroi, à l'angle a */
+ const platine=(a,y,r,e)=>{const d=(paroi(y+.02)-paroi(y-.02))/.04,k=1/Math.hypot(1,d),n=[cs(a)*k,-d*k,sn(a)*k],p=paroi(y),o=[cs(a)*p,y,sn(a)*p],v=t=>o.map((c,i)=>c+n[i]*t);l.barre(b,v(-.012),v(e),r,24,r*.86)};
+ for(const c of[0,PI]){const A=.17,y=.9,p=paroi(y),q=(a,r,h)=>[cs(c+a)*r,h,sn(c+a)*r];l.tube(b,[q(-A,p-.012,y),q(-A,p+.035,y+.004),q(-A*.8,p+.075,y+.012),q(0,p+.09,y+.014),q(A*.8,p+.075,y+.012),q(A,p+.035,y+.004),q(A,p-.012,y)],.014,36,12);for(const s of[-1,1])platine(c+s*A,y,.03,.009)}
+ /* robinets à la manière romaine : platine, tuyau presque droit qui penche, boisseau debout traversé par une clé à tête carrée, bec ouvert */
+ for(let i=0;i<robinets;i++){const a=(i+.5)*2*PI/robinets,y=.8,p=paroi(y),q=(r,h)=>[cs(a)*(p+r),h,sn(a)*(p+r)],k=(r,h)=>q(r,y-r*.22+h);platine(a,y,.026,.008);
+  l.barre(b,k(-.02,0),k(.095,0),.0125,16,.0105);l.barre(b,k(.088,0),k(.1,0),.0145,16);l.barre(M.noir(),k(.0995,0),k(.1004,0),.0085,16);
+  l.barre(b,q(.05,y-.033),q(.05,y+.012),.0155,18,.019);l.barre(b,q(.05,y+.011),q(.05,y+.017),.0215,18);l.barre(b,q(.05,y-.038),q(.05,y-.033),.011,14);l.pose(b,new T.BoxGeometry(.017,.024,.017),[q(.05,0)[0],y+.028,q(.05,0)[2],0,-a,0],.05,.024)}
  l.pose(M.eau(),new T.CircleGeometry(R*.93,seg(48)),[0,.975,0,-PI/2],1,1)}
 
 export function mer(l){const b=M.bronze(),R=5*C,H=5*C,y=1.5;l.pilier(2.7,3,0,0,0);
