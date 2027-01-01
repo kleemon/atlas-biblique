@@ -1,5 +1,5 @@
 /* Personnages vivants. Le corps est déformé par la carte graphique (respiration, tête, pas, balancement) ; ici on décide seulement où va chacun et ce qu'il regarde. Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=5c3e29c9';import{Marcheur}from'./visite.js?v=5c3e29c9';
+import*as T from'../lib/three/three.min.js?v=a3f5ca5a';import{Marcheur}from'./visite.js?v=a3f5ca5a';
 const PI=Math.PI,h1=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},tourne=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 export class Foule{
  constructor(L,murs,sol,ombre){this.L=[];this.G=new T.Group;this.murs=murs;const S=this.s=Object.create(Marcheur.prototype);Object.assign(S,{murs,sol,y:0});const groupes=new Map,p=new T.Vector3,q=new T.Quaternion,e=new T.Vector3,E=new T.Euler;

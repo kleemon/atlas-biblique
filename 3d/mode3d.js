@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=5c3e29c9';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=5c3e29c9';
-import{Rayons}from'./rayons.js?v=5c3e29c9';
-import{Foule}from'./foule.js?v=5c3e29c9';import{animeTout}from'./anime.js?v=5c3e29c9';import{vivants}from'./outils.js?v=5c3e29c9';
-import{T,M}from'./outils.js?v=5c3e29c9';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=5c3e29c9';
-import{SCENES}from'./scenes.js?v=5c3e29c9';
-import{DETAILS}from'./details.js?v=5c3e29c9';
-import{RECITS}from'./recits.js?v=5c3e29c9';
-import*as DIT from'./dialogues.js?v=5c3e29c9';import*as SONS from'./sons.js?v=5c3e29c9';
-import{Murs,Marcheur}from'./visite.js?v=5c3e29c9';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=a3f5ca5a';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=a3f5ca5a';
+import{Rayons}from'./rayons.js?v=a3f5ca5a';
+import{Foule}from'./foule.js?v=a3f5ca5a';import{animeTout}from'./anime.js?v=a3f5ca5a';import{vivants}from'./outils.js?v=a3f5ca5a';
+import{T,M}from'./outils.js?v=a3f5ca5a';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=a3f5ca5a';
+import{SCENES}from'./scenes.js?v=a3f5ca5a';
+import{DETAILS}from'./details.js?v=a3f5ca5a';
+import{RECITS}from'./recits.js?v=a3f5ca5a';
+import*as DIT from'./dialogues.js?v=a3f5ca5a';import*as SONS from'./sons.js?v=a3f5ca5a';
+import{Murs,Marcheur}from'./visite.js?v=a3f5ca5a';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
