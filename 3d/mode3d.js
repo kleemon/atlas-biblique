@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=9b7bb086';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=9b7bb086';
-import{Rayons}from'./rayons.js?v=9b7bb086';
-import{Foule}from'./foule.js?v=9b7bb086';import{animeTout}from'./anime.js?v=9b7bb086';import{vivants}from'./outils.js?v=9b7bb086';
-import{T,M}from'./outils.js?v=9b7bb086';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=9b7bb086';
-import{SCENES}from'./scenes.js?v=9b7bb086';
-import{DETAILS}from'./details.js?v=9b7bb086';
-import{RECITS}from'./recits.js?v=9b7bb086';
-import*as DIT from'./dialogues.js?v=9b7bb086';import*as SONS from'./sons.js?v=9b7bb086';
-import{Murs,Marcheur}from'./visite.js?v=9b7bb086';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=5c3e29c9';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=5c3e29c9';
+import{Rayons}from'./rayons.js?v=5c3e29c9';
+import{Foule}from'./foule.js?v=5c3e29c9';import{animeTout}from'./anime.js?v=5c3e29c9';import{vivants}from'./outils.js?v=5c3e29c9';
+import{T,M}from'./outils.js?v=5c3e29c9';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=5c3e29c9';
+import{SCENES}from'./scenes.js?v=5c3e29c9';
+import{DETAILS}from'./details.js?v=5c3e29c9';
+import{RECITS}from'./recits.js?v=5c3e29c9';
+import*as DIT from'./dialogues.js?v=5c3e29c9';import*as SONS from'./sons.js?v=5c3e29c9';
+import{Murs,Marcheur}from'./visite.js?v=5c3e29c9';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -152,7 +152,7 @@ const quelquun=p=>W&&X.foule&&p.distanceTo(Ca.position)<DIT.DIALOGUE.clic?DIT.pe
 function ou(e){if(!e)return[boite.clientWidth/2,boite.clientHeight/2];const b=boite.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
 /* vrai si le clic a servi. À pied, un clic de souris sur un simple mur ou sur le sol prend la souris, comme avant */
 function explique(e,pris){if(W&&(pris||plein))return parMire(e,pris);if(!DETAILS[S.id])return false;const p=touche(...ou(pris?null:e)),q=trouve(p),souris=e.pointerType==='mouse';if(!q||q.g&&W&&souris&&!pris){const o=!!ex;ferme();return o||!W||!souris||pris}montre(q,p);return true}
-function montre(q,p){const o=q.pers||quelquun(p);if(o)DIT.salue(o,S.id);if(q.pers){ferme();return}ex=q;exP=p.clone();exD=p.distanceTo(Ca.position);const e=P.esc,c=$('#t-exp');c.innerHTML=`<button id="t-fer" aria-label="Fermer l'explication">×</button><h3>${e(q.n)}</h3><p>${e(q.q)}</p>${q.u?`<h4>À quoi ça sert</h4><p>${e(q.u)}</p>`:''}${q.r?`<div id="t-ev"></div><button data-lire="${P.glob(q.r[0],q.r[1],q.r[2])}">Lire ${e(P.refT(...q.r))}</button>`:''}${q.s?`<p class="src">${e(q.s)}</p>`:''}<p class="cl">Cliquez encore pour fermer. Molette pour faire défiler.${q.r?' Touche L pour ouvrir le passage.':''}</p>`;c.hidden=false;c.scrollTop=0;boite.classList.add('exp');sur(null);if(!q.r)return;
+function montre(q,p){const o=q.pers||quelquun(p);if(o)DIT.salue(o,S.id,X);if(q.pers){ferme();return}ex=q;exP=p.clone();exD=p.distanceTo(Ca.position);const e=P.esc,c=$('#t-exp');c.innerHTML=`<button id="t-fer" aria-label="Fermer l'explication">×</button><h3>${e(q.n)}</h3><p>${e(q.q)}</p>${q.u?`<h4>À quoi ça sert</h4><p>${e(q.u)}</p>`:''}${q.r?`<div id="t-ev"></div><button data-lire="${P.glob(q.r[0],q.r[1],q.r[2])}">Lire ${e(P.refT(...q.r))}</button>`:''}${q.s?`<p class="src">${e(q.s)}</p>`:''}<p class="cl">Cliquez encore pour fermer. Molette pour faire défiler.${q.r?' Touche L pour ouvrir le passage.':''}</p>`;c.hidden=false;c.scrollTop=0;boite.classList.add('exp');sur(null);if(!q.r)return;
  const[b,ch,a,z]=q.r,l=[];const fin=z-a>3?a+2:z;for(let i=a;i<=fin;i++)l.push(P.dit(P.glob(b,ch,i)));Promise.all(l).then(t=>{const v=ex===q&&$('#t-ev');if(v)v.innerHTML=t.map((x,i)=>`<p class="v"><span class="nv">${a+i+1}</span>${e(P.brut(x.t))}</p>`).join('')}).catch(()=>0)}
 function ferme(){if(!ex)return;ex=null;$('#t-exp').hidden=true;boite.classList.remove('exp')}
 /* l'explication se ferme quand on s'éloigne */

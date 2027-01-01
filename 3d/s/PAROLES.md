@@ -52,19 +52,27 @@ Phrases courtes composées pour l'atlas, en hébreu (temple) et en araméen (ail
 - בָּרוּךְ הַבָּא! : Béni soit celui qui vient !
 - מַה תְּבַקֵּשׁ? : Que cherches-tu ?
 - שָׁלוֹם לְךָ. : Paix à toi.
-- שֵׁב מְעַט. : Assieds-toi un peu.
+- מֵאַיִן בָּאתָ? : D'où viens-tu ?
 - צָמֵאתָ? : As-tu soif ?
+- שָׁלוֹם לְךָ. : Paix à toi.
 - שְׁלָם לָךְ. : Paix à toi.
 - מִן הָן אַתְּ אָתֵי? : D'où viens-tu ?
 - מָה אַתְּ בָּעֵי? : Que veux-tu ?
-- עוּל, תִּיב. : Entre, assieds-toi.
+- חַמִּים יוֹמָא דֵין. : Il fait chaud aujourd'hui.
 - שְׁלָם לָךְ. : Paix à toi.
+- מִן הָן אַתְּ אָתֵי? : D'où viens-tu ?
+- חַמִּים יוֹמָא דֵין. : Il fait chaud aujourd'hui.
 - צְהֵית? : As-tu soif ?
-- אֱכוֹל לַחְמָא. : Mange du pain.
+- שְׁלָם לָךְ. : Paix à toi.
 - לָא צָדִינַן כְּלוּם. : Nous n'avons rien pris.
 - שְׁלָם לָךְ. : Paix à toi.
 - סַיַּע לִי. : Aide-moi.
 - רַחֵם עֲלַי. : Aie pitié de moi.
+- חַבְרַן לָא יָכֵל לִמְהַלָּכָא. : Notre ami ne peut pas marcher.
+- שְׁתוֹק, שְׁמַע. : Silence, écoute.
+- שְׁתוֹק, שְׁמַע. : Silence, écoute.
+- שְׁלָם לָךְ. : Paix à toi.
+- עוּל, תִּיב. : Entre, assieds-toi.
 
 ## Conversation : capernaum
 
