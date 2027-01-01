@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=4bb02a8d';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=4bb02a8d';
-import*as EAU from'./eau.js?v=4bb02a8d';import{Rayons}from'./rayons.js?v=4bb02a8d';
-import{envoie as envoiePoils,avance as avancePoils,OCTETS,perdu,oublie as oubliePoils}from'./poils.js?v=4bb02a8d';import{Foule,DETAIL}from'./foule.js?v=4bb02a8d';import{animeTout}from'./anime.js?v=4bb02a8d';import{vivants}from'./outils.js?v=4bb02a8d';
-import{T,M}from'./outils.js?v=4bb02a8d';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=4bb02a8d';
-import{IMAGES}from'./images.js?v=4bb02a8d';import{SCENES}from'./scenes.js?v=4bb02a8d';
-import{DETAILS}from'./details.js?v=4bb02a8d';
-import{RECITS}from'./recits.js?v=4bb02a8d';
-import*as DIT from'./dialogues.js?v=4bb02a8d';import*as SONS from'./sons.js?v=4bb02a8d';
-import{Murs,Marcheur}from'./visite.js?v=4bb02a8d';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=e2a09762';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=e2a09762';
+import*as EAU from'./eau.js?v=e2a09762';import{Rayons}from'./rayons.js?v=e2a09762';
+import{envoie as envoiePoils,avance as avancePoils,OCTETS,perdu,oublie as oubliePoils}from'./poils.js?v=e2a09762';import{Foule,DETAIL}from'./foule.js?v=e2a09762';import{animeTout}from'./anime.js?v=e2a09762';import{vivants}from'./outils.js?v=e2a09762';
+import{T,M}from'./outils.js?v=e2a09762';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=e2a09762';
+import{IMAGES}from'./images.js?v=e2a09762';import{SCENES}from'./scenes.js?v=e2a09762';
+import{DETAILS}from'./details.js?v=e2a09762';
+import{RECITS}from'./recits.js?v=e2a09762';
+import*as DIT from'./dialogues.js?v=e2a09762';import*as SONS from'./sons.js?v=e2a09762';
+import{Murs,Marcheur}from'./visite.js?v=e2a09762';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -110,12 +110,14 @@ const SPH0=new T.Sphere(new T.Vector3,1),VIDE0=new T.BufferAttribute(new Float32
 /* les programmes de la carte graphique se préparent tous ensemble, en parallèle, sans figer la page ; avance(prêts, total) */
 async function programmes(avance){const c=R.getRenderTarget(),t=[];for(const r of Q.fx?[Co?.readBuffer||null]:[null]){R.setRenderTarget(r);t.push(R.compileAsync(Sc,Ca))}if(X.foule){/* celui qui envoie les personnages détaillés (envoie) */const E=env0(),g=new T.BufferGeometry;g.setAttribute('position',VIDE0);const o=new T.Mesh(g,E.m);E.s.add(o);R.setRenderTarget(E.c);t.push(R.compileAsync(E.s,Ca));E.s.remove(o)}if(Q.fx&&Ao){/* la passe qui dessine l'orientation des surfaces (creux à l'ombre) a ses propres programmes : préparés avec les autres, sinon ils se fabriquent un par un au premier dessin */const G=new T.Group,vu=new Set;Sc.traverse(o=>{if(!o.isMesh)return;const k=!!o.isInstancedMesh+'/'+!!o.instanceColor;if(vu.has(k))return;vu.add(k);const q=o.isInstancedMesh?new T.InstancedMesh(o.geometry,Ao.normalMaterial,1):new T.Mesh(o.geometry,Ao.normalMaterial);if(o.instanceColor)q.instanceColor=o.instanceColor;G.add(q)});if(X.foule)G.add(new T.InstancedMesh(formePoil(),Ao.normalMaterial,1));R.setRenderTarget(Ao.normalRenderTarget);t.push(R.compileAsync(G,Ca,Sc))}R.setRenderTarget(c);let fini=false;Promise.all(t).catch(()=>0).then(()=>fini=true);const t0=performance.now();while(!fini&&performance.now()-t0<9e4){const L=R.info.programs||[];let n=0;for(const p of L)if(p.isReady())n++;avance(n,L.length||1);await new Promise(r=>setTimeout(r,60))}}
 const souffle=()=>new Promise(r=>setTimeout(r,16));
-async function change(id){if(id===Q.id)return cmd();const s=S,k=G?.k,d=W&&[W.x,W.z,W.cap,W.y+.3,W.tan];vide();S=null;oublie();niveau(id);await entre(P,s.id);if(S!==s||!X)return;if(k!=null)recit(k);else if(d){marche();W?.pose(...d);suit(true)}}
+/* une baisse automatique ne dure que le temps du lieu : au suivant, on retente le niveau prévu pour l'appareil, deux fois au plus */
+let garde=false,retours=0;
+async function change(id){if(id===Q.id)return cmd();garde=true;const s=S,k=G?.k,d=W&&[W.x,W.z,W.cap,W.y+.3,W.tan];vide();S=null;oublie();niveau(id);const e=entre(P,s.id);garde=false;await e;if(S!==s||!X)return;if(k!=null)recit(k);else if(d){marche();W?.pose(...d);suit(true)}}
 
 /* ---------- entrée, sortie ---------- */
 export async function entre(p,id){let nouv=null,seul=null,montre1;const montre0=new Promise(r=>montre1=r);
  P=p;const n=++tour;actif=true;if(!R)installe();boite.hidden=false;const s=SCENES.find(x=>x.id===id)||SCENES[0],perime=()=>n!==tour||!actif;
- if(S!==s||!X){const att=$('#t-att');S=s;pt=null;ouvert=false;roul=1;bouge=vol=null;vide();rep.innerHTML='';$('#t-cmd').hidden=true;$('#t-nom').hidden=$('#t-joy').hidden=$('#t-aide').hidden=true;att.hidden=true;const va=(a,t,d)=>{if(!perime())P.attente?.(s.id,a,t,d)};va(.07,'Chargement des formes…');tete();panneau();$('#corps').scrollTop=0;
+ if(S!==s||!X){const att=$('#t-att');S=s;pt=null;ouvert=false;roul=1;bouge=vol=null;vide();if(choix==='auto'&&!garde&&retours<2){const d=devine();if(d!==Q.id){retours++;oublie();niveau(d)}}rep.innerHTML='';$('#t-cmd').hidden=true;$('#t-nom').hidden=$('#t-joy').hidden=$('#t-aide').hidden=true;att.hidden=true;const va=(a,t,d)=>{if(!perime())P.attente?.(s.id,a,t,d)};va(.07,'Chargement des formes…');tete();panneau();$('#corps').scrollTop=0;
   R.setRenderTarget(null);R.setClearColor(0x17323c,1);R.clear();
   try{devance(IMAGES[S.id]);await charge(S.besoin||[],(a,b)=>va(.07+.07*a/b,'Chargement des formes…'));if(perime())return;await lumiere();if(perime())return;va(.27,'Construction du lieu…',3);await souffle();if(perime())return;
    vivants(!!S.pnj);const x=S.fait(),gens=vivants(false);if(perime()){x.g.traverse(o=>o.isMesh&&o.geometry.dispose());return}va(.32,'Mise en lumière…');await souffle();if(perime())return;
@@ -258,7 +260,8 @@ function dessine(){if(!X||!actif)return;recul();EAU.eclaire(Soleil,Sc.fog,Sc.fog
 /* l'œil se règle sur la lumière du lieu et, si elle est plus forte, sur celle de ce qu'il regarde */
 const Vu=new T.Vector3();function pupille(dt){let e=expo,cl=clarteEn(Ca.position);if(cl!=null){Ca.getWorldDirection(Vu).multiplyScalar(16).add(Ca.position);const v=clarteEn(Vu,Ca.position);if(v>cl)cl=Math.pow(Math.max(cl,.01),.35)*Math.pow(v,.65)}if(cl!=null)e*=Math.min(CIEL[S.ciel].pu||3,Math.max(.92,(.62/Math.max(cl,.01))**.52))*(1+(S.yeux||0)*(1-Math.min(1,cl/.4))**(S.seuil||1));else if(!ouvert)for(const z of X.zones||[]){const p=Ca.position;if(p.x>z.a[0]&&p.x<z.b[0]&&p.y>z.a[1]&&p.y<z.b[1]&&p.z>z.a[2]&&p.z<z.b[2])e*=z.e}const d=e-R.toneMappingExposure;if(Math.abs(d)>.004){R.toneMappingExposure+=d*(1-Math.exp(-dt*2.6));sale=true}}
 /* si l'appareil peine, on baisse la finesse de l'image, puis le niveau de détail */
-function surveille(dt){if(document.hidden||dt>.5)return;img++;if(img<12)return;lents=lents*.94+dt*.06;if(img<70)return;if(lents>.042){img=0;lents=.02;if(px>.8){px=Math.max(.75,px*.8);taille()}else if(choix==='auto'&&Q.id!=='leger'){const o=Object.keys(NIVEAUX);change(o[o.indexOf(Q.id)-1])}}}
+let pire=0;
+function surveille(dt){if(document.hidden||dt>.5||X?.foule?.occupe)return;img++;if(img<12)return;lents=lents*.94+dt*.06;if(img<70)return;if(lents<.03)pire=0;if(lents>.042){img=0;lents=.02;if(px>.8){px=Math.max(.75,px*.8);taille()}else if(choix==='auto'&&Q.id!=='leger'){/* un ralentissement passager ne suffit pas */if(++pire<3)return;pire=0;const o=Object.keys(NIVEAUX);change(o[o.indexOf(Q.id)-1])}}}
 function boucle(){if(raf||!actif)return;dernier=0;const f=t=>{raf=0;if(!actif)return;raf=requestAnimationFrame(f);if(!X)return;const dt=dernier?Math.min(.1,(t-dernier)/1000):.016,brut=dernier?(t-dernier)/1000:0;dernier=t;
   if(W){if(W.rot)W.regarde(-W.rot*dt*1.7,0);if(W.avance(dt)){sale=true;suit();loin();if(!$('#t-aide').hidden&&t-W.t0>3500)$('#t-aide').hidden=true}proche();}
   else if(G)suitRecit(dt);
@@ -280,4 +283,4 @@ function panneau(){const e=P.esc,y=$('#corps').scrollTop,L=SCENES.filter(s=>s!==
  $('#corps').scrollTop=y;if(pt!=null){versets(S.pts[pt],pt);const b=$(`[data-p3="${pt}"]`),c=$('#corps');if(b){const d=b.getBoundingClientRect().top-c.getBoundingClientRect().top;if(d<0||d>c.clientHeight*.45)c.scrollTop+=d-8}}}
 /* pour les contrôles : état lu par les essais */
 export const etat=()=>({niveau:Q.id,px,lents,scene:S?.id,pret:!!X,pied:W&&{x:W.x,y:W.y,z:W.z,oeil:W.oeil},tri:R?.info.render.triangles,appels:R?.info.render.calls});
-export const essai={suitGens,DETAIL,get Sc(){return Sc},pupille,clarteEn,get Soleil(){return Soleil},get Dome(){return Dome},reflets,recit,etape,finRecit,suitRecit,get G(){return G},touche,trouve,montre,ferme,get ex(){return ex},get pinE(){return pinE},get W(){return W},get R(){return R},get X(){return X},get Ca(){return Ca},get Or(){return Or},pas:dt=>W.avance(dt),dessine,marche,sort,point,ouvrir,change,temps(){const g=R.getContext(),b=new Uint8Array(4),t=performance.now();for(let i=0;i<10;i++){dessine();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)}return(performance.now()-t)/10}};
+export const essai={suitGens,DETAIL,change,get Sc(){return Sc},pupille,clarteEn,get Soleil(){return Soleil},get Dome(){return Dome},reflets,recit,etape,finRecit,suitRecit,get G(){return G},touche,trouve,montre,ferme,get ex(){return ex},get pinE(){return pinE},get W(){return W},get R(){return R},get X(){return X},get Ca(){return Ca},get Or(){return Or},pas:dt=>W.avance(dt),dessine,marche,sort,point,ouvrir,change,temps(){const g=R.getContext(),b=new Uint8Array(4),t=performance.now();for(let i=0;i<10;i++){dessine();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)}return(performance.now()-t)/10}};

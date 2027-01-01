@@ -1,5 +1,5 @@
 /* Programmes d'affichage des personnages vus de près : peau, œil, poil, étoffe. Appelé par matieres.js pour les matières qui portent « hum ». */
-import{TABLE,LIRE}from'./poils.js?v=4bb02a8d';
+import{TABLE,LIRE}from'./poils.js?v=e2a09762';
 const CLIGNE=`float cligne(float ph,float t){float P=3.1+ph*2.3,q=t/P+ph*7.,f=fract(q)*P,k=fract(sin(floor(q)*12.9+ph*57.)*437.5),a=smoothstep(0.,.075,f)*(1.-smoothstep(.12,.27,f));f-=.34;/* parfois deux fois de suite */return max(a,k>.78?smoothstep(0.,.07,f)*(1.-smoothstep(.1,.24,f)):0.);}/* vie.w=-3 : endormi, les paupières restent closes */float cligneV(vec4 v,float t){return v.w<-2.5?1.:cligne(v.x,t);}
 `;
 /* expressions du visage et doigts : v = vie. Visage au repos par défaut ; sourcils et bouche ne bougent qu'à peine quand la personne parle ; les doigts se replient l'un après l'autre */
