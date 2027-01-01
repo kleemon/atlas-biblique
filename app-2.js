@@ -93,12 +93,14 @@ const direct=(j,i)=>{const b=j.stops[i].s;if(!i)return[posL(b,j)];const a=j.stop
 /* chemins supposés (option) : tracés préparés pour les parcours d'origine, calculés sur place quand un lieu est déplacé */
 let CHE=null;const CAL=new Map(),bouge=(j,i)=>{const c=choixV(j);return i>0&&(c.has(j.stops[i].s)||c.has(j.stops[i-1].s))},cleC=(j,i)=>j.stops[i].sea+'|'+direct(j,i).join('|');
 const suppose=(j,i)=>!E.che||!i?null:bouge(j,i)?CAL.get(cleC(j,i)):CHE?.[j.id]?.[i];
+/* trajet en bateau : rangs des points où l'on embarque et où l'on débarque */
+const parEau=(j,i)=>{if(!j.stops[i].sea)return null;const t=suppose(j,i);return t?bouge(j,i)?t.mer:CHE._mer?.[j.id]?.[i]:null};
 const trajet=(j,i)=>suppose(j,i)||direct(j,i);
-async function prepare(j=V()){if(!E.che)return;try{const D=j.stops.map((s,i)=>i).filter(i=>bouge(j,i)&&!CAL.has(cleC(j,i))).map(i=>[cleC(j,i),direct(j,i),j.stops[i].sea]);const[C]=await Promise.all([js('chemins-2.json'),D.length?import('./chemins.js?v=aa430901').then(m=>m.charge()).then(m=>{for(const[k,t,mer]of D)CAL.set(k,m.chemin(t[0],t[t.length-1],t.slice(1,-1),mer))}):0]);CHE=C;E.cheKo=false}catch(e){E.cheKo=true;if(E.mode==='voyage')tete()}}
+async function prepare(j=V()){if(!E.che)return;try{const D=j.stops.map((s,i)=>i).filter(i=>bouge(j,i)&&!CAL.has(cleC(j,i))).map(i=>[cleC(j,i),direct(j,i),j.stops[i].sea]);const[C]=await Promise.all([js('chemins-3.json'),D.length?import('./chemins.js?v=36c2cb21').then(m=>m.charge()).then(m=>{for(const[k,t,mer]of D)CAL.set(k,m.chemin(t[0],t[t.length-1],t.slice(1,-1),mer))}):0]);CHE=C;E.cheKo=false}catch(e){E.cheKo=true;if(E.mode==='voyage')tete()}}
 const manque=j=>E.che&&!E.cheKo&&(!CHE||j.stops.some((s,i)=>bouge(j,i)&&!CAL.has(cleC(j,i))));
 async function chemins(){stop();E.che=!E.che;E.cheKo=false;garde();tete();$('#tete [data-a=chemins]')?.focus();await prepare();if(E.mode==='voyage'){frise();dessineVoyage(false)}}
 async function choisir(k,n){stop();const j=V();if(!CHX.has(j.id))CHX.set(j.id,new Map());const c=CHX.get(j.id),o=OPT[site(k).id]?.[n];if(!o||map.distance(o.slice(2,4),site(k).ll)<1500)c.delete(k);else c.set(k,n);await prepare(j);if(E.mode==='voyage'&&V()===j)redessine()}
-function redessine(){const f=!$('#fiche').hidden,y=$('#fiche').scrollTop,j=V();frise();dessineVoyage(false);if(f){fiche(E.lieu,E.slug);$('#fiche').scrollTop=y}cadre([...trajet(j,E.i),...(E.i<j.stops.length-1?trajet(j,E.i+1):[])],9)}
+function redessine(){const f=!$('#fiche').hidden,y=$('#fiche').scrollTop,j=V();frise();dessineVoyage(false);if(f){fiche(E.lieu,E.slug);$('#fiche').scrollTop=y}cadre([...trajet(j,E.i),...(E.i<j.stops.length-1?trajet(j,E.i+1):[])],10.5)}
 const modif=document.createElement('div');modif.className='modif';modif.hidden=true;$('#carte').append(modif);modif.onclick=e=>{if(e.target.closest('button')){CHX.delete(V().id);redessine()}};
 const calerModif=()=>{modif.style.bottom=$('#frise').offsetHeight+10+'px'};new ResizeObserver(calerModif).observe($('#frise'));
 function montreModif(){const n=E.mode==='voyage'?choixV().size:0;modif.hidden=!n;if(n){modif.innerHTML=`<span role="status">Tracé modifié : ${n} lieu${n>1?'x déplacés':' déplacé'}</span><button>Tracé d'origine</button>`;calerModif()}}
@@ -108,15 +110,16 @@ function dessineVoyage(vue=true){
  fige(); cRoute.clearLayers();cPts.clearLayers();cAlt.clearLayers();cEt.clearLayers();marques=[];pion=null;const j=V();zones();
  j.stops.forEach((s,i)=>{if(!i)return;const t=trajet(j,i),fait=i<=E.i;
   L.polyline(t,{color:'#fff',weight:fait?7:5,opacity:fait?.95:.65,lineJoin:'round'}).addTo(cRoute);
-  L.polyline(t,{color:fait?'#b0123f':'#5b2b3a',weight:fait?4:2,opacity:fait?1:.75,dashArray:s.sea?'2 8':j.libre?'10 7':null,lineJoin:'round'}).addTo(cRoute)});
+  const m=parEau(j,i),trait=(q,mer)=>{if(q.length>1)L.polyline(q,{color:fait?'#b0123f':'#5b2b3a',weight:fait?4:2,opacity:fait?1:.75,dashArray:mer?'2 8':j.libre?'10 7':null,lineJoin:'round'}).addTo(cRoute)};
+  if(m){trait(t.slice(0,m[0]+1));trait(t.slice(m[0],m[1]+1),1);trait(t.slice(m[1]))}else trait(t,s.sea)});
  const vus=new Map();j.stops.forEach((s,i)=>{if(!vus.has(s.s)||i===E.i)vus.set(s.s,i)});
  for(const[k,i]of vus){const s=site(k),sel=i===E.i,ll=posL(k);point(ll,s.n,{sel,r:sel?9:6,c:i<=E.i?'#b0123f':'#fff',st:i<=E.i?{}:{color:'#5b2b3a'},pr:sel?100:50-i,clic:()=>sel?ficheEtape():etape(i)});if(sel&&OPT[E.lieu])autres(E.lieu,ll)}montreModif();
- if(vue)cadre(E.i?trajet(j,E.i):j.stops.flatMap((s,i)=>trajet(j,i)),E.i?8.5:8);
+ if(vue)cadre(E.i?trajet(j,E.i):j.stops.flatMap((s,i)=>trajet(j,i)),E.i?10.5:11);
  requestAnimationFrame(desencombre);
 }
 function frise(){
- const j=V(),i=E.i,s=j.stops[i];let tot=0;for(let k=1;k<=i;k++)tot+=km(trajet(j,k));const d=km(trajet(j,i)),f=n=>n<15?Math.max(1,Math.round(n)):Math.round(n/10)*10;
- $('#frise').innerHTML=`<div class="cmd"><button data-a="prec" ${i?'':'disabled'} aria-label="Étape précédente">Précédent</button><p><button class="nom" data-a="fiche" title="Ouvrir la fiche du lieu">${esc(site(s.s).n)}</button>. ${esc(s.t)}${i?(j.libre?`<br>Étape ${i+1} sur ${j.stops.length}, dans l'ordre du texte`:`<br>Environ ${f(d)} km ${s.sea?'surtout par mer':'par terre'}${suppose(j,i)?' par un chemin supposé':''}, ${f(tot)} km depuis le départ`):`<br>${j.stops.length} étapes`}</p><button class="jouer" data-a="jouer">${jeu?'Pause':'Parcourir'}</button><button data-a="suiv" ${i<j.stops.length-1?'':'disabled'} aria-label="Étape suivante">Suivant</button></div>
+ const j=V(),i=E.i,s=j.stops[i];let tot=0;for(let k=1;k<=i;k++)tot+=km(trajet(j,k));const t=trajet(j,i),eau=parEau(j,i),d=km(t),f=n=>n<15?Math.max(1,Math.round(n)):Math.round(n/10)*10;
+ $('#frise').innerHTML=`<div class="cmd"><button data-a="prec" ${i?'':'disabled'} aria-label="Étape précédente">Précédent</button><p><button class="nom" data-a="fiche" title="Ouvrir la fiche du lieu">${esc(site(s.s).n)}</button>. ${esc(s.t)}${i?(j.libre?`<br>Étape ${i+1} sur ${j.stops.length}, dans l'ordre du texte`:`<br>Environ ${f(d)} km ${eau?km(t.slice(eau[0],eau[1]+1))/d>.9?'en bateau':`dont ${f(km(t.slice(eau[0],eau[1]+1)))} en bateau`:s.sea?'surtout par mer':'par terre'}${suppose(j,i)?', par un chemin supposé':''}, ${f(tot)} km depuis le départ`):`<br>${j.stops.length} étapes`}</p><button class="jouer" data-a="jouer">${jeu?'Pause':'Parcourir'}</button><button data-a="suiv" ${i<j.stops.length-1?'':'disabled'} aria-label="Étape suivante">Suivant</button></div>
  <div class="etapes">${j.stops.map((x,k)=>`<button data-e="${k}" class="${k<=i?'fait':''}" ${k===i?'aria-current="step"':''}>${esc(site(x.s).n)}</button>`).join('')}</div>`;
  const c=$('#frise [aria-current]'),p=$('#frise .etapes');p.scrollLeft=c.offsetLeft-p.clientWidth/2+c.offsetWidth/2;
 }
@@ -129,7 +132,7 @@ function stop(){if(jeu){cancelAnimationFrame(jeu.raf);clearTimeout(jeu.t);jeu=nu
 async function joue(){
  if(jeu)return stop();const j=V();if(E.i>=j.stops.length-1){await etape(0)}jeu={};const J0=jeu;frise();
  const pas=()=>{if(jeu!==J0)return;if(E.i>=j.stops.length-1)return stop();const n=E.i+1,t=trajet(j,n),D=km(t),dur=doux?1:Math.min(5000,1400+D*2.2);
-  cadre(t,8.5);pion=L.marker(t[0],{icon:L.divIcon({className:'',html:'<div class="pas"></div>',iconSize:[20,20]}),interactive:false,zIndexOffset:999}).addTo(cRoute);
+  cadre(t,10.5);pion=L.marker(t[0],{icon:L.divIcon({className:'',html:'<div class="pas"></div>',iconSize:[20,20]}),interactive:false,zIndexOffset:999}).addTo(cRoute);
   J0.t=setTimeout(()=>{const t0=performance.now();const im=async x=>{if(jeu!==J0)return;const p=Math.min(1,(x-t0)/dur);let r=p*D,k=1;for(;k<t.length-1;k++){const l=map.distance(t[k-1],t[k])/1000;if(r<=l)break;r-=l}
    const l=map.distance(t[k-1],t[k])/1000||1,q=Math.min(1,r/l);pion.setLatLng([t[k-1][0]+(t[k][0]-t[k-1][0])*q,t[k-1][1]+(t[k][1]-t[k-1][1])*q]);
    if(p<1)J0.raf=requestAnimationFrame(im);else{E.i=n;await etape(n,{vue:false});dessineVoyage(false);if(jeu===J0)J0.t=setTimeout(pas,3200)}};J0.raf=requestAnimationFrame(im)},doux?50:950)};
