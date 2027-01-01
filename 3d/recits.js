@@ -1,6 +1,13 @@
 /* Visites guidées : un récit suivi pas à pas dans un modèle.
    p : place des yeux ; o : point regardé ; par : points de passage, pour ne traverser ni mur ni colonne ; r : versets [livre, chapitre, premier, dernier], comptés à partir de zéro ; pierre : 0 fermée, 1 roulée. */
 export const RECITS={
+creche:{n:'La nuit de la naissance',r:'Luc 2',e:[
+ {n:'Arrivés à Bethléem',p:[1.7,1.75,13.5],o:[.2,1.7,3],r:[41,1,3,4],t:'Joseph et Marie sont venus de Nazareth pour se faire inscrire. Joseph est de la famille de David, et Bethléem est la ville de David. Luc ne dit pas chez qui ils logent.'},
+ {n:'Une maison de village',par:[[1.7,1.7,9.6]],p:[2.1,1.65,6.2],o:[1.2,1.5,2.9],r:[41,1,5,5],t:'La naissance a lieu « pendant qu\'ils étaient là » : ils ne viennent pas forcément d\'arriver. Le modèle choisit une maison simple, avec sa cour.'},
+ {n:'Pas de place dans la salle d\'hôtes',par:[[2.2,1.65,3.6],[2.2,1.6,2.1],[1.35,1.95,1.95],[.3,2.15,1.9],[-2,2.15,1.3]],p:[-3.42,2.15,.92],o:[-5.9,.75,.25],r:[41,1,6,6],t:'Derrière la porte, des gens sont déjà couchés, au milieu de leurs bagages. Le mot grec traduit par « hôtellerie » peut désigner cette pièce. On s\'installe donc dans la pièce commune.'},
+ {n:'Une mangeoire pour berceau',par:[[-1.6,2.15,1.3],[-.2,2.1,.9]],p:[.62,1.72,.28],o:[1.4,.55,-.42],r:[41,1,6,6],t:'L\'enfant est serré dans des bandes de tissu et couché sur la paille, dans une auge de pierre. Aucune autre mention de la naissance : Luc n\'en dit pas plus.'},
+ {n:'Les bergers entrent',p:[-.55,2.15,.35],o:[2.7,1.15,-.25],r:[41,1,14,16],t:'Un ange leur a donné un signe dans les champs, la nuit. Ils cherchent, puis trouvent Marie, Joseph et le nouveau-né. Ils racontent ce qui leur a été dit.'},
+ {n:'Ils repartent',par:[[-.2,2.15,1.5],[.4,2.15,1.95],[1.35,1.95,1.95],[2.2,1.65,2.1],[2.2,1.65,3.6]],p:[1.9,1.7,8.4],o:[7,2.2,30],r:[41,1,19,19],t:'Les bergers retournent à leurs troupeaux, dans les collines, en louant Dieu. Marie, elle, garde toutes ces choses et y repense.'}]},
 capernaum:{n:'Le paralysé descendu par le toit',r:'Marc 2',e:[
  {n:'Jésus est de retour',p:[13.6,1.9,16.4],o:[11.5,1.7,4],r:[40,1,0,0],t:'Le bruit court dans le village : Jésus est à la maison. Depuis le rivage, une ruelle mène au groupe de maisons.'},
  {n:'La foule devant la porte',par:[[12.8,1.65,10],[12.6,1.65,4],[12.9,1.65,-2.4],[11,1.5,-3.05]],p:[8.6,1.65,-4.2],o:[7.1,1.25,.2],r:[40,1,1,1],t:'La cour se remplit. La porte de la grande pièce est là, devant vous, mais il y a trop de monde pour l\'atteindre. Le modèle ne montre que quelques personnes.'},

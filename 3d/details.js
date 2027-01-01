@@ -1,7 +1,7 @@
 /* Explications affichées quand on clique sur un élément d'un modèle. Pour chacun : n nom, q ce que c'est, u à quoi il sert,
    s source ou part supposée, r passage [livre, chapitre, premier et dernier verset, comptés depuis 0], b boîtes [x0,y0,z0,x1,y1,z1] en mètres.
    La plus petite boîte qui contient le point touché l'emporte. g : partie générale (sol, mur) ; i : place des pastilles. */
-import{C}from'./outils.js?v=63c442a2';
+import{C}from'./outils.js?v=fbbb147f';
 const bo=(x,y,z,a,h,c=a)=>[x-a,y,z-c,x+a,y+h,z+c],deux=f=>[-1,1].map(f),pl=(L,f)=>L.map(f),de=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const MI='Mishna, Middot ',JO='Flavius Josèphe, ';
 const YF=6*C,YI=13.5*C,YP=16*C,YS=22*C,XM=148.5*C,AX=38*C,RO=214.9,ES=z=>153+27*(250-z)/483;
@@ -226,4 +226,23 @@ const PAUL=[
 {n:'La chaloupe',q:'La petite barque du navire. Ses cordes sont coupées.',u:'Elle servait à aller à terre et à déplacer les ancres. Sans elle, les marins ne peuvent plus partir seuls.',s:'Actes 27.16 et 27.30-32.',r:[43,26,29,31],b:[[-19,-2,23.5,-11,3,30.5]]},
 {n:'La côte de Malte',q:'Une côte rocheuse, avec un golfe et une plage.',u:'Au matin, personne ne reconnaît cette terre. Les habitants, eux, accueilleront les naufragés autour d\'un feu.',s:'Actes 27.39 et 28.1-2. La baie de Saint-Paul est le lieu traditionnel. Le dessin de cette côte est imaginé.',r:[43,27,0,1],g:1,b:[[-900,-8,-900,-150,120,900]]},
 {n:'La coque',q:'Des planches assemblées bord à bord et enduites de poix.',u:'Elles étaient tenues par des milliers de languettes de bois chevillées, puis renforcées par des membrures.',s:'Technique connue par les épaves. Beaucoup de coques romaines étaient aussi doublées de plomb sous l\'eau.',g:1,b:[[-22.5,-4,-6.4,22.5,6.6,6.4]]}];
-export const DETAILS={'bateau-de-paul':PAUL,bethesda:BETHESDA,capernaum:CAPERNAUM,'temple-d-herode':HERODE,'temple-de-salomon':SALOMON,tabernacle:TABERNACLE,'arche-de-noe':NOE,tombe:TOMBE};
+/* La naissance à Bethléem */
+const CRECHE=[
+{n:'L\'enfant',q:'Un nouveau-né serré dans des bandes de lin.',u:'On emmaillotait les bébés pour les tenir au chaud et les calmer. Ézéchiel 16.4 cite ce geste parmi les premiers soins.',s:'Luc 2.7 et 2.12. Le visage est imaginé.',r:[41,1,6,6],b:[[1.26,.55,-.62,1.5,.78,-.08]]},
+{n:'La mangeoire de pierre',q:'Une auge creusée dans un seul bloc de calcaire.',u:'On y mettait la paille et le grain des bêtes. Posée au bord de la partie haute, elle sert des deux côtés.',s:'Luc donne le mot, pas la matière. Les mesures suivent des auges de calcaire connues. Sa place est supposée.',r:[41,1,6,6],b:[[1.1,.05,-.77,1.64,.68,.17]]},
+{n:'La mangeoire des brebis',q:'Une seconde auge, plus basse.',u:'Les bêtes de la maison mangent ici pendant la nuit.',s:'Supposée. Luc 13.15 montre des bêtes attachées à leur mangeoire.',r:[41,12,14,14],b:[[2.2,.05,-2.52,3.3,.55,-2.04]]},
+{n:'La lampe à huile',q:'Une petite lampe d\'argile à bec, remplie d\'huile d\'olive.',u:'Posée haut, elle éclaire toute la pièce. Jésus en parle dans une comparaison.',s:'Lampes très courantes à l\'époque. Le pied est supposé. Matthieu 5.15.',r:[39,4,14,14],b:[bo(.5,.6,-1.22,.13,1.12)]},
+{n:'La niche et sa lampe',q:'Une pierre qui dépasse du mur.',u:'Elle porte une lampe, à l\'abri des chocs.',s:'Courant dans les maisons de pierre. La place est supposée.',b:[bo(-2.25,1.68,-2.48,.24,.2,.16)]},
+{n:'Le bord de la partie haute',g:1,q:'Un petit mur qui retient un sol de terre battue.',u:'La famille vit et dort en haut. Les bêtes restent en bas, et leur chaleur monte.',s:'Plan connu surtout par les maisons de village plus récentes. Supposé ici.',b:[[.6,.05,-2.6,1.1,.66,2.6]]},
+{n:'Les marches',q:'Deux pierres pour monter dans la partie haute.',u:'On entre par la partie basse, puis on monte chez la famille.',s:'Supposées.',b:[[1.06,.05,1.45,1.7,.45,2.45]]},
+{n:'Le pilier',q:'Des blocs empilés qui portent la poutre.',u:'Les arbres longs et droits sont rares. Un pilier permet de couvrir une pièce large avec des bois courts.',s:'Solution courante. La place est supposée.',b:[bo(.8,.6,1.12,.24,2)]},
+{n:'Les jarres',q:'Des réserves d\'eau, d\'huile et de grain.',u:'La terre cuite garde l\'eau fraîche.',s:'Objets très courants dans les fouilles.',b:[bo(-3.1,.6,-1.9,.45,.85,.75),bo(3.28,.05,2.22,.22,.75)]},
+{n:'Le moulin à bras',q:'Deux pierres rondes posées l\'une sur l\'autre.',u:'On tourne celle du dessus pour moudre le grain du jour.',s:'Type connu à l\'époque romaine. La place est supposée.',b:[bo(-2.1,.6,1.9,.22,.3)]},
+{n:'Les affaires du voyage',q:'Des balluchons, un sac et un manteau.',u:'Nazareth est à plusieurs jours de marche.',s:'Supposées.',r:[41,1,3,3],b:[[-.6,.6,-2.5,.4,.95,-1.9]]},
+{n:'La salle d\'hôtes',g:1,q:'Une pièce pour les visiteurs, déjà pleine.',u:'Recevoir ses proches et les voyageurs était un devoir.',s:'Une traduction possible du mot « kataluma ». Une autre lecture y voit l\'endroit où le couple logeait, trop petit pour une naissance.',r:[41,1,6,6],b:[[-6.9,.55,-2.6,-4.1,1.5,2.6]]},
+{n:'Le four à pain',q:'Un four de terre, éteint pour la nuit.',u:'On colle la pâte sur la paroi chaude.',s:'Forme courante. La place est supposée.',b:[bo(-5.7,0,4.7,.52,.6)]},
+{n:'La citerne',q:'Une margelle de pierre et son couvercle.',u:'Elle garde l\'eau des pluies d\'hiver. David rêvait de boire l\'eau d\'une citerne de Bethléem.',s:'2 Samuel 23.15. Celle-ci est supposée.',r:[9,22,14,15],b:[bo(-2.6,0,7.1,.66,.52)]},
+{n:'L\'échelle',q:'Un accès au toit.',u:'On y travaille, on y fait sécher le lin, on y dort l\'été.',s:'Supposée.',b:[[-2.25,0,3.25,-1.55,3.8,4.45]]},
+{n:'Le toit',g:1,q:'Des poutres, des roseaux et de la terre tassée.',u:'Il faut le rouler après la pluie pour qu\'il reste étanche.',s:'Type courant dans le pays. La loi demandait un bord autour du toit (Deutéronome 22.8).',r:[4,21,7,7],b:[[-7.4,2.72,-3.2,4.2,3.5,3.2]]},
+{n:'Les murs',g:1,q:'Des pierres des champs calées avec de la terre.',u:'Épais, ils gardent la fraîcheur le jour et la chaleur la nuit.',s:'Technique des maisons simples des collines de Judée.',b:[[-7.45,0,-3.25,4.25,2.75,-2.55],[-7.45,0,2.55,4.25,2.75,3.25],[-7.45,0,-3.2,-6.75,2.75,3.2],[3.55,0,-3.2,4.25,2.75,3.2],[-4.2,0,-2.6,-3.6,2.75,2.6]]}];
+export const DETAILS={creche:CRECHE,'bateau-de-paul':PAUL,bethesda:BETHESDA,capernaum:CAPERNAUM,'temple-d-herode':HERODE,'temple-de-salomon':SALOMON,tabernacle:TABERNACLE,'arche-de-noe':NOE,tombe:TOMBE};
