@@ -3,8 +3,8 @@
    2. ce qui est sous l'eau perd sa couleur avec la distance parcourue dans l'eau, et l'eau elle-même renvoie un peu de lumière (loi de Beer-Lambert) ;
    3. les rides concentrent le soleil en un réseau de lignes claires sur le fond et, par reflet, sur les murs à l'ombre.
    Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=f73780f6';
-import{Q,TEMPS,BRUIT}from'./matieres.js?v=f73780f6';
+import*as T from'../lib/three/three.min.js?v=df5682ac';
+import{Q,TEMPS,BRUIT}from'./matieres.js?v=df5682ac';
 export const NZE=4,NCO=5,NPR=32;
 /* partagé avec toutes les matières : elles savent si elles sont sous l'eau */
 export const UE={uEn:{value:0},uEr:{value:[...Array(NZE)].map(()=>new T.Vector4)},uEd:{value:[...Array(NZE)].map(()=>new T.Vector4)},/* niveau, puis rayon si la surface est ronde */uEl:{value:[...Array(NZE)].map(()=>new T.Vector2)},uEa:{value:[...Array(NZE)].map(()=>new T.Vector3(1,1,1))},uEs:{value:[...Array(NZE)].map(()=>new T.Vector3)},uEk:{value:new T.Vector3(1,1,1)},uSo:{value:new T.Vector3(0,1,0)},uSc:{value:new T.Vector3},uSm:{value:new T.Matrix4},tCa:{value:null},/* taille du réseau, lumière dansante, force du réseau, hauteur mouillée */uEg:{value:[...Array(NZE)].map(()=>new T.Vector4(3,.03,1,1))},uCn:{value:0},uCo:{value:[...Array(NCO)].map(()=>new T.Vector4)},uCp:{value:[...Array(NCO)].map(()=>new T.Vector2)},/* demi-largeurs : une ligne par coque */tCw:{value:(()=>{const t=new T.DataTexture(new Uint16Array(NCO*NPR),NPR,NCO,T.RedFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;return t})()}};

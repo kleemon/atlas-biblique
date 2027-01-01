@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=f73780f6';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=f73780f6';
-import*as EAU from'./eau.js?v=f73780f6';import{Rayons}from'./rayons.js?v=f73780f6';
-import{Foule}from'./foule.js?v=f73780f6';import{animeTout}from'./anime.js?v=f73780f6';import{vivants}from'./outils.js?v=f73780f6';
-import{T,M}from'./outils.js?v=f73780f6';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=f73780f6';
-import{IMAGES}from'./images.js?v=f73780f6';import{SCENES}from'./scenes.js?v=f73780f6';
-import{DETAILS}from'./details.js?v=f73780f6';
-import{RECITS}from'./recits.js?v=f73780f6';
-import*as DIT from'./dialogues.js?v=f73780f6';import*as SONS from'./sons.js?v=f73780f6';
-import{Murs,Marcheur}from'./visite.js?v=f73780f6';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=df5682ac';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=df5682ac';
+import*as EAU from'./eau.js?v=df5682ac';import{Rayons}from'./rayons.js?v=df5682ac';
+import{Foule}from'./foule.js?v=df5682ac';import{animeTout}from'./anime.js?v=df5682ac';import{vivants}from'./outils.js?v=df5682ac';
+import{T,M}from'./outils.js?v=df5682ac';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=df5682ac';
+import{IMAGES}from'./images.js?v=df5682ac';import{SCENES}from'./scenes.js?v=df5682ac';
+import{DETAILS}from'./details.js?v=df5682ac';
+import{RECITS}from'./recits.js?v=df5682ac';
+import*as DIT from'./dialogues.js?v=df5682ac';import*as SONS from'./sons.js?v=df5682ac';
+import{Murs,Marcheur}from'./visite.js?v=df5682ac';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -37,7 +37,7 @@ function niveau(id){Object.assign(Q,NIVEAUX[id],{id,aniso:id==='leger'?2:id==='m
 function installe(){
  boite=document.createElement('div');boite.id='trois';boite.innerHTML='<div id="t-rep"></div><p id="t-att" role="status" hidden></p><div id="t-nom" hidden></div><div id="t-pin"></div><div id="t-sur" hidden></div><div id="t-dit" hidden aria-live="polite"></div><i id="t-mire" hidden></i><section id="t-exp" aria-live="polite" hidden></section><div id="t-joy" hidden aria-hidden="true"><i></i></div><p id="t-aide" hidden></p><section id="t-rec" aria-label="Visite guidée" hidden></section><div id="t-cmd"></div>';$('#carte').append(boite);rep=$('#t-rep');
  try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){boite.remove();throw Error('webgl')}
- R.toneMapping=T.CustomToneMapping;/* relire le journal de chaque programme à son premier usage fige l'image jusqu'à 30 ms ; à remettre avec ?verif pour chercher une erreur */R.debug.checkShaderErrors=/[?&]verif/.test(location.search);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;{const f=R.shadowMap.render;R.shadowMap.render=function(...a){if(!this.needsUpdate)return f.apply(this,a);const r=simples(true);try{return f.apply(this,a)}finally{r()}}}boite.prepend(R.domElement);R.domElement.setAttribute('aria-label','Modèle en 3D. Glissez pour tourner, molette ou deux doigts pour zoomer.');R.domElement.setAttribute('role','img');
+ R.toneMapping=T.CustomToneMapping;/* relire le journal de chaque programme à son premier usage fige l'image jusqu'à 30 ms ; à remettre avec ?verif pour chercher une erreur */R.debug.checkShaderErrors=/[?&]verif/.test(location.search);R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;{/* needsUpdate vaut true (tout refaire) ou 'soleil' : quand le visiteur marche, seule l'ombre du soleil le suit. Celles des lampes, six faces chacune, restent valables */let be=false;Object.defineProperty(R.shadowMap,'needsUpdate',{get:()=>be,set:v=>{be=v==='soleil'?be||v:v}});const f=R.shadowMap.render;R.shadowMap.render=function(...a){if(!this.needsUpdate)return f.apply(this,a);for(const l of a[0])if(l!==Soleil&&l.shadow)l.shadow.autoUpdate=be===true||!l.shadow.map;const r=simples(true);try{return f.apply(this,a)}finally{r()}}}boite.prepend(R.domElement);R.domElement.setAttribute('aria-label','Modèle en 3D. Glissez pour tourner, molette ou deux doigts pour zoomer.');R.domElement.setAttribute('role','img');
  R.domElement.addEventListener('webglcontextrestored',()=>{sale=true;oublieLoin();R.shadowMap.needsUpdate=true;/* leurs formes ne sont plus en mémoire ordinaire : elles seront redemandées */for(const g of X?.foule?.groupes||[])if(g.pres&&g.x.humain)X.foule.rend(g)});
  Sc=new T.Scene;Ca=new T.PerspectiveCamera(42,1,.08,5000);Or=new OrbitControls(Ca,R.domElement);Or.enableDamping=!P.doux;Or.dampingFactor=.09;Or.zoomSpeed=.8;Or.screenSpacePanning=true;Or.addEventListener('change',()=>{sale=true});Or.addEventListener('start',()=>{vol=null});
  Dome=new T.Mesh(new T.SphereGeometry(4000,48,24),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{t:{value:null},a:{value:0},k:{value:1},b:{value:new T.Color},g:{value:new T.Color},o:{value:0},n:{value:0},s:{value:new T.Vector3}},vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -62,7 +62,7 @@ void main(){vec3 r=normalize(d);float y=r.y;vec3 c;if(n>.5){/* ciel d'orage */ve
 
 function taille(){if(!R||!actif)return;const w=boite.clientWidth,h=boite.clientHeight;if(!w||!h)return;R.setPixelRatio(px);R.setSize(w,h,false);if(Co){Co.setPixelRatio(px);Co.setSize(w,h)}Ca.aspect=w/h;Ca.fov=W||G?(w<h?72:60):w<h?56:42;Ca.updateProjectionMatrix();sale=true;dessine()}
 /* ombres du soleil : tout le modèle, ou seulement les environs du visiteur, plus fines */
-function ombre(x,z,r,y=0){const c=CIEL[S.ciel],o=Soleil.shadow.camera,q=new T.Vector3(x,y,z),D=Math.max(r*2.2,90);o.left=o.bottom=-r;o.right=o.top=r;o.near=1;o.far=D*2.4;o.updateProjectionMatrix();Soleil.target.position.copy(q);Soleil.position.copy(q).addScaledVector(V(c.s).normalize(),D*1.1);Soleil.shadow.normalBias=r*.0009+.006;Soleil.shadow.radius=2;R.shadowMap.needsUpdate=true;ombreC=[x,z]}
+function ombre(x,z,r,y=0){const c=CIEL[S.ciel],o=Soleil.shadow.camera,q=new T.Vector3(x,y,z),D=Math.max(r*2.2,90);o.left=o.bottom=-r;o.right=o.top=r;o.near=1;o.far=D*2.4;o.updateProjectionMatrix();Soleil.target.position.copy(q);Soleil.position.copy(q).addScaledVector(V(c.s).normalize(),D*1.1);Soleil.shadow.normalBias=r*.0009+.006;Soleil.shadow.radius=2;R.shadowMap.needsUpdate='soleil';ombreC=[x,z]}
 const large=()=>{const r=S.portee||{'arche-de-noe':95,'temple-de-salomon':58,tabernacle:37,tombe:21}[S.id]||S.max*.42;ombre(S.id==='temple-de-salomon'?14:0,S.id==='tombe'?3:0,r)};
 async function lumiere(){const c=CIEL[S.ciel],u=Dome.material.uniforms,s=V(c.s).normalize();u.o.value=c.o?1:0;u.n.value=c.n?1:0;u.s.value.copy(s);u.b.value.set(c.b);u.g.value.set(c.g??c.b);u.k.value=c.k*.8;u.a.value=(UCIEL[c.i]||0)-Math.atan2(s.z,s.x)/(2*Math.PI);
  u.t.value?.dispose();u.t.value=null;if(c.i)u.t.value=await new Promise(ok=>{const t=new T.TextureLoader().load(new URL(`./t/ciel-${c.i}${Q.t?1:0}.webp`,import.meta.url).href,()=>ok(t),undefined,()=>ok(null));t.wrapS=T.RepeatWrapping;t.generateMipmaps=false;t.minFilter=T.LinearFilter});
