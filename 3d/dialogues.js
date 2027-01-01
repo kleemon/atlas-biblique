@@ -1,5 +1,5 @@
 /* Ce que disent les personnages : une phrase courte quand on clique sur l'un d'eux, et dans certains lieux une vraie conversation entre deux personnes, qu'on suit en s'approchant. */
-import*as SONS from'./sons.js?v=dfcde7a1';import{CLIC,CONV}from'./paroles.js?v=dfcde7a1';
+import*as SONS from'./sons.js?v=ea1ed816';import{CLIC,CONV}from'./paroles.js?v=ea1ed816';
 /* mètres et secondes : portée du clic, distance où une conversation commence, où ses sous-titres s'affichent, repos avant de la reprendre, durée d'affichage d'une phrase cliquée */
 export const DIALOGUE={clic:8,debut:6,lisible:8,repos:150,bulle:3.2};
 /* langue de chaque lieu ; ailleurs les gens ne parlent pas */
@@ -10,7 +10,7 @@ const qui=o=>/^(femme|porteuse)/.test(o.g.x.cle)?'f':o.M?'m':/pecheur|tireur/.te
 /* foule.js place le repère d'une personne couchée 0,90 m sous son corps */const bas=o=>o.M?o.y+.85:o.y,tete=o=>bas(o)-o.y+(o.M?.5:1.95*o.e);
 let bulle=null,conv=null,X0=null,fin=0,rang=0;
 /* la personne qui se trouve au point touché */
-export function personne(F,id,p){if(!F||!LANGUE[id])return null;let r=null,v=.6;for(const o of F.L){if(muet(o)||p.y<bas(o)-.15||p.y>bas(o)+(o.M?.7:2.15*o.e))continue;const d=Math.hypot(p.x-o.x,p.z-o.z)-(o.M?.45:0);if(d<v){v=d;r=o}}return r}
+export function personne(F,id,p){if(!F||!LANGUE[id])return null;let r=null,v=.45;for(const o of F.L){if(muet(o)||p.y<bas(o)-.15||p.y>bas(o)+(o.M?.7:2.15*o.e))continue;const d=Math.hypot(p.x-o.x,p.z-o.z)-(o.M?.6:0);if(d<v){v=d;r=o}}return r}
 export function salue(o,id){if(conv&&conv.P.includes(o))return;const L=CLIC[LANGUE[id]],g=qui(o),Q=L[g]?g:'h',n=o.dit=(o.dit??o.i-1)+1,i=n%L[Q].length,[t,fr]=L[Q][i];bulle={o,t,fr,fin:performance.now()/1000+DIALOGUE.bulle};o.parle=bulle.fin-1.6;SONS.dit(`mot-${LANGUE[id]}-${Q}${i}-${o.i%2}`,o)}
 /* deux hommes proches l'un de l'autre ; à Béthesda, l'un des deux est couché */
 function paire(F,id,c){let r=null,v=DIALOGUE.debut;const H=F.L.filter(o=>!muet(o)&&/^(homme|ancien|passant|couche)/.test(o.g.x.cle)&&!o.but),J=F.L.filter(o=>/jesus/.test(o.g.x.cle));for(const b of H){if(!!b.M!==(id==='bethesda'))continue;if(J.some(j=>Math.hypot(j.x-b.x,j.z-b.z)<4))continue;const d=Math.hypot(b.x-c.x,b.z-c.z);if(d>v||Math.abs(bas(b)+1.6-c.y)>1.8)continue;let a=null,w=b.M?4.5:2.6;for(const u of H)if(u!==b&&!u.M&&Math.abs(u.y-bas(b))<.6){const k=Math.hypot(u.x-b.x,u.z-b.z);if(k<w){w=k;a=u}}if(a){v=d;r=[a,b]}}return r}

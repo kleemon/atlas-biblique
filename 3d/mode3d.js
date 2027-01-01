@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=dfcde7a1';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=dfcde7a1';
-import{Rayons}from'./rayons.js?v=dfcde7a1';
-import{Foule}from'./foule.js?v=dfcde7a1';import{animeTout}from'./anime.js?v=dfcde7a1';import{vivants}from'./outils.js?v=dfcde7a1';
-import{T,M}from'./outils.js?v=dfcde7a1';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=dfcde7a1';
-import{SCENES}from'./scenes.js?v=dfcde7a1';
-import{DETAILS}from'./details.js?v=dfcde7a1';
-import{RECITS}from'./recits.js?v=dfcde7a1';
-import*as DIT from'./dialogues.js?v=dfcde7a1';import*as SONS from'./sons.js?v=dfcde7a1';
-import{Murs,Marcheur}from'./visite.js?v=dfcde7a1';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=ea1ed816';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=ea1ed816';
+import{Rayons}from'./rayons.js?v=ea1ed816';
+import{Foule}from'./foule.js?v=ea1ed816';import{animeTout}from'./anime.js?v=ea1ed816';import{vivants}from'./outils.js?v=ea1ed816';
+import{T,M}from'./outils.js?v=ea1ed816';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=ea1ed816';
+import{SCENES}from'./scenes.js?v=ea1ed816';
+import{DETAILS}from'./details.js?v=ea1ed816';
+import{RECITS}from'./recits.js?v=ea1ed816';
+import*as DIT from'./dialogues.js?v=ea1ed816';import*as SONS from'./sons.js?v=ea1ed816';
+import{Murs,Marcheur}from'./visite.js?v=ea1ed816';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -147,7 +147,7 @@ function touche(x,y){const L=boite.clientWidth,H=boite.clientHeight;if(!X||!L||!
 const M0=.05,contient=(b,p,m=M0)=>p.x>b[0]-m&&p.y>b[1]-m&&p.z>b[2]-m&&p.x<b[3]+m&&p.y<b[4]+m&&p.z<b[5]+m;
 /* la plus petite boîte qui contient le point */
 function trouve(p){if(!p)return null;let r=null,v=1e12;for(const e of DETAILS[S.id]||[])for(const b of e.b){const k=(b[3]-b[0])*(b[4]-b[1])*(b[5]-b[2]);if(k<v&&contient(b,p)){v=k;r=e}}
- /* à pied, quelqu'un de proche à qui parler ; s'il a déjà une explication, elle reste et il parle aussi */if(W&&(!r||r.g)){const o=quelquun(p);if(o)return o.fiche??={n:'Lui parler',pers:o}}return r}
+ /* à pied, quelqu'un de proche à qui parler passe avant un grand élément (plus de 4 m³) où il se tient ; s'il a déjà une explication, elle reste et il parle aussi */if(W&&(!r||r.g||!r.mob&&v>4)){const o=quelquun(p);if(o)return o.fiche??={n:'Lui parler',pers:o}}return r}
 const quelquun=p=>W&&X.foule&&p.distanceTo(Ca.position)<DIT.DIALOGUE.clic?DIT.personne(X.foule,S.id,p):null;
 function ou(e){if(!e)return[boite.clientWidth/2,boite.clientHeight/2];const b=boite.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]}
 /* vrai si le clic a servi. À pied, un clic de souris sur un simple mur ou sur le sol prend la souris, comme avant */
