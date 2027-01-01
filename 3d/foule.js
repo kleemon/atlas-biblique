@@ -1,5 +1,5 @@
 /* Personnages vivants. Le corps est déformé par la carte graphique (respiration, tête, pas, balancement) ; ici on décide seulement où va chacun et ce qu'il regarde. Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=e2a09762';import{Marcheur}from'./visite.js?v=e2a09762';import{Q}from'./matieres.js?v=e2a09762';import{PAR,table}from'./poils.js?v=e2a09762';
+import*as T from'../lib/three/three.min.js?v=996b2bfa';import{Marcheur}from'./visite.js?v=996b2bfa';import{Q}from'./matieres.js?v=996b2bfa';import{PAR,table}from'./poils.js?v=996b2bfa';
 const PI=Math.PI,h1=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},tourne=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 /* versions détaillées gardées, et distance à laquelle on les prépare */const SPH=new T.Sphere(new T.Vector3(0,1,0),1e3),/* détaillés dessinés à la fois : ceux qu'on voit, les plus proches d'abord ; les autres gardent leur version simple *//* rangées de la table des poils pour une personne (585 poils chacune) ; la plus chevelue, homme-jesus, en prend 228, et 39 en qualité moyenne */RANGS=()=>Q.lod?50:230,bs=new T.Vector3;
 /* vus : détaillés dessinés à la fois ; portee : distance en mètres où ils le deviennent */
