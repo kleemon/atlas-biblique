@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=e2a9783e';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=e2a9783e';
-import*as EAU from'./eau.js?v=e2a9783e';import{Rayons}from'./rayons.js?v=e2a9783e';
-import{envoie as envoiePoils,avance as avancePoils,OCTETS,perdu,oublie as oubliePoils}from'./poils.js?v=e2a9783e';import{Foule}from'./foule.js?v=e2a9783e';import{animeTout}from'./anime.js?v=e2a9783e';import{vivants}from'./outils.js?v=e2a9783e';
-import{T,M}from'./outils.js?v=e2a9783e';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=e2a9783e';
-import{IMAGES}from'./images.js?v=e2a9783e';import{SCENES}from'./scenes.js?v=e2a9783e';
-import{DETAILS}from'./details.js?v=e2a9783e';
-import{RECITS}from'./recits.js?v=e2a9783e';
-import*as DIT from'./dialogues.js?v=e2a9783e';import*as SONS from'./sons.js?v=e2a9783e';
-import{Murs,Marcheur}from'./visite.js?v=e2a9783e';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=2d03eb47';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=2d03eb47';
+import*as EAU from'./eau.js?v=2d03eb47';import{Rayons}from'./rayons.js?v=2d03eb47';
+import{envoie as envoiePoils,avance as avancePoils,OCTETS,perdu,oublie as oubliePoils}from'./poils.js?v=2d03eb47';import{Foule,DETAIL}from'./foule.js?v=2d03eb47';import{animeTout}from'./anime.js?v=2d03eb47';import{vivants}from'./outils.js?v=2d03eb47';
+import{T,M}from'./outils.js?v=2d03eb47';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=2d03eb47';
+import{IMAGES}from'./images.js?v=2d03eb47';import{SCENES}from'./scenes.js?v=2d03eb47';
+import{DETAILS}from'./details.js?v=2d03eb47';
+import{RECITS}from'./recits.js?v=2d03eb47';
+import*as DIT from'./dialogues.js?v=2d03eb47';import*as SONS from'./sons.js?v=2d03eb47';
+import{Murs,Marcheur}from'./visite.js?v=2d03eb47';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -280,4 +280,4 @@ function panneau(){const e=P.esc,y=$('#corps').scrollTop,L=SCENES.filter(s=>s!==
  $('#corps').scrollTop=y;if(pt!=null){versets(S.pts[pt],pt);const b=$(`[data-p3="${pt}"]`),c=$('#corps');if(b){const d=b.getBoundingClientRect().top-c.getBoundingClientRect().top;if(d<0||d>c.clientHeight*.45)c.scrollTop+=d-8}}}
 /* pour les contrôles : état lu par les essais */
 export const etat=()=>({niveau:Q.id,px,lents,scene:S?.id,pret:!!X,pied:W&&{x:W.x,y:W.y,z:W.z,oeil:W.oeil},tri:R?.info.render.triangles,appels:R?.info.render.calls});
-export const essai={suitGens,get Sc(){return Sc},pupille,clarteEn,get Soleil(){return Soleil},get Dome(){return Dome},reflets,recit,etape,finRecit,suitRecit,get G(){return G},touche,trouve,montre,ferme,get ex(){return ex},get pinE(){return pinE},get W(){return W},get R(){return R},get X(){return X},get Ca(){return Ca},get Or(){return Or},pas:dt=>W.avance(dt),dessine,marche,sort,point,ouvrir,change,temps(){const g=R.getContext(),b=new Uint8Array(4),t=performance.now();for(let i=0;i<10;i++){dessine();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)}return(performance.now()-t)/10}};
+export const essai={suitGens,DETAIL,get Sc(){return Sc},pupille,clarteEn,get Soleil(){return Soleil},get Dome(){return Dome},reflets,recit,etape,finRecit,suitRecit,get G(){return G},touche,trouve,montre,ferme,get ex(){return ex},get pinE(){return pinE},get W(){return W},get R(){return R},get X(){return X},get Ca(){return Ca},get Or(){return Or},pas:dt=>W.avance(dt),dessine,marche,sort,point,ouvrir,change,temps(){const g=R.getContext(),b=new Uint8Array(4),t=performance.now();for(let i=0;i<10;i++){dessine();g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)}return(performance.now()-t)/10}};
