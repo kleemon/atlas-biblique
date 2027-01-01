@@ -1,9 +1,9 @@
 /* Sons du mode 3D : pas et ambiance des lieux. Pas, vagues, coque et oiseaux sont de vrais enregistrements (3d/s, auteurs dans SOURCES.md), chargés seulement si le visiteur allume le son ; le reste est calculé ici. */
 const SR=32000,TAU=Math.PI*2;
 /* volumes (1 = plein), longueur d'un pas selon la vitesse (m, puis m par m/s), seuil d'un saut de position qui n'est pas un pas (m) */
-export const SON={volume:.85,pas:.15,pasOrage:2.2,vent:.07,ventOrage:.39,lac:.12,feu:.42,feuLoin:11,oiseau:.13,colombe:.12,orage:.60,craque:.15,foulee:.5,allonge:.17,saut:.7,fondu:.5,/* pas par fichier, et place de chacun (s) */variantes:8,case:.7};
+export const SON={volume:.85,pas:.15,pasOrage:2.2,/* pas sous une tente : aigus coupés au-dessus de (Hz) */tente:1100,vent:.07,ventOrage:.39,lac:.12,feu:.42,feuLoin:11,oiseau:.13,colombe:.12,orage:.60,craque:.15,foulee:.5,allonge:.17,saut:.7,fondu:.5,/* pas par fichier, et place de chacun (s) */variantes:8,case:.7};
 /* ce qu'on entend dans chaque lieu : force du vent, attente moyenne entre deux chants (s) */
-const LIEUX={tabernacle:{vent:1},'temple-de-salomon':{vent:.6,oiseau:7},'temple-d-herode':{vent:.7,oiseau:14,colombe:16},'arche-de-noe':{vent:.7,oiseau:6},tombe:{vent:.35,oiseau:2.8},bethesda:{vent:.4,oiseau:6},capernaum:{vent:.5,oiseau:7,lac:1},'bateau-de-paul':{orage:1,craque:5},'mer-de-bronze':{vent:.5,oiseau:7}};
+const LIEUX={tabernacle:{vent:1,tente:1},'temple-de-salomon':{vent:.6,oiseau:7},'temple-d-herode':{vent:.7,oiseau:14,colombe:16},'arche-de-noe':{vent:.7,oiseau:6},tombe:{vent:.35,oiseau:2.8},bethesda:{vent:.4,oiseau:6},capernaum:{vent:.5,oiseau:7,lac:1},'bateau-de-paul':{orage:1,craque:5},'mer-de-bronze':{vent:.5,oiseau:7}};
 const alea=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 /* filtre à variables d'état (Zavarishin, The Art of VA Filter Design) : l passe-bas, b passe-bande, h passe-haut */
 function filtre(){let a=0,b=0;const o=(x,f,q)=>{const g=Math.tan(Math.PI*Math.min(f/SR,.48)),k=1/q,h=(x-(g+k)*a-b)/(1+g*(g+k)),v=g*h+a;a=g*h+v;const l=g*v+b;b=g*v+l;o.l=l;o.b=v*k;o.h=h;return o};return o}
@@ -29,14 +29,14 @@ export function solDe(id,x,y,z,h,dedans){const d=y-h;switch(id){
  case'capernaum':return y<-1.04?'eau':y>2?'terre':d>.03||Math.abs(x-13.4)<1.7&&z>-27&&z<15?'pierre':z>17?'galets':'terre';
  case'bateau-de-paul':return'bois'}return'pierre'}
 /* ---------- écoute ---------- */
-let C=null,actif=false,sortie,dehors,ecran,echo,sec,Fo={},Xv=null,flammes=[],px=null,pz=0,fait=0,cote=0,tR=0,suivant={},idV='',rn=Math.random,tpas=0,dernier=0;
+let C=null,actif=false,sortie,dehors,ecran,echo,sec,feutre,Fo={},Xv=null,flammes=[],px=null,pz=0,fait=0,cote=0,tR=0,suivant={},idV='',rn=Math.random,tpas=0,dernier=0;
 export const allume=()=>actif;
 const tampon=(B,sr=SR)=>{const b=C.createBuffer(B.length,B[0].length,sr);B.forEach((x,i)=>b.copyToChannel(x,i));return b};
 const vers=(p,v,s=.25)=>p.setTargetAtTime(v,C.currentTime,s);
 /* C peut être fourni pour les mesures hors ligne */
 export function monte(ctx){C=ctx;sortie=C.createGain();sortie.gain.value=0;const li=C.createDynamicsCompressor();li.threshold.value=-9;li.ratio.value=8;li.attack.value=.004;li.release.value=.2;sortie.connect(li).connect(C.destination);
  /* entre dehors et dedans, les murs étouffent les aigus */ecran=C.createBiquadFilter();ecran.type='lowpass';ecran.frequency.value=14000;ecran.Q.value=.4;dehors=C.createGain();dehors.connect(ecran).connect(sortie);
- /* résonance des salles : bruit qui s'éteint en une seconde environ */const sr=C.sampleRate,n=sr*1.3|0,R=[0,1].map(c=>{const r=alea(131+c),b=new Float32Array(n),f=filtre();for(let i=0;i<n;i++)b[i]=f((r()*2-1),5200-3600*i/n,.6).l*Math.exp(-i/sr/.26)*Math.min(1,i/sr/.006);return b}),cv=C.createConvolver();cv.normalize=true;/* le navigateur exige ici la cadence de sortie */cv.buffer=tampon(R,sr);echo=C.createGain();echo.gain.value=0;echo.connect(cv).connect(sortie);sec=C.createGain();sec.connect(sortie);sec.connect(echo);Fo={};Xv=null;px=null}
+ /* résonance des salles : bruit qui s'éteint en une seconde environ */const sr=C.sampleRate,n=sr*1.3|0,R=[0,1].map(c=>{const r=alea(131+c),b=new Float32Array(n),f=filtre();for(let i=0;i<n;i++)b[i]=f((r()*2-1),5200-3600*i/n,.6).l*Math.exp(-i/sr/.26)*Math.min(1,i/sr/.006);return b}),cv=C.createConvolver();cv.normalize=true;/* le navigateur exige ici la cadence de sortie */cv.buffer=tampon(R,sr);echo=C.createGain();echo.gain.value=0;echo.connect(cv).connect(sortie);sec=C.createGain();sec.connect(sortie);sec.connect(echo);/* pieds nus sur une étoffe */feutre=C.createBiquadFilter();feutre.type='lowpass';feutre.frequency.value=SON.tente;feutre.Q.value=.5;feutre.connect(sec);Fo={};Xv=null;px=null}
 function fond(n){if(Fo[n])return Fo[n];const s=C.createBufferSource(),g=C.createGain(),p=C.createStereoPanner();s.loop=true;/* l'enregistrement déborde d'une seconde : la boucle ne passe jamais par les bords du fichier */if(n==='lac')charge('vagues').then(b=>{if(b){s.buffer=b;s.loopStart=.2;s.loopEnd=36.2;s.start(0,.2+rn()*30)}});else s.buffer=tampon(FONDS[n]());g.gain.value=0;let q=s;const o={g:g.gain,p:p.pan};if(n==='vent'){const f=C.createBiquadFilter(),h=C.createBiquadFilter();f.type='lowpass';f.frequency.value=400;f.Q.value=.8;h.type='highpass';h.frequency.value=70;s.connect(f).connect(h);q=h;o.f=f.frequency}q.connect(g).connect(p).connect(n==='feu'?sortie:dehors);if(n!=='lac')s.start(0,rn()*3);return Fo[n]=o}
 /* enregistrements : lus une fois, gardés en mémoire ; s'il en manque un, le lieu reste simplement sans ce son */
 const serie=(n,k)=>Array.from({length:k},(_,i)=>n+'-'+i),EXTRAITS={oiseau:[...serie('chardonneret',5),...serie('verdier',6)],colombe:serie('tourterelle',3),craque:serie('coque',7)},Lu={};
@@ -54,7 +54,7 @@ export function suit(dt,id,X,cam,W,dedans,portique){if(!actif)return;enCours=tru
  /* pas : à la distance vraiment parcourue */
  if(W){if(px!=null){const d=Math.hypot(W.x-px,W.z-pz);if(d>SON.saut)fait=0;else if(d>1e-5){fait+=d;tpas=0;const v=Math.hypot(W.vx,W.vz),l=SON.foulee+SON.allonge*v;if(fait>=l){fait=0;foule(id,X,W,dedans,Math.min(1.25,.72+.12*v))}}else if((tpas+=dt)>.12&&fait>.3){/* on s'arrête : le second pied rejoint le premier */fait=0;foule(id,X,W,dedans,.45)}else if(tpas>.12)fait=SON.foulee*.5}px=W.x;pz=W.z}else px=null;
  if((tR-=dt)>0)return;tR=.1;const e=cam.matrixWorld.elements,t=C.currentTime,pan=(x,y,z)=>{const a=x-c.x,b=y-c.y,d=z-c.z,n=Math.hypot(a,b,d)||1;return plusPres((a*e[0]+b*e[1]+d*e[2])/n,-1,1)*.8};
- vers(ecran.frequency,dedans?650:portique?6500:14000,.2);vers(dehors.gain,dedans?.42:1,.2);vers(echo.gain,dedans?.30:portique?.08:0,.15);
+ vers(ecran.frequency,dedans?650:portique?6500:14000,.2);vers(dehors.gain,dedans?.42:1,.2);vers(echo.gain,dedans?L.tente?.04:.30:portique?.08:0,.15);
  /* rafales : trois ondes lentes de périodes sans rapport */const ra=.5+.22*Math.sin(t*.37)+.17*Math.sin(t*.83+1.3)+.11*Math.sin(t*1.9+4);
  for(const n of['vent','lac','feu','orage'])if(Fo[n]||n==='vent'&&(L.vent||L.orage)||n==='lac'&&L.lac||n==='feu'&&flammes.length||n==='orage'&&L.orage){const f=fond(n);let v=0,p=0;
   if(n==='vent'){v=(L.orage?SON.ventOrage*(.35+.95*ra):(L.vent||0)*SON.vent*(.55+.6*ra))*(1+Math.min(1,Math.max(0,c.y-3)/40));vers(f.f,L.orage?220+930*ra:240+170*ra,.6)}
@@ -63,7 +63,7 @@ export function suit(dt,id,X,cam,W,dedans,portique){if(!actif)return;enCours=tru
   else v=(L.orage||0)*SON.orage;vers(f.g,v,.3);vers(f.p,p,.12)}
  for(const n of['oiseau','colombe','craque'])if(L[n]){suivant[n]??=t+rn()*L[n];if(t>=suivant[n]){suivant[n]=t-Math.log(1-rn()*.95)*L[n]+.6;const N=EXTRAITS[n],k=N[rn()*N.length|0],loin=.3+.7*rn();extrait(k,SON[n]*loin,rn()*1.6-.8,n==='craque'?sec:dehors,n==='craque'?.88+.2*rn():1)}}}
 /* un pas tiré au sort dans l'enregistrement de ce sol, jamais deux fois de suite le même */
-function foule(id,X,W,dedans,force){const s=solDe(id,W.x,W.y,W.z,X.sol(W.x,W.z),dedans),k=dernier=(dernier+1+(rn()*(SON.variantes-1)|0))%SON.variantes;cote=1-cote;extrait('pas-'+s,SON.pas*(LIEUX[id]?.orage?SON.pasOrage:1)*force*(.86+.28*rn()),cote?.09:-.09,sec,.95+.1*rn(),k*SON.case,SON.case-.02);compte[s]=(compte[s]||0)+1}
+function foule(id,X,W,dedans,force){const s=solDe(id,W.x,W.y,W.z,X.sol(W.x,W.z),dedans),k=dernier=(dernier+1+(rn()*(SON.variantes-1)|0))%SON.variantes;cote=1-cote;extrait('pas-'+s,SON.pas*(LIEUX[id]?.orage?SON.pasOrage:1)*force*(.86+.28*rn()),cote?.09:-.09,dedans&&LIEUX[id]?.tente?feutre:sec,.95+.1*rn(),k*SON.case,SON.case-.02);compte[s]=(compte[s]||0)+1}
 /* pour les contrôles */
 export const compte={};export const controle={hasard:f=>{rn=f},force(v){actif=v},get ctx(){return C},get sortie(){return sortie},get flammes(){return flammes}};
 /* le bouton n'apparaît que là où il y a quelque chose à entendre */
