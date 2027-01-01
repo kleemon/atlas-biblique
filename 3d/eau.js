@@ -3,8 +3,8 @@
    2. ce qui est sous l'eau perd sa couleur avec la distance parcourue dans l'eau, et l'eau elle-même renvoie un peu de lumière (loi de Beer-Lambert) ;
    3. les rides concentrent le soleil en un réseau de lignes claires sur le fond et, par reflet, sur les murs à l'ombre.
    Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=41ac6045';
-import{Q,TEMPS,BRUIT}from'./matieres.js?v=41ac6045';
+import*as T from'../lib/three/three.min.js?v=7b4e2e05';
+import{Q,TEMPS,BRUIT}from'./matieres.js?v=7b4e2e05';
 export const NZE=2,NCO=5,NPR=32;
 /* partagé avec toutes les matières : elles savent si elles sont sous l'eau */
 export const UE={uEn:{value:0},uEr:{value:[...Array(NZE)].map(()=>new T.Vector4)},uEl:{value:new Float32Array(NZE)},uEa:{value:new T.Vector3(1,1,1)},uEs:{value:new T.Vector3},uEk:{value:new T.Vector3(1,1,1)},uSo:{value:new T.Vector3(0,1,0)},uSc:{value:new T.Vector3},uSm:{value:new T.Matrix4},tCa:{value:null},uEg:{value:new T.Vector4(3,.03,1,0)},uCn:{value:0},uCo:{value:[...Array(NCO)].map(()=>new T.Vector4)},uCp:{value:[...Array(NCO)].map(()=>new T.Vector2)},uCw:{value:[...Array(NCO*NPR/4)].map(()=>new T.Vector4)}};
@@ -83,7 +83,7 @@ vec3 op=uOp;${h?h.n+h.c:''}
  /* soleil sur l'eau : part des facettes qui le renvoient vers l'œil (Cox et Munk 1954) */
  {vec3 H=normalize(V+uSo);vec2 q=-H.xz/H.y-s;float vt=va*.5+.0011,D=exp(-dot(q,q)/(2.*vt))/(6.2831853*vt),f=.02+.98*pow(1.-max(dot(H,V),0.),5.);float g=f*D/(4.*max(V.y,.06)*H.y*H.y*H.y*H.y);if(g>.0005){float om=1.;if(uOm>.5){vec3 m=(uSm*vec4(w,1.)).xyz;if(m.x>0.&&m.x<1.&&m.y>0.&&m.y<1.&&m.z<1.)om=texture(tO,vec3(m.xy,m.z-.0006));}o+=min(uSc*g*om,vec3(6.));}}
 #ifdef FOND
- /* frange d'écume que la vaguelette laisse en se retirant */if(de<.3){float on=.05+.045*sin(uT*.8+bz(vec3(p*.3,1.))*12.),no=bz(vec3(p*9.,uT*.25))*.55+bz(vec3(p*23.,uT*.4))*.45,e=smoothstep(on+.035,on,de)*smoothstep(on-.07,on-.01,de)*smoothstep(.42,.62,no);e=max(e,.35*smoothstep(on,0.,de)*smoothstep(.55,.72,no));o=mix(o,(uSc*.2+.35)*.8,e*.8);al=max(al,e*.8);float z=smoothstep(0.,.015,de);o*=z;al*=z;}
+ /* frange d'écume que la vaguelette laisse en se retirant */if(de<.3){float on=.05+.045*sin(uT*.8+bz(vec3(p*.3,1.))*12.),no=bz(vec3(p*9.,uT*.25))*.55+bz(vec3(p*23.,uT*.4))*.45,e=smoothstep(on+.035,on,de)*smoothstep(on-.07,on-.01,de)*smoothstep(.42,.62,no);e=max(e,.35*smoothstep(on,0.,de)*smoothstep(.55,.72,no));o=mix(o,(uSc*.2+.35)*.5,e*.75);al=max(al,e*.8);float z=smoothstep(0.,.015,de);o*=z;al*=z;}
 #endif
  ${h?'/* écume : dentelle de bulles, mate */o=mix(o,(uSc*.3183*max(uSo.y,.2)+uFc*.75)*.8,gE);':''}
  float fo=smoothstep(uFo2.x,uFo2.y,d);

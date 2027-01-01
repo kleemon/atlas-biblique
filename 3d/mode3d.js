@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=41ac6045';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=41ac6045';
-import*as EAU from'./eau.js?v=41ac6045';import{Rayons}from'./rayons.js?v=41ac6045';
-import{Foule}from'./foule.js?v=41ac6045';import{animeTout}from'./anime.js?v=41ac6045';import{vivants}from'./outils.js?v=41ac6045';
-import{T,M}from'./outils.js?v=41ac6045';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=41ac6045';
-import{SCENES}from'./scenes.js?v=41ac6045';
-import{DETAILS}from'./details.js?v=41ac6045';
-import{RECITS}from'./recits.js?v=41ac6045';
-import*as DIT from'./dialogues.js?v=41ac6045';import*as SONS from'./sons.js?v=41ac6045';
-import{Murs,Marcheur}from'./visite.js?v=41ac6045';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=7b4e2e05';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=7b4e2e05';
+import*as EAU from'./eau.js?v=7b4e2e05';import{Rayons}from'./rayons.js?v=7b4e2e05';
+import{Foule}from'./foule.js?v=7b4e2e05';import{animeTout}from'./anime.js?v=7b4e2e05';import{vivants}from'./outils.js?v=7b4e2e05';
+import{T,M}from'./outils.js?v=7b4e2e05';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=7b4e2e05';
+import{SCENES}from'./scenes.js?v=7b4e2e05';
+import{DETAILS}from'./details.js?v=7b4e2e05';
+import{RECITS}from'./recits.js?v=7b4e2e05';
+import*as DIT from'./dialogues.js?v=7b4e2e05';import*as SONS from'./sons.js?v=7b4e2e05';
+import{Murs,Marcheur}from'./visite.js?v=7b4e2e05';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -55,7 +55,7 @@ void main(){vec3 r=normalize(d);float y=r.y;vec3 c;if(n>.5){/* ciel d'orage */ve
  brancheExp();
  /* le panneau reçoit ses clics ici : les attributs data-t3 et data-p3 sont propres au mode 3D */
  $('#corps').addEventListener('click',e=>{if(!actif)return;const b=e.target.closest('button');if(!b)return;if(b.dataset.r3!=null){recit();P.montre?.()}else if(b.dataset.p3!=null)point(+b.dataset.p3);else if(b.dataset.t3)P.va(b.dataset.t3)});
- $('#tete').addEventListener('change',e=>{if(actif&&e.target.id==='s3')P.va(e.target.value)});
+ $('#tete').addEventListener('click',e=>{if(actif&&e.target.closest('#t-toutes'))P.choix()});$('#tete').addEventListener('change',e=>{if(actif&&e.target.id==='s3')P.va(e.target.value)});
  /* manette tactile */const j=$('#t-joy'),i=j.firstChild;let id=null;const pos=e=>{const b=j.getBoundingClientRect(),r=b.width/2,x=(e.clientX-b.left-r)/r,y=(e.clientY-b.top-r)/r,n=Math.hypot(x,y),k=n>1?1/n:1;i.style.transform=`translate(${x*k*r*.6}px,${y*k*r*.6}px)`;if(W){W.joy[0]=Math.abs(x*k)<.12?0:x*k;W.joy[1]=Math.abs(y*k)<.12?0:y*k;W.joy[2]=n>1.25;if(W.joy[2]){W.joy[0]*=1.05;W.joy[1]*=1.05}}boucle()},fin=()=>{id=null;i.style.transform='';if(W)W.joy=[0,0,0]};
  j.addEventListener('pointerdown',e=>{id=e.pointerId;j.setPointerCapture(id);pos(e);e.preventDefault()});j.addEventListener('pointermove',e=>{if(e.pointerId===id)pos(e)});j.addEventListener('pointerup',fin);j.addEventListener('pointercancel',fin);
  addEventListener('keydown',e=>{if(e.key!=='Escape'||!actif||document.pointerLockElement||performance.now()-tPl<600)return;if(ex)return ferme();if(plein)return finPlein();if(G)return finRecit();if(W)sort()});branchePlein()}
@@ -231,7 +231,7 @@ function boucle(){if(raf||!actif)return;dernier=0;const f=t=>{raf=0;if(!actif)re
 
 /* ---------- textes ---------- */
 function cmd(){const B=(a,t,p,c)=>`<button data-a="${a}"${c?` class="${c}"`:''}${p==null?'':` aria-pressed="${p}"`}>${t}</button>`,PE=(X&&SONS.audible(S.id,X,S.visite)?B('son','Son',SONS.allume()):'')+B('plein',plein?'Quitter le plein écran':'Plein écran');$('#t-cmd').innerHTML=plein&&W?PE:(!W&&RECITS[S.id]?B('recit','Suivre le récit',null,'t-fort'):'')+(S.visite?B('pied',W?'Quitter la visite':'Visiter à pied',null,W||RECITS[S.id]?'':'t-fort'):'')+(W?'':B('vue','Vue d\'ensemble')+(S.ouvre?B('ouvre',S.ouvre[ouvert?1:0],ouvert):''))+PE+(S.roule?B('roule',S.roule[roul>.5?0:1]):'')+(W?'':B('noms','Repères',noms)+`<label id="t-dl">Détail <select id="t-det"><option value="auto" ${choix==='auto'?'selected':''}>Auto (${NIVEAUX[Q.id].n.toLowerCase()})</option>${Object.entries(NIVEAUX).map(([k,v])=>`<option value="${k}" ${choix===k?'selected':''}>${v.n}</option>`).join('')}</select></label>`)}
-function tete(){$('#tete').innerHTML=`<div class="rang"><select id="s3" aria-label="Choisir un modèle en 3D">${['Lieux','Objets'].map(g=>`<optgroup label="${g}">${SCENES.filter(s=>s.g===g).map(s=>`<option value="${s.id}" ${s===S?'selected':''}>${P.esc(s.n)}</option>`).join('')}</optgroup>`).join('')}</select></div><h2 style="margin-top:10px">${P.esc(S.n)}</h2><p class="note">${P.esc(S.s)}</p>`}
+function tete(){$('#tete').innerHTML=`<div class="rang"><select id="s3" aria-label="Choisir un modèle en 3D">${['Lieux','Objets'].map(g=>`<optgroup label="${g}">${SCENES.filter(s=>s.g===g).map(s=>`<option value="${s.id}" ${s===S?'selected':''}>${P.esc(s.n)}</option>`).join('')}</optgroup>`).join('')}</select></div><button id="t-toutes" type="button">‹ Toutes les scènes</button><h2 style="margin-top:2px">${P.esc(S.n)}</h2><p class="note">${P.esc(S.s)}</p>`}
 async function versets(q,k){if(!q.r)return;const el=()=>pt===k&&$('#t-vs');const[b,c,a,z]=q.r,L=[];try{for(let i=a;i<=z;i++)L.push(P.dit(P.glob(b,c,i)));const T0=await Promise.all(L);if(!el())return;el().innerHTML=T0.map((x,i)=>`<p class="v"><span class="nv">${a+i+1}</span>${P.esc(P.brut(x.t))}</p>`).join('')}catch(e){if(el())el().innerHTML='<p class="note">Le texte n\'a pas pu être chargé.</p>'}}
 function panneau(){const e=P.esc,y=$('#corps').scrollTop,L=SCENES.filter(s=>s!==S),aide=W?'Vous visitez à pied. Touchez un nom de la liste pour vous y rendre directement.'+(DETAILS[S.id]?' Touchez un élément du décor pour savoir ce que c\'est et à quoi il sert.':''):'Glissez pour tourner, molette ou deux doigts pour zoomer. Touchez un repère pour vous en approcher.'+(DETAILS[S.id]?' Touchez aussi un élément du décor : son nom et son usage s\'affichent.':'')+(S.visite?' Pour y entrer, choisissez « Visiter à pied ».':'');
  $('#corps').innerHTML=`<p>${e(S.t)}</p>${RECITS[S.id]?`<button class="t-rb" data-r3><b>Suivre le récit</b><span>${e(RECITS[S.id].n)}, ${e(RECITS[S.id].r)}. ${RECITS[S.id].e.length} étapes</span></button>`:''}<p class="note">${aide}</p><h3>À voir</h3><ol class="t-pts">${S.pts.map((q,k)=>`<li><button data-p3="${k}" aria-expanded="${pt===k}"><i>${k+1}</i>${e(q.n)}</button>${pt===k?`<div><p>${e(q.t)}</p>${q.r?`<div id="t-vs"><p class="note">Chargement du texte…</p></div><button class="bt" data-g="${P.glob(q.r[0],q.r[1],q.r[2])}">Lire ${e(P.refT(...q.r))}</button>`:''}</div>`:''}</li>`).join('')}</ol>
