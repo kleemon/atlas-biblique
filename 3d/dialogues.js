@@ -1,5 +1,5 @@
 /* Ce que disent les personnages : une phrase courte quand on clique sur l'un d'eux, et dans certains lieux une vraie conversation entre deux personnes, qu'on suit en s'approchant. */
-import*as SONS from'./sons.js?v=61e08afb';import{CLIC,CONV}from'./paroles.js?v=61e08afb';
+import*as SONS from'./sons.js?v=9d4ff899';import{CLIC,CONV}from'./paroles.js?v=9d4ff899';
 /* mètres et secondes : portée du clic, distance où une conversation commence, où ses sous-titres s'affichent, repos avant de la reprendre, durée d'affichage d'une phrase cliquée */
 export const DIALOGUE={clic:8,debut:6,lisible:8,repos:150,bulle:3.2};
 /* langue de chaque lieu ; ailleurs les gens ne parlent pas */

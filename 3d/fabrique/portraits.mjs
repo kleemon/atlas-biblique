@@ -57,7 +57,7 @@ VIV('v3',{graine:113,barbe:0,boucle:1.8,cheveux:.9,court:.26,bras:G['homme-jeune
 VIV('v9',{graine:127,barbe:0,boucle:1,cheveux:1.5,court:.34,dense:430000,habit:{bas:.34,large:.40,manche:.54},globes:[{c:[0.03041,1.61393,0.12302],r:0.01452},{c:[-0.03022,1.61299,0.12307],r:0.01455}]});
 VIV('v12',{graine:139,barbe:0,boucle:1.3,cheveux:1.15,court:.45,bras:G.homme.bras,habit:{bas:.31,large:.43,manche:.58},globes:[{c:[0.03187,1.61297,0.1181],r:0.01414},{c:[-0.03169,1.61271,0.11815],r:0.01418}]});
 /* Jésus à Béthesda : environ 30 ans, cheveux longs et barbe */
-VIV('jesus',{graine:151,brins:[32000,12000],barbe:0,habit:{bas:.24,manteau:{}},globes:[{c:[0.02932,1.61375,0.12592],r:0.01435},{c:[-0.02913,1.61278,0.12597],r:0.01439}]});
+VIV('jesus',{graine:151,/* raie garnie et cheveux ondulés (ondule.mjs) */ondes:{},brins:[32000,12000],barbe:0,habit:{bas:.24,manteau:{}},globes:[{c:[0.02932,1.61375,0.12592],r:0.01435},{c:[-0.02913,1.61278,0.12597],r:0.01439}]});
 /* cheveux et barbe de l'outil, brin par brin (tifs.mjs) */
 for(const k of['v1','v3','v9','v12','jesus'])G['homme-'+k].tifs='tete-'+k;
 G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angles-up':0,'cheek/x-cheek-volume-decr':.6,'eyes/x-eye-bag-incr':.7},
