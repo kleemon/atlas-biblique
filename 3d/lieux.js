@@ -1,8 +1,9 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=fa88cad0';
-import{interieur}from'./matieres.js?v=fa88cad0';
-import*as O from'./objets.js?v=fa88cad0';
-import*as V from'./vie.js?v=fa88cad0';
+import{nappe}from'./eau.js?v=727bd7ee';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=727bd7ee';
+import{interieur}from'./matieres.js?v=727bd7ee';
+import*as O from'./objets.js?v=727bd7ee';
+import*as V from'./vie.js?v=727bd7ee';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -17,7 +18,7 @@ export function noe(){
  const L=300*C,W=50*C,H=30*C,g=new T.Group,l=new Lot,k=new Lot,r=relief(5,6),r2=relief(9,5),al=alea(77);
  const h=(x,z)=>{const dx=Math.max(0,Math.abs(x)-76),dz=Math.max(0,Math.abs(z+2)-30),d=Math.hypot(dx,dz*1.15),n=r(x/90+8,z/90+8)-.5,a=1-Math.abs(r2(x/210+3,z/210+5)*2-1)*2,cime=pente(.5,.74,r2(x/560+11,z/560+6))*(.45+.55*Math.max(0,a));return pente(0,60,d)*(n*34-d*.34)+(d>0?(r(x/14,z/14)-.5)*4*pente(0,20,d):0)-.25+(r(x/3,z/3)-.5)*.16-(d*.34>95?(-(d*.34)+95):0)+pente(420,900,d)*cime*(300+160*n)};
  g.add(terrain(M.terrain('noe',SABLE(0x9c8a6c),PRE(0x6f7a45),ROC(0x9a8b78)),2600,Q.sol*1.25,h,2,(x,y,z,s)=>{const n=r(x/26+3,z/26+3);return[1,pente(.42,.62,n)*pente(.35,.12,s)*pente(150,40,y),Math.max(pente(.1,.26,s),pente(30,90,y))]}));
- const eau=new T.Mesh(new T.CircleGeometry(2600,64),M.mer());eau.rotation.x=-PI/2;eau.position.y=-72;eau.receiveShadow=false;g.add(eau);
+ nappe(g,{geo:new T.CircleGeometry(2600,64),y:-72,rides:[61,19,210,4.5],pente:[.075,.055,.06,.0045],loin:260,plein:[.014,.040,.050]});
  const B=M.poix(),D=M.pont(),px=13.5,pl=4,ph=3.6,porte=[[L/2+px-pl/2,.2,pl,ph]];
  /* bordé extérieur cloué sur la membrure, enduit de poix ; le côté intérieur a son vaigrage */
  const flanc=(q,s)=>{const z=s*W/2,tr=s>0?porte:[];if(Q.blocs)q.bordage(B,-L/2,0,L,H-C,z+s*.13,{w:.34,l:8,e:.12,trous:tr,g:s+3});else q.mur(B,-L/2,0,L,H-C,.12,z+s*.13,tr);

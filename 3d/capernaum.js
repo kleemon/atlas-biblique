@@ -1,11 +1,12 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=fa88cad0';
-import{interieur,matiere,MAILLES}from'./matieres.js?v=fa88cad0';
-import{garnit}from'./lieux.js?v=fa88cad0';
-import*as V from'./vie.js?v=fa88cad0';
-import{campagne,touffes}from'./campagne.js?v=fa88cad0';
-import{poissons,peau,couche}from'./poisson.js?v=fa88cad0';
-import*as O from'./objets.js?v=fa88cad0';
+import{nappe}from'./eau.js?v=727bd7ee';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=727bd7ee';
+import{interieur,matiere,MAILLES}from'./matieres.js?v=727bd7ee';
+import{garnit}from'./lieux.js?v=727bd7ee';
+import*as V from'./vie.js?v=727bd7ee';
+import{campagne,touffes}from'./campagne.js?v=727bd7ee';
+import{poissons,peau,couche}from'./poisson.js?v=727bd7ee';
+import*as O from'./objets.js?v=727bd7ee';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{...(/pecheur/.test(n)?{/* hâlés */peau:[0x805942,0x8a6048,0x74503b][Math.abs(x*5+z*3|0)%3]}:{}),coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -104,7 +105,7 @@ export function capernaum(){
  /* le rivage est au sud ; il se referme à l'est et à l'ouest */
  const zz=(x,z)=>z-.0008*x*x-2.6*(r(x/17+5,3)-.5),h=(x,z)=>{const s=zz(x,z),d=Math.max(0,-s-64),bati=pente(60,48,Math.abs(x-4))*pente(-62,-56,z)*pente(16,10,z);return-2.6*pente(14,42,s)-9*pente(62,150,s)+(r(x*.8,z*.8)-.5)*mele(.22,.05,bati)-.02-.075*pente(1.5,.25,Math.abs(x-13.35+.35*Math.sin(z*.31)))*pente(19,15,z)*pente(-34,-28,z)+(r(x*2.3+3,z*2.3)-.5)*.055+pente(0,70,d)*(r(x/28,z/28)-.45)*5+pente(0,1000,d)*(50+230*r2(x/420+3,z/420+8))};
  const mt=M.terrain('capernaum',{t:'sol',m:3.1,c:0x8f7c60},{t:'pre',m:3.4,c:0x737a3e},{t:'roc',m:5,c:0x625a50},EAU,1);g.add(terrain(mt,3600,Q.sol*1.25,h,a=>{const u=Math.abs(a);return Math.sign(a)*(u<.68?u/.68*38:38*(1800/38)**((u-.68)/.32))},(x,y,z,s)=>{const q=zz(x,z),n=r(x/9+1,z/9+4),V=pente(66,46,Math.abs(x-4))*pente(-66,-54,z);const gd=pente(60,130,Math.hypot(x-4,z+10));return[(.86+.3*r(x*.5+11,z*.5+7))*(1-gd*.34*pente(.42,.62,r(x/64+8,z/64+2)))*(1+.12*pente(1.2,.3,Math.abs(x-13.35))*pente(20,16,z)),pente(.36,.56,n+.12*(1-V))*(1-.93*V)*pente(20,14,q)+.25*V*pente(.6,.7,n)*pente(20,14,q),Math.max(pente(.14,.3,s),gd*.8*pente(.56,.7,r(x/38+21,z/38+3)),pente(19,24,q)*(.35+.6*r(x/2+3,z/2+3)))]},4,2));
- /* le lac est percé à l'emplacement de chaque coque, pour que l'eau ne passe pas à travers les planches */
+ /* contour de chaque coque à la ligne d'eau, pour que l'eau n'entre pas dans les barques */
  const bassins=[],coque=(p,o,f)=>{const m=mtx(...p),v=new T.Vector3,A=[],Bs=[];for(let i=0;i<=80;i++){const t=-.995+i*1.99/80,haut=(a,s)=>{const q=coq(t,a,.025);return v.set(q[0],q[1],s*q[2]).applyMatrix4(m).y};if(haut(0,1)>EAU)continue;for(const[s,L]of[[1,A],[-1,Bs]]){let a=0,b=1;for(let k=0;k<18;k++){const c=(a+b)/2;haut(c,s)<EAU?a=c:b=c}haut(a,s);L.push([v.x,v.z])}}if(A.length>3)bassins.push([...A,...Bs.reverse()]);l.dans(p,()=>{barque(l,o);f?.()})};
  /* ---------- l'îlot de la maison dite de Pierre ---------- */
  const A=-11,B=-5.5,X4=4,D=11,a=-11,b=-6,c=0,d=7,f=11.5,H=2.55,HP=2.9,HW=2.8,P=(L,...q)=>q.map(p=>[p-.4,0,.8,1.78]),w=(...q)=>q.map(p=>[p-.2,1.75,.4,.32]),m=(p,q,h,o)=>mur(l,p,q,h,o),MA='maison';
@@ -174,7 +175,7 @@ export function capernaum(){
  coque([-19,fl,59,.05,.25,0],{g:15,filet:FI},()=>{for(const[x,o]of[[-.9,{robe:0xb79d74}],[.95,{robe:0xc9b48e,manteau:0x46553a}],[-2.7,{robe:0xa98e68}]])gens(l,'homme-pecheur',x,x<-2?1.0:.2,x<-2?0:.45,x<-2?1.2:0,{...o,va:0,dur:1})});
  coque([-17.6,fl,65.4,-.05,.1,0],{g:19,filet:FI,mat:false},()=>{for(const[x,o]of[[-.7,{robe:0xd8cbb0,manteau:0x6d4a2f}],[1,{robe:0xb79d74}]])gens(l,'homme-pecheur',x,.2,-.45,PI,{...o,va:0,dur:1})});
  {const g4=new T.PlaneGeometry(4.4,5,26,30);g4.rotateX(-PI/2);const p=g4.attributes.position;for(let i=0;i<p.count;i++){const v=p.getZ(i)/2.5;p.setY(i,-.85+2.0*v*v*v*v+.1*Math.sin(p.getX(i)*3+v*4))}g4.computeVertexNormals();l.pose(FI,g4,[-18.3,EAU+.0,62.2,0,.17,0],4.4,5)}
- {const s=new T.Shape;for(let i=0;i<=72;i++){const a=i/72*2*PI;s[i?'lineTo':'moveTo'](Math.cos(a)*7000,Math.sin(a)*7000)}for(const b of bassins){const p=new T.Path;b.forEach(([x,z],i)=>p[i?'lineTo':'moveTo'](x,-z));p.closePath();s.holes.push(p)}const q=new T.ExtrudeGeometry(s,{depth:.004,bevelEnabled:false,curveSegments:1}),eau=new T.Mesh(q,M.lac());/* carte des fonds */{const n=512,B=[-76,14,160,80],D=new Uint16Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)D[j*n+i]=T.DataUtils.toHalfFloat(Math.max(0,EAU-h(B[0]+(i+.5)/n*B[2],B[1]+(j+.5)/n*B[3])));const t=new T.DataTexture(D,n,n,T.RedFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;const u=M.lac().userData;u.fond.value?.dispose();u.fond.value=t;u.fondB.value.set(...B)}eau.rotation.x=-PI/2;eau.position.y=EAU-.004;g.add(eau)}
+ {/* carte des fonds, pour la rive */const n=512,B=[-76,14,160,80],D=new Uint16Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)D[j*n+i]=T.DataUtils.toHalfFloat(Math.max(0,EAU-h(B[0]+(i+.5)/n*B[2],B[1]+(j+.5)/n*B[3])));const t=new T.DataTexture(D,n,n,T.RedFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;/* eau claire du lac : on voit les galets jusqu'à deux ou trois mètres de fond */nappe(g,{geo:new T.CircleGeometry(7000,96),y:EAU,rect:[-7000,-7000,7000,7000],rides:[7.3,2.3,29,.75],pente:[.05,.035,.05,.022],loin:15,abs:[.62,.25,.24],dif:[.012,.034,.034],danse:.12,fond:{t,b:B},coques:bassins})}
  for(const[x,z,s]of[[-9,17,1.2],[33,16.5,1.3],[-33,14,1.3],[17,-46,1.4],[-17,-58,1.4],[14,-60,1.3],[38,-42,1.5],[-42,-46,1.4],[58,-24,1.4],[-46,8,1.3]])olivier(l,x,h(x,z)-.08,z,s*1.15,(Math.abs(x)*7|0)&7,Math.hypot(x,z)>36);
  const bati=(x,z)=>x>-36&&x<57&&z>-41&&z<13.5||Math.abs(x)<12&&z<-24&&z>-56,libre=(x,z)=>!bati(x,z)&&zz(x,z)<21.5;
  garnit(l,h,{g:61,cx:4,cz:10,r0:3,r1:62,p:.75,herbes:2600,buissons:70,pierres:90,branches:14,sec:.4,gros:2,libre});garnit(l,h,{g:62,cx:4,cz:-30,r0:26,r1:75,p:.8,herbes:1300,buissons:60,pierres:160,sec:.4,gros:3,libre});

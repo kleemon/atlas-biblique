@@ -18,3 +18,4 @@ Extraits courts, filtrés et remis à niveau par `3d/fabrique/sons.mjs`.
 | `vache-*.mp3` | [Cow Moos #1](https://bigsoundbank.com/cow-moos-s0546.html) | Joseph Sardin, BigSoundBank | CC0 |
 | `poules-*.mp3` | [Hens laying eggs](https://bigsoundbank.com/hens-lays-s0978.html) | Joseph Sardin, BigSoundBank | CC0 |
 | `foule.mp3` | [Crowded Venue](https://freesound.org/people/unfa/sounds/211145/) | unfa, Freesound | CC0 |
+| `voix-*.mp3`, `mot-*.mp3`, `conv-*.mp3` | Voix de synthèse : [noa](https://huggingface.co/thewh1teagle/piper-he-noa) (femmes, enfant) et [clartts](https://huggingface.co/rhasspy/piper-voices/tree/main/ar/ar_JO/clartts/medium) (hommes, d'après [ClArTTS](https://www.clartts.com/)) ; textes : [PAROLES.md](PAROLES.md) | thewh1teagle ; Piper | CC BY 4.0 |

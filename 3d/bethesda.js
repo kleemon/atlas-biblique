@@ -1,10 +1,11 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=fa88cad0';
-import{garnit}from'./lieux.js?v=fa88cad0';
-import{marches,etages,corniche}from'./herode.js?v=fa88cad0';
-import{rond}from'./capernaum.js?v=fa88cad0';
-import*as V from'./vie.js?v=fa88cad0';
+import{nappe}from'./eau.js?v=727bd7ee';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=727bd7ee';
+import{garnit}from'./lieux.js?v=727bd7ee';
+import{marches,etages,corniche}from'./herode.js?v=727bd7ee';
+import{rond}from'./capernaum.js?v=727bd7ee';
+import*as V from'./vie.js?v=727bd7ee';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
@@ -57,7 +58,7 @@ export function bethesda(){
  /* vanne dans la digue : l'eau passe du réservoir au bassin sud */
  l.dans([9,0,D],()=>{l.boite(M.noir(),1.0,1.7,.1,0,-4,.0,0,false,.005);for(const s of[-1,1])l.boite(M.pierre(),.34,2.1,.36,s*.67,-4,.12,0,true,.03,1);l.boite(M.pierre(),1.9,.42,.42,0,-2.1,.14,0,false,.04,1);l.boite(M.vieux(),.96,.7,.07,0,-2.75,.12,0,true,.01);l.barre(M.corde(),[0,-2.1,.38],[0,.05,.1],.02,6)});
  /* ---------- eau ---------- */
- const eau=(m,a,b,y)=>{const o=new T.Mesh(new T.PlaneGeometry(2*X,b-a),m);o.rotation.x=-PI/2;o.position.set(0,y,(a+b)/2);o.receiveShadow=true;g.add(o)};eau(M.bassin(),N0,-D,EN);eau(M.bassin(),D,S0,ES);
+ /* eau de pluie, trouble et verte : on voit deux ou trois marches, puis plus rien */const eau=(a,b,y)=>nappe(g,{geo:new T.PlaneGeometry(2*X,b-a),y,z:(a+b)/2,rect:[-X-.06,a-.06,X+.06,b+.06],rides:[5.3,2.2,14,.3],pente:[.022,.016,.018,.07],loin:16,bassin:1,abs:[.74,.46,.62],dif:[.046,.066,.041],danse:.16});eau(N0,-D,EN);eau(D,S0,ES);
  /* ---------- bains de l'est, dans une grotte aménagée ---------- */
  const R=M.rude(),trous=[-6.6,0,6.6],tx=GX+7.6;
  {const f=(x0,x1,z0,z1)=>l.boite(M.paves(),x1-x0,.4,z1-z0,(x0+x1)/2,-.4,(z0+z1)/2,0,false,.01,1);f(GX-1.7,tx-2,-GZ+.4,GZ-.4);f(tx+2,GX+GL-.4,-GZ+.4,GZ-.4);let z=-GZ+.4;for(const t of[...trous,null]){const b=t==null?GZ-.4:t-1.3;f(tx-2,tx+2,z,b);z=t+1.3}

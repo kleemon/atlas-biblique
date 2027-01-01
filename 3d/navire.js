@@ -1,8 +1,9 @@
 /* Le navire de Paul, au matin du quatorzième jour (Actes 27) : ancré par l'arrière devant Malte. La proue est vers l'ouest (x négatif), la côte aussi. y = 0 : niveau moyen de la mer. */
-import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=fa88cad0';
-import{interieur,MAILLES,matiere}from'./matieres.js?v=fa88cad0';
-import{barque}from'./capernaum.js?v=fa88cad0';
-import*as O from'./objets.js?v=fa88cad0';
+import{nappe}from'./eau.js?v=727bd7ee';
+import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=727bd7ee';
+import{interieur,MAILLES,matiere}from'./matieres.js?v=727bd7ee';
+import{barque}from'./capernaum.js?v=727bd7ee';
+import*as O from'./objets.js?v=727bd7ee';
 const PI=Math.PI,L=21,QU=3.6,PONT=2,FOND=-2.4;
 /* ---------- forme de la coque ; les mêmes formules servent en GLSL, pour que la mer s'arrête au bordé ---------- */
 const bord=t=>3.1+(t<0?1.9:3)*Math.abs(t)**3,fond=t=>-QU+Math.pow(Math.max(0,(Math.abs(t)-.7)/.3),2.2)*(QU+bord(t)-.25),demi=t=>5.5*Math.pow(Math.max(0,1-Math.abs(t)**2.8),.7)+.05;
@@ -18,21 +19,20 @@ const f1=x=>x.toFixed(5),CH={x:-15,z:27,c:.5};/* chaloupe à la dérive */
 const GL=`
 float bz2(vec2 p){return bz(vec3(p,3.7));}
 vec3 onde(vec2 p,float t,float d){vec3 r=vec3(0.);float a,s,k,m=1.+.95*smoothstep(38.,140.,d);/* plus creusée au large */${ONDES.map(o=>`k=1.-smoothstep(${f1(o.l*7)},${f1(o.l*13)},d);s=${f1(o.x)}*p.x+${f1(o.z)}*p.y-${f1(o.w)}*t+${f1(o.p)};a=${f1(o.a)}*k;r+=m*vec3(a*cos(s)*${f1(o.x)},a*sin(s),a*cos(s)*${f1(o.z)});`).join('')}return r;}`;
-const mer=()=>matiere('tempete',{c:0x2a4c50,r:.16,v:0,o:0,code:{nuit:1,p:GL+`
-float gE;float larg(vec3 p){float t=p.x/21.;float u=abs(t);if(u>=1.)return -9.;float bo=3.1+(t<0.?1.9:3.)*u*u*u,f=-3.6+pow(max(0.,(u-.7)/.3),2.2)*(3.35+bo);if(p.y<f)return -9.;float a=clamp((p.y-f)/(bo-f),0.,1.),h=max(0.,(a-.6)/.4);return (5.5*pow(max(0.,1.-pow(u,2.8)),.7)+.05)*pow(1.-pow(1.-min(1.,a/.6),2.2),mix(.5,1.15,u*u*u))*(1.-.05*h*h);}
+/* la tempête : grandes vagues de la table ci-dessus, rides du vent et écume en dentelle */
+const MER={p:GL+`
+/*fragment*/float larg(vec3 p){float t=p.x/21.;float u=abs(t);if(u>=1.)return -9.;float bo=3.1+(t<0.?1.9:3.)*u*u*u,f=-3.6+pow(max(0.,(u-.7)/.3),2.2)*(3.35+bo);if(p.y<f)return -9.;float a=clamp((p.y-f)/(bo-f),0.,1.),h=max(0.,(a-.6)/.4);return (5.5*pow(max(0.,1.-pow(u,2.8)),.7)+.05)*pow(1.-pow(1.-min(1.,a/.6),2.2),mix(.5,1.15,u*u*u))*(1.-.05*h*h);}
 float coteX(float z){float q=(z-12.)/52.;return -196.+24.*sin(z/83.+.6)+13.*sin(z/37.+2.)-62.*exp(-q*q);}`,
- v:`vec4 q0=modelMatrix*vec4(transformed,1.);transformed.y+=onde(q0.xz,uT,length(q0.xz)).y*smoothstep(4.,-30.,-(q0.x+150.)*.2);`,
- c:`{float b=larg(vMo),dz=abs(vMo.z)-b;if(dz<-.07)discard;vec2 cq=vMo.xz-vec2(${CH.x}.,${CH.z}.);float cc=${f1(Math.cos(CH.c))},cs=${f1(Math.sin(CH.c))};cq=vec2(cq.x*cc-cq.y*cs,cq.x*cs+cq.y*cc);if(length(cq/vec2(2.72,.76))<1.)discard;
- float d=length(vViewPosition),H=vMo.y;vec2 p=vMo.xz;vec2 e=vec2(p.x*.16+uT*.35,p.y*.45);float n=bz2(e*2.)*.5+bz2(e*5.3+4.)*.3+bz2(p*2.7+uT*.2)*.2,fil=bz2(vec2(p.x*.05+uT*.1,p.y*.9))*.6+bz2(vec2(p.x*.21,p.y*2.3))*.4;
- gE=smoothstep(.5,1.25,H+(n-.5)*1.9)*smoothstep(.38,.68,n)*.95;gE=max(gE,smoothstep(.6,.86,fil)*.42);
- if(b>0.)gE=max(gE,smoothstep(1.7,.0,dz+(n-.5)*1.6)*.85);
- float x=vMo.x-coteX(vMo.z);gE=max(gE,smoothstep(34.,2.,x+(n-.5)*26.)*smoothstep(.25,.6,.5+.5*sin(x*.42+uT*.9+n*5.)+smoothstep(12.,0.,x))*.95);
- /* le haut-fond où la proue s'engagera : la mer y brise */vec2 s=(p-vec2(-128.,8.))/vec2(20.,46.);gE=max(gE,smoothstep(1.,.25,length(s)+(n-.5)*1.3)*.9);
- {float de=bz2(p*4.3+vec2(uT*.25,0.))*.5+bz2(p*11.)*.3+bz2(p*27.)*.2;gE*=mix(smoothstep(.62-gE*.5,.78-gE*.42,de),1.,smoothstep(25.,140.,d));}
- diffuseColor.rgb=mix(diffuseColor.rgb*(.6+.6*smoothstep(-1.2,1.3,H)),vec3(.13,.27,.25),smoothstep(.1,1.4,H)*.7);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.66,.70,.70),gE);}`,
- n:`{float d=length(vMo.xz),dv=length(vViewPosition);vec3 o=onde(vMo.xz,uT,d);vec2 g=o.xz;vec2 p=vMo.xz*.55+vec2(uT*.5,0.);float a=.3*(1.-smoothstep(40.,320.,dv));for(int i=0;i<4;i++){float e=.07,n0=bz(vec3(p,uT*.7+float(i)*3.));g+=a*vec2(bz(vec3(p+vec2(e,0.),uT*.7+float(i)*3.))-n0,bz(vec3(p+vec2(0.,e),uT*.7+float(i)*3.))-n0)/e*(i==0?.7:.5);p=mat2(.8,.6,-.6,.8)*p*2.2;a*=.55;}normal=normalize((viewMatrix*vec4(-g.x,1.,-g.y,0.)).xyz);}`,
- r:'roughnessFactor=mix(mix(roughnessFactor,.42,smoothstep(60.,500.,length(vViewPosition))),.92,gE);'}});
-function surface(){const n=Math.round([110,190,300,420][['leger','moyen','haut','ultra'].indexOf(Q.id)]||190),g=new T.PlaneGeometry(2,2,n,n);g.rotateX(-PI/2);const p=g.attributes.position,k=a=>Math.sign(a)*(Math.abs(a)*.03+.97*Math.abs(a)**2.6)*2600;for(let i=0;i<p.count;i++)p.setXYZ(i,k(p.getX(i)),0,k(p.getZ(i)));const o=new T.Mesh(g,mer());o.frustumCulled=false;o.receiveShadow=true;o.isLine=true;/* ses vagues sont faites par la carte graphique : hors du calcul des creux */o.userData.feu=true;return o}
+ v:`w.y+=onde(w.xz,uT,length(w.xz)).y*smoothstep(4.,-30.,-(w.x+150.)*.2);`,
+ n:`s+=onde(w.xz,uT,length(w.xz)).xz;`,
+ c:`{float b=larg(w),dz=abs(w.z)-b;if(dz<-.07)discard;vec2 cq=w.xz-vec2(${CH.x}.,${CH.z}.);float cc=${f1(Math.cos(CH.c))},cs=${f1(Math.sin(CH.c))};cq=vec2(cq.x*cc-cq.y*cs,cq.x*cs+cq.y*cc);if(length(cq/vec2(2.72,.76))<1.)discard;
+ float H=w.y,n=bz2(vec2(p.x*.32+uT*.7,p.y*.9))*.5+bz2(vec2(p.x*.85+uT*1.8,p.y*2.4)+4.)*.3+bz2(p*2.7+uT*.2)*.2,fil=bz2(vec2(p.x*.05+uT*.1,p.y*.9))*.6+bz2(vec2(p.x*.21,p.y*2.3))*.4;
+ /* crêtes qui blanchissent, traînées dans le vent, remous le long de la coque */gE=smoothstep(.45,1.35,H+(n-.5)*1.9)*smoothstep(.36,.66,n);gE=max(gE,smoothstep(.56,.86,fil)*.5);if(b>0.)gE=max(gE,smoothstep(1.9,.0,dz+(n-.5)*1.6)*.9);
+ float x=w.x-coteX(w.z);gE=max(gE,smoothstep(34.,2.,x+(n-.5)*26.)*smoothstep(.25,.6,.5+.5*sin(x*.42+uT*.9+n*5.)+smoothstep(12.,0.,x))*.95);
+ /* le haut-fond où la proue s'engagera : la mer y brise */vec2 q=(p-vec2(-128.,8.))/vec2(20.,46.);gE=max(gE,smoothstep(1.,.25,length(q)+(n-.5)*1.3)*.9);
+ /* dentelle : le réseau de lignes des rides sert de mousse, à deux tailles */vec2 v=vec2(uT*.25,0.),to=vec2(bz2(p*.9+3.),bz2(p*.9+11.))*1.5;float bu=bz2(p*13.)*.55+bz2(p*31.)*.45,de=texture2D(tCa,(p+v+to)/vec2(7.3,5.)).r*.5+texture2D(tCa,(p.yx+v+to*.6)/2.3).r*.3+bu*.75,ma=clamp(gE*(.55+.9*bz2(p*.55+uT*.1)),0.,1.);gE=ma*mix(smoothstep(1.5-ma*1.45,2.3-ma*1.3,de+(n-.45)*.8),.8,smoothstep(40.,190.,d)*.75);
+ /* la lumière traverse le haut des vagues */op=mix(uOp*(.55+.45*smoothstep(-1.2,.6,H)),vec3(.030,.082,.072),smoothstep(.2,1.5,H)*.8)+vec3(.05,.07,.065)*ma*.5;}`};
+function surface(G){const n=Math.round([110,190,300,420][['leger','moyen','haut','ultra'].indexOf(Q.id)]||190),g=new T.PlaneGeometry(2,2,n,n);g.rotateX(-PI/2);const p=g.attributes.position,k=a=>Math.sign(a)*(Math.abs(a)*.03+.97*Math.abs(a)**2.6)*2600;for(let i=0;i<p.count;i++)p.setXYZ(i,k(p.getX(i)),0,k(p.getZ(i)));const o=nappe(G,{geo:g,y:0,droit:1,mer:MER,rides:[17,5.3,1.9,1.6],pente:[.13,.11,.10,.02],loin:24,plein:[.016,.042,.046]});o.frustumCulled=false;o.isLine=true;/* ses vagues sont faites par la carte graphique : hors du calcul des creux */o.userData.feu=true;return o}
 /* pluie : traits qui tombent autour de l'œil, jamais sous le pont ni dans la cabine */
 function pluie(){const n=Math.round(2600*Math.min(1.6,.3+Q.veg)),r=alea(8),P=new Float32Array(n*12),E=new Float32Array(n*8),I=[];for(let i=0;i<n;i++){const a=[r()*44,r()*26,r()*44];for(let j=0;j<4;j++){P.set(a,(i*4+j)*3);E.set([j>>1,j&1?1:-1],(i*4+j)*2)}I.push(i*4,i*4+1,i*4+2,i*4+1,i*4+3,i*4+2)}const g=new T.BufferGeometry;g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('e',new T.BufferAttribute(E,2));g.setIndex(I);
  const m=new T.ShaderMaterial({transparent:true,depthWrite:false,side:T.DoubleSide,fog:false,uniforms:{uT:TEMPS},vertexShader:'attribute vec2 e;uniform float uT;varying vec3 w;varying float k;void main(){vec3 v=vec3(-7.,-15.,1.4),B=vec3(44.,26.,44.);vec3 p=mod(position+v*mod(uT,440.)-cameraPosition+B*.5,B)-B*.5+cameraPosition;float d=distance(p,cameraPosition);p-=v*.026*e.x;p+=normalize(cross(v,p-cameraPosition))*e.y*max(.0016,d*.00045);w=p;k=(1.-e.x*.8)*smoothstep(.8,3.,d);gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);}',fragmentShader:`varying vec3 w;varying float k;void main(){if(w.y<-.6||abs(w.z)<5.2&&abs(w.x)<20.&&w.y<1.95||w.x>10.7&&w.x<16.5&&abs(w.z)<2.4&&w.y<4.4)discard;gl_FragColor=vec4(.62,.68,.72,.2*k);
@@ -64,7 +64,7 @@ function amphore(s){s.tour(M.argile(),[[.02,0],[.045,.03],[.1,.14],[.15,.34],[.1
 function bouclier(l,x,y,z,ry,rx=-.16){l.dans([x,y,z,rx,ry,0,1],()=>{const g=new T.CylinderGeometry(.75,.75,1.06,seg(20,10),1,true,-.46,.92);l.pose(M.bouclier(),g,[0,.55,-.72]);l.boule(M.bronze(),.1,0,.55,.03,1,1,.6,14);for(const h of[.03,1.07])l.tube(M.bronze(),[-.45,-.22,0,.22,.45].map(a=>[Math.sin(a)*.755,h,-.72+Math.cos(a)*.755]),.013,14,5)})}
 
 export function navire(){formes();const g=new T.Group,l=new Lot,k=new Lot,al=alea(12),COR=M.corde(),V=M.vieux(),B=M.bois();
- g.add(surface(),pluie());
+ surface(g);g.add(pluie());
  /* ---------- la côte de Malte ---------- */
  {const r=relief(37,6),r2=relief(71,5),h=(x,z)=>{const d=cote(z)-x,b=BAIE(z);if(d<0)return Math.max(-7,d*.16-.3)+(r(x/6,z/6)-.5)*.5;const fa=(13+16*r2(z/90+2,4))*pente(-1,9+7*r(z/14,x/14),d)*(.55+.45*pente(8,34,d));return mele(fa+(r(x/8,z/8)-.5)*3.2*pente(2,14,d)+pente(20,520,d)*(50*r2(x/260+4,z/260+7)),d*.05+pente(26,300,d)*42*r2(x/230+4,z/230+7),b)-.1};
  g.add(terrain(M.terrain('malte',{t:'sol',m:4,c:0xa39270},{t:'pre',m:4,c:0x646a40},{t:'roc',m:7,c:0xa8966f}),2400,Q.sol*.9,h,1.7,(x,y,z,s)=>{const n=r(x/22+1,z/22+4);return[y<.5?.7:1,pente(.4,.6,n)*pente(3,9,y),pente(.12,.34,s)]},-260,10))}
