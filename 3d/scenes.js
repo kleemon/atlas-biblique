@@ -1,12 +1,12 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=8433ccbc';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=8433ccbc';
-import{herode}from'./herode.js?v=8433ccbc';
-import{capernaum}from'./capernaum.js?v=8433ccbc';
-import{creche}from'./bethleem.js?v=8433ccbc';
-import{bethesda}from'./bethesda.js?v=8433ccbc';
-import{navire}from'./navire.js?v=8433ccbc';
-import*as O from'./objets.js?v=8433ccbc';
+import{C}from'./outils.js?v=2802a65e';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=2802a65e';
+import{herode}from'./herode.js?v=2802a65e';
+import{capernaum}from'./capernaum.js?v=2802a65e';
+import{creche}from'./bethleem.js?v=2802a65e';
+import{bethesda}from'./bethesda.js?v=2802a65e';
+import{navire}from'./navire.js?v=2802a65e';
+import*as O from'./objets.js?v=2802a65e';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -96,7 +96,7 @@ export const SCENES=[
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
  /* portiques : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
-{id:'creche',pnj:1,portee:26,pres:16,besoin:["couche","homme-v1","femme-marie","homme-joseph","homme-berger","homme-v3","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[2.2,7.4,0],g:'Lieux',n:'La naissance de Jésus',s:'Une maison de Bethléem, la nuit',ciel:'nuit',fait:creche,ouvre:['Enlever le toit','Remettre le toit'],
+{id:'creche',pnj:1,portee:26,pres:16,besoin:["bebe","bebe-linge","couche","homme-v1","femme-marie","homme-joseph","homme-berger","homme-v3","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[2.2,7.4,0],g:'Lieux',n:'La naissance de Jésus',s:'Une maison de Bethléem, la nuit',ciel:'nuit',fait:creche,ouvre:['Enlever le toit','Remettre le toit'],
  vue:v(13,7.5,17,-.5,1,1.5),vueO:v(8.2,7.2,3.9,-.5,.4,-.1),max:110,
  t:'Luc dit peu de choses : l\'enfant est emmailloté et couché dans une mangeoire, parce qu\'il n\'y a pas de place dans la « salle d\'hôtes ». Il ne parle ni d\'étable, ni de grotte, ni de bœuf, ni d\'âne. Ce modèle montre une maison de village, où la mangeoire sépare la famille des bêtes.',
  d:[['Mangeoire','sans mesure dans le texte','0,90 × 0,50 × 0,60 m, d\'après des auges de calcaire'],['Grande pièce','sans mesure dans le texte','7,20 × 5,20 m, supposé'],['Partie des bêtes','absente du texte','0,55 m plus bas, supposé']],

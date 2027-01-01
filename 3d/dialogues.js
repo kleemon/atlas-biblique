@@ -1,5 +1,5 @@
 /* Ce que disent les personnages : une phrase courte quand on clique sur l'un d'eux, et dans certains lieux une vraie conversation entre deux personnes, qu'on suit en s'approchant. */
-import*as SONS from'./sons.js?v=8433ccbc';import{CLIC,CONV}from'./paroles.js?v=8433ccbc';
+import*as SONS from'./sons.js?v=2802a65e';import{CLIC,CONV}from'./paroles.js?v=2802a65e';
 /* mètres et secondes : portée du clic, distance où une conversation commence, où ses sous-titres s'affichent, repos avant de la reprendre, durée d'affichage d'une phrase cliquée */
 export const DIALOGUE={clic:8,debut:6,lisible:8,repos:150,bulle:3.2};
 /* langue de chaque lieu ; ailleurs les gens ne parlent pas */
@@ -9,7 +9,7 @@ const ECRIT={el:{h:[['Χαῖρε.','Salut à toi.'],['Πόθεν εἶ;',"D'où
  n:[['Ἐκβάλλομεν τὸν σῖτον εἰς τὴν θάλασσαν.','Nous jetons le blé à la mer.'],['Ὁ ἄνεμος ἐναντίος ἐστίν.','Le vent est contraire.'],['Γῆ ἐγγύς ἐστιν.','La terre est proche.']],s:[['Χαῖρε.','Salut à toi.'],['Τίς εἶ;','Qui es-tu ?'],['Μεῖνον ἐν τῷ πλοίῳ.','Reste dans le bateau.']],
  paul:[['Διὸ εὐθυμεῖτε, ἄνδρες· πιστεύω γὰρ τῷ θεῷ ὅτι οὕτως ἔσται καθ’ ὃν τρόπον λελάληταί μοι.',"C'est pourquoi, ô hommes, rassurez-vous, car j'ai cette confiance en Dieu qu'il en sera comme il m'a été dit. (Actes 27.25)",8],['Διὸ παρακαλῶ ὑμᾶς μεταλαβεῖν τροφῆς· τοῦτο γὰρ πρὸς τῆς ὑμετέρας σωτηρίας ὑπάρχει.','Je vous invite donc à prendre de la nourriture, car cela est nécessaire pour votre salut. (Actes 27.34)',8]]}};
 /* personne ne met de phrases inventées dans la bouche de Jésus */
-const muet=o=>/jesus|ange/.test(o.g.x.cle)||o.muet;
+const muet=o=>/jesus|ange/.test(o.g.x.cle)||o.muet||o.g.x.dort;
 /* la phrase dépend de la personne et de l'endroit : voir fabrique/paroles.mjs pour les lettres */
 const dedans=(X,o)=>(X.zones||[]).some(z=>!z.clair&&o.x>z.a[0]&&o.x<z.b[0]&&o.y+1>z.a[1]&&o.y+1<z.b[1]&&o.z>z.a[2]&&o.z<z.b[2]);
 const qui=(o,id,X)=>{const c=o.g.x.cle,F=/^(femme|porteuse)/.test(c);if(o.M)return'm';if(o.g.x.qui)return o.g.x.qui;if(/^tireur/.test(c))return't';if(id==='capernaum'&&dedans(X,o))return o.z<-25?'i':F?'ef':'e';return/^porteuse/.test(c)?'v':F?'f':/pecheur/.test(c)?'p':'h'};
