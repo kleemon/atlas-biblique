@@ -1,7 +1,7 @@
 /* Explications affichées quand on clique sur un élément d'un modèle. Pour chacun : n nom, q ce que c'est, u à quoi il sert,
    s source ou part supposée, r passage [livre, chapitre, premier et dernier verset, comptés depuis 0], b boîtes [x0,y0,z0,x1,y1,z1] en mètres.
    La plus petite boîte qui contient le point touché l'emporte. g : partie générale (sol, mur) ; i : place des pastilles. */
-import{C}from'./outils.js?v=fbbb147f';
+import{C}from'./outils.js?v=aca8f20c';
 const bo=(x,y,z,a,h,c=a)=>[x-a,y,z-c,x+a,y+h,z+c],deux=f=>[-1,1].map(f),pl=(L,f)=>L.map(f),de=(n,f)=>[...Array(n)].map((_,i)=>f(i));
 const MI='Mishna, Middot ',JO='Flavius Josèphe, ';
 const YF=6*C,YI=13.5*C,YP=16*C,YS=22*C,XM=148.5*C,AX=38*C,RO=214.9,ES=z=>153+27*(250-z)/483;
@@ -231,7 +231,7 @@ const CRECHE=[
 {n:'L\'enfant',q:'Un nouveau-né serré dans des bandes de lin.',u:'On emmaillotait les bébés pour les tenir au chaud et les calmer. Ézéchiel 16.4 cite ce geste parmi les premiers soins.',s:'Luc 2.7 et 2.12. Le visage est imaginé.',r:[41,1,6,6],b:[[1.26,.55,-.62,1.5,.78,-.08]]},
 {n:'La mangeoire de pierre',q:'Une auge creusée dans un seul bloc de calcaire.',u:'On y mettait la paille et le grain des bêtes. Posée au bord de la partie haute, elle sert des deux côtés.',s:'Luc donne le mot, pas la matière. Les mesures suivent des auges de calcaire connues. Sa place est supposée.',r:[41,1,6,6],b:[[1.1,.05,-.77,1.64,.68,.17]]},
 {n:'La mangeoire des brebis',q:'Une seconde auge, plus basse.',u:'Les bêtes de la maison mangent ici pendant la nuit.',s:'Supposée. Luc 13.15 montre des bêtes attachées à leur mangeoire.',r:[41,12,14,14],b:[[2.2,.05,-2.52,3.3,.55,-2.04]]},
-{n:'La lampe à huile',q:'Une petite lampe d\'argile à bec, remplie d\'huile d\'olive.',u:'Posée haut, elle éclaire toute la pièce. Jésus en parle dans une comparaison.',s:'Lampes très courantes à l\'époque. Le pied est supposé. Matthieu 5.15.',r:[39,4,14,14],b:[bo(.5,.6,-1.22,.13,1.12)]},
+{n:'La lampe à huile',q:'Une petite lampe d\'argile à bec, remplie d\'huile d\'olive.',u:'Posée haut, elle éclaire toute la pièce. Jésus en parle dans une comparaison.',s:'Lampes très courantes à l\'époque. Le pied est supposé. Matthieu 5.15.',r:[39,4,14,14],b:[bo(.84,.6,-1.3,.13,1.12)]},
 {n:'La niche et sa lampe',q:'Une pierre qui dépasse du mur.',u:'Elle porte une lampe, à l\'abri des chocs.',s:'Courant dans les maisons de pierre. La place est supposée.',b:[bo(-2.25,1.68,-2.48,.24,.2,.16)]},
 {n:'Le bord de la partie haute',g:1,q:'Un petit mur qui retient un sol de terre battue.',u:'La famille vit et dort en haut. Les bêtes restent en bas, et leur chaleur monte.',s:'Plan connu surtout par les maisons de village plus récentes. Supposé ici.',b:[[.6,.05,-2.6,1.1,.66,2.6]]},
 {n:'Les marches',q:'Deux pierres pour monter dans la partie haute.',u:'On entre par la partie basse, puis on monte chez la famille.',s:'Supposées.',b:[[1.06,.05,1.45,1.7,.45,2.45]]},

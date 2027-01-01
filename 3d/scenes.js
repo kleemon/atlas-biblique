@@ -1,12 +1,12 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=fbbb147f';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=fbbb147f';
-import{herode}from'./herode.js?v=fbbb147f';
-import{capernaum}from'./capernaum.js?v=fbbb147f';
-import{creche}from'./bethleem.js?v=fbbb147f';
-import{bethesda}from'./bethesda.js?v=fbbb147f';
-import{navire}from'./navire.js?v=fbbb147f';
-import*as O from'./objets.js?v=fbbb147f';
+import{C}from'./outils.js?v=aca8f20c';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=aca8f20c';
+import{herode}from'./herode.js?v=aca8f20c';
+import{capernaum}from'./capernaum.js?v=aca8f20c';
+import{creche}from'./bethleem.js?v=aca8f20c';
+import{bethesda}from'./bethesda.js?v=aca8f20c';
+import{navire}from'./navire.js?v=aca8f20c';
+import*as O from'./objets.js?v=aca8f20c';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -109,7 +109,7 @@ export const SCENES=[
   {n:'La maison',pied:[2.2,5.6],ferme:1,p:v(-1,2.6,2.9),vue:v(5,3.4,11,-1.2,1.4,2.4),t:'Des murs de pierres des champs, un toit plat de poutres, de roseaux et de terre, une cour. C\'est l\'habitation courante des collines de Judée. Aucune maison complète de cette époque n\'a encore été fouillée à Bethléem.'},
   {n:'La cour',pied:[1,7.8],ferme:1,p:v(-3.4,.6,6.4),vue:v(2.5,3.2,11.5,-3.6,.5,5.8),t:'On y cuit le pain, on y puise l\'eau de pluie gardée dans la citerne. Le four est éteint pour la nuit. Ces objets sont courants à l\'époque, leur place est supposée.'}],
  sait:'Dans les collines de Judée, les maisons simples avaient une ou deux pièces aux murs de pierres empilées, un toit plat, un sol de terre ou de roche et une petite cour. Des grottes creusées sous les maisons servaient parfois d\'étable. Des auges de pierre sont connues. À Bethléem même, on a peu fouillé, et aucune maison complète du Ier siècle n\'a été trouvée.',
- sup:'Le plan à deux niveaux, connu surtout par les maisons de village plus récentes. La place de la mangeoire, la pièce des hôtes à côté, les brebis, les visages, les habits, l\'heure et la lune. La tradition d\'une grotte est ancienne, du IIe siècle : elle reste possible. Les mages n\'apparaissent pas, car Matthieu les fait venir plus tard, dans une « maison » (2.11).',
+ sup:'Le plan à deux niveaux, connu surtout par les maisons de village plus récentes. La place de la mangeoire, la pièce des hôtes à côté, les brebis, les visages, les habits, les poses, l\'heure et la lune. La tradition d\'une grotte est ancienne, du IIe siècle : elle reste possible. Les mages n\'apparaissent pas, car Matthieu les fait venir plus tard, dans une « maison » (2.11).',
  src:[['Bethlehem: Archaeological Insights, Matthew J. Grey','https://newsroom.churchofjesuschrist.org/article/bethlehem-archaeological-insights-into-the-setting-of-jesus-birth'],['The Accommodations of Joseph and Mary in Bethlehem, Stephen C. Carlson, New Testament Studies (résumé)','https://doi.org/10.1017/S0028688509990282'],['Jesus was not born in a stable, Ian Paul, Psephizo','https://www.psephizo.com/?p=19704'],['Manger, Insight on the Scriptures, jw.org','https://www.jw.org/en/library/books/Insight-on-the-Scriptures/Manger-Stall/']]},
 {id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["homme-jesus","couche","poule","ancien","homme","homme-pecheur","tireur","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
