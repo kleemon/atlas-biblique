@@ -1,0 +1,5 @@
+sortie/
+PAUSE
+.venv/
+lt.tmp.mjs
+__pycache__/
