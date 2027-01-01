@@ -1,5 +1,5 @@
 /* Personnages vivants. Le corps est déformé par la carte graphique (respiration, tête, pas, balancement) ; ici on décide seulement où va chacun et ce qu'il regarde. Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=e78910ab';import{Marcheur}from'./visite.js?v=e78910ab';import{Q}from'./matieres.js?v=e78910ab';import{PAR,table}from'./poils.js?v=e78910ab';
+import*as T from'../lib/three/three.min.js?v=3267db53';import{Marcheur}from'./visite.js?v=3267db53';import{Q}from'./matieres.js?v=3267db53';import{PAR,table}from'./poils.js?v=3267db53';
 const PI=Math.PI,h1=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)},tourne=(a,b)=>{let d=(b-a)%(2*PI);return d>PI?d-2*PI:d<-PI?d+2*PI:d};
 /* versions détaillées gardées, et distance à laquelle on les prépare */const SPH=new T.Sphere(new T.Vector3(0,1,0),1e3),NP=10,PRET=28,/* détaillés dessinés à la fois : ceux qu'on voit, les plus proches d'abord ; les autres gardent leur version simple *//* rangées de la table des poils pour une personne (585 poils chacune) ; la plus chevelue, homme-jesus, en prend 228, et 39 en qualité moyenne */RANGS=()=>Q.lod?50:230,VUS=5,PORTEE=9,bs=new T.Vector3;
 export class Foule{
@@ -38,7 +38,7 @@ export class Foule{
    /* deux amis arrêtés parlent chacun leur tour, puis se taisent un moment ; seuls les hommes remuent les lèvres et les doigts */{const u=o.ami,k=o.parle>performance.now()/1000||u&&!o.cause&&!u.cause&&!o.but&&!u.but&&/^(homme|passant)/.test(o.g.x.cle)&&Math.floor(this.te/5.3+Math.min(o.i,u.i)*.37)%4===(o.i<u.i?0:1);o.pa=(o.pa||0)+((k?1:0)-(o.pa||0))*(1-Math.exp(-dt*2))}
    o.a+=((o.but?Math.min(1,o.v/.7):0)-o.a)*(1-Math.exp(-dt*5));
    /* regard : le visiteur d'abord, puis l'ami, sinon au hasard */
-   if(pres){vise=tourne(o.cap,Math.atan2(dx,dz));if(Math.abs(vise)>2)vise=0;else if(!o.but&&Math.abs(vise)>.8&&!o.dur)o.cap+=Math.sign(vise)*dt*.8}
+   if(pres){vise=tourne(o.cap,Math.atan2(dx,dz));if(Math.abs(vise)>2)vise=0;else if(!o.but&&Math.abs(vise)>.55&&!o.dur)o.cap+=Math.sign(vise)*dt*.8}
    else if(o.cause){const c=Math.atan2(o.cause.x-o.x,o.cause.z-o.z),d=tourne(o.cap,c);if(!o.dur&&Math.abs(d)>.12)o.cap+=Math.sign(d)*Math.min(Math.abs(d)-.1,dt*1.1);vise=tourne(o.cap,c);if(Math.abs(vise)>2)vise=0}
    else{if((o.tr-=dt)<0){o.tr=1.5+this.al(o)*5;const k=this.al(o);o.reg=o.ami&&k<.65?'ami':(this.al(o)-.5)*(o.but?.5:1.3)}vise=o.reg==='ami'?tourne(o.cap,Math.atan2(o.ami.x-o.x,o.ami.z-o.z)):o.reg||0;if(o.reg==='ami'&&Math.abs(vise)>1.5)vise=0;if(o.fixe&&!o.dur)o.cap+=Math.max(-.5*dt,Math.min(.5*dt,tourne(o.cap,o.cap0)))}
    const lim=o.g.x.tete;vise=Math.max(-lim,Math.min(lim,vise));o.vt+=((vise-o.tete)*22-o.vt*8)*dt;o.tete+=o.vt*dt}

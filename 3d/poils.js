@@ -1,6 +1,6 @@
 /* Cheveux, barbes et cils des personnages vus de près. Un ruban compte 13 points qui se ressemblent beaucoup : écrits un par un, ils pesaient 140 Mo par personne.
    Ici chaque poil tient en 7 cases (112 octets) d'une table gardée par la carte graphique, partagée par tout le monde ; le ruban se construit au moment du dessin. */
-import*as T from'../lib/three/three.min.js?v=e78910ab';
+import*as T from'../lib/three/three.min.js?v=3267db53';
 /* points et indices par ruban ; poils par rangée de la table ; nombres par poil */
 export const K=13,TI=33,PAR=585,NB=28;const LARGE=PAR*7;
 const neuve=(h,d=null)=>{const t=new T.DataTexture(d,LARGE,h,T.RGBAIntegerFormat,T.UnsignedIntType);t.internalFormat='RGBA32UI';t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;/* sans contenu : place réservée seulement */if(!d)t.source.dataReady=false;t.needsUpdate=true;return t};
@@ -25,10 +25,10 @@ export function avance(R){if(!PLACES.length)return null;const t=TABLE.value;envo
 export function envoie(R,b,a,n){if(!b.D||b.t!==TABLE.value)return;const g=R.getContext();R.initTexture(b.t);R.state.activeTexture(g.TEXTURE0);R.state.bindTexture(g.TEXTURE_2D,R.properties.get(b.t).__webglTexture);g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);g.pixelStorei(g.UNPACK_ALIGNMENT,4);g.texSubImage2D(g.TEXTURE_2D,0,0,b.y+a,LARGE,n,g.RGBA_INTEGER,g.UNSIGNED_INT,b.D,a*LARGE*4)}
 export const OCTETS=LARGE*16;
 /* lecture d'un point du ruban. Les noms position, normal et color désignent ensuite ce qui vient d'être lu. Direction du poil : octaèdre déplié sur deux octets (Cigolle et al., 2014) */
-export const LIRE=`uniform highp usampler2D uPo;attribute float lot;vec3 pPo,pNo,pCo,tg,fer,ex1,ex2,ex3;vec4 fil,om0;
+export const LIRE=`uniform highp usampler2D uPo;attribute float lot;vec3 pRa,pPo,pNo,pCo,tg,fer,ex1,ex2,ex3;vec4 fil,om0;
 float oc(uint u,int k){return max(float(int(u<<uint(24-8*k))>>24)/127.,-1.);}
 void lireBrin(){int j=gl_VertexID%${K},k=j>>1,s=gl_VertexID/${K}+int(lot+.5)-1;ivec2 o=ivec2((s%${PAR})*7,s/${PAR});uvec4 a=texelFetch(uPo,o,0),p=texelFetch(uPo,o+ivec2(1+(k>>1),0),0),b=texelFetch(uPo,o+ivec2(4,0),0),c=texelFetch(uPo,o+ivec2(5,0),0),d=texelFetch(uPo,o+ivec2(6,0),0);uvec2 q=(k&1)==0?p.xy:p.zw;
- pPo=uintBitsToFloat(a.xyz)+vec3(unpackHalf2x16(q.x),unpackHalf2x16(q.y).x);pNo=vec3(oc(a.w,0),oc(a.w,1),oc(a.w,2));
+ pRa=uintBitsToFloat(a.xyz);pPo=pRa+vec3(unpackHalf2x16(q.x),unpackHalf2x16(q.y).x);pNo=vec3(oc(a.w,0),oc(a.w,1),oc(a.w,2));
  tg=vec3(oc(q.y,2),oc(q.y,3),0.);tg.z=1.-abs(tg.x)-abs(tg.y);float e=max(-tg.z,0.);tg.x+=tg.x<0.?e:-e;tg.y+=tg.y<0.?e:-e;
  vec2 b1=unpackHalf2x16(b.w),c1=unpackHalf2x16(c.z),d1=unpackHalf2x16(d.y),d2=unpackHalf2x16(d.w);ex1=vec3(unpackHalf2x16(b.z),b1.x);ex2=vec3(b1.y,unpackHalf2x16(c.x));ex3=vec3(unpackHalf2x16(c.y),c1.x);om0=vec4(oc(c.w,0),oc(c.w,1),oc(c.w,2),oc(c.w,3));
  fer=vec3(unpackHalf2x16(d.x),d1.x);pCo=vec3(unpackHalf2x16(d.z),d2.x);float w=c1.y*.001;fil=vec4(j==${K-1}?1e-6:(j&1)==1?w:-w,d1.y,float(k)/6.,d2.y);}
