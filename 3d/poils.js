@@ -1,6 +1,6 @@
 /* Cheveux, barbes et cils des personnages vus de près. Un ruban compte 13 points qui se ressemblent beaucoup : écrits un par un, ils pesaient 140 Mo par personne.
    Ici chaque poil tient en 7 cases (112 octets) d'une table gardée par la carte graphique, partagée par tout le monde ; le ruban se construit au moment du dessin. */
-import*as T from'../lib/three/three.min.js?v=996b2bfa';
+import*as T from'../lib/three/three.min.js?v=5dc2d2a6';
 /* points et indices par ruban ; poils par rangée de la table ; nombres par poil */
 export const K=13,TI=33,PAR=585,NB=28;const LARGE=PAR*7;
 const neuve=(h,d=null)=>{const t=new T.DataTexture(d,LARGE,h,T.RGBAIntegerFormat,T.UnsignedIntType);t.internalFormat='RGBA32UI';t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;/* sans contenu : place réservée seulement */if(!d)t.source.dataReady=false;t.needsUpdate=true;return t};
@@ -32,5 +32,5 @@ void lireBrin(){int j=gl_VertexID%${K},k=j>>1,s=gl_VertexID/${K}+int(lot+.5)-1;i
  tg=vec3(oc(q.y,2),oc(q.y,3),0.);tg.z=1.-abs(tg.x)-abs(tg.y);float e=max(-tg.z,0.);tg.x+=tg.x<0.?e:-e;tg.y+=tg.y<0.?e:-e;
  vec2 b1=unpackHalf2x16(b.w),c1=unpackHalf2x16(c.z),d1=unpackHalf2x16(d.y),d2=unpackHalf2x16(d.w);ex1=vec3(unpackHalf2x16(b.z),b1.x);ex2=vec3(b1.y,unpackHalf2x16(c.x));ex3=vec3(unpackHalf2x16(c.y),c1.x);om0=vec4(oc(c.w,0),oc(c.w,1),oc(c.w,2),oc(c.w,3));
  fer=vec3(unpackHalf2x16(d.x),d1.x);pCo=vec3(unpackHalf2x16(d.z),d2.x);float w=c1.y*.001;fil=vec4(j==${K-1}?1e-6:(j&1)==1?w:-w,d1.y,float(k)/6.,d2.y);
- /* chevelures : la lumière suit la courbe du cheveu, creux et bosses d'une ondulation se voient */if(fil.w>4.5)pNo=normalize(pNo-.9*dot(pNo,tg)*tg+vec3(0.,1e-3,0.));}
+ /* chevelures : la lumière suit la courbe du cheveu, creux et bosses d'une ondulation se voient */if(fil.w>.75&&fil.w<.9)pNo=normalize(pNo-.9*dot(pNo,tg)*tg+vec3(0.,1e-3,0.));}
 `;

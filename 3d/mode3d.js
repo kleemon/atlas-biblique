@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=996b2bfa';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=996b2bfa';
-import*as EAU from'./eau.js?v=996b2bfa';import{Rayons}from'./rayons.js?v=996b2bfa';
-import{envoie as envoiePoils,avance as avancePoils,OCTETS,perdu,oublie as oubliePoils}from'./poils.js?v=996b2bfa';import{Foule,DETAIL}from'./foule.js?v=996b2bfa';import{animeTout}from'./anime.js?v=996b2bfa';import{vivants}from'./outils.js?v=996b2bfa';
-import{T,M}from'./outils.js?v=996b2bfa';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=996b2bfa';
-import{IMAGES}from'./images.js?v=996b2bfa';import{SCENES}from'./scenes.js?v=996b2bfa';
-import{DETAILS}from'./details.js?v=996b2bfa';
-import{RECITS}from'./recits.js?v=996b2bfa';
-import*as DIT from'./dialogues.js?v=996b2bfa';import*as SONS from'./sons.js?v=996b2bfa';
-import{Murs,Marcheur}from'./visite.js?v=996b2bfa';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=5dc2d2a6';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=5dc2d2a6';
+import*as EAU from'./eau.js?v=5dc2d2a6';import{Rayons}from'./rayons.js?v=5dc2d2a6';
+import{envoie as envoiePoils,avance as avancePoils,OCTETS,perdu,oublie as oubliePoils}from'./poils.js?v=5dc2d2a6';import{Foule,DETAIL}from'./foule.js?v=5dc2d2a6';import{animeTout}from'./anime.js?v=5dc2d2a6';import{vivants}from'./outils.js?v=5dc2d2a6';
+import{T,M}from'./outils.js?v=5dc2d2a6';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=5dc2d2a6';
+import{IMAGES}from'./images.js?v=5dc2d2a6';import{SCENES}from'./scenes.js?v=5dc2d2a6';
+import{DETAILS}from'./details.js?v=5dc2d2a6';
+import{RECITS}from'./recits.js?v=5dc2d2a6';
+import*as DIT from'./dialogues.js?v=5dc2d2a6';import*as SONS from'./sons.js?v=5dc2d2a6';
+import{Murs,Marcheur}from'./visite.js?v=5dc2d2a6';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
