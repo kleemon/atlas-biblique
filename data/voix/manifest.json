@@ -1,0 +1,325 @@
+{
+ "language": "french",
+ "sample_rate": 24000,
+ "frame_rate": 12.5,
+ "latent_dim": 32,
+ "conditioning_dim": 1024,
+ "text_embeddings": {
+  "rows": 4001,
+  "dim": 1024,
+  "dtype": "float16"
+ },
+ "flow_layers": [
+  {
+   "name": "transformer.layers.0.self_attn",
+   "heads": 16,
+   "head_dim": 64
+  },
+  {
+   "name": "transformer.layers.1.self_attn",
+   "heads": 16,
+   "head_dim": 64
+  },
+  {
+   "name": "transformer.layers.2.self_attn",
+   "heads": 16,
+   "head_dim": 64
+  },
+  {
+   "name": "transformer.layers.3.self_attn",
+   "heads": 16,
+   "head_dim": 64
+  },
+  {
+   "name": "transformer.layers.4.self_attn",
+   "heads": 16,
+   "head_dim": 64
+  },
+  {
+   "name": "transformer.layers.5.self_attn",
+   "heads": 16,
+   "head_dim": 64
+  }
+ ],
+ "mimi_states": [
+  {
+   "name": "decoder.model.0",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    512,
+    6
+   ]
+  },
+  {
+   "name": "decoder.model.0",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.2",
+   "key": "partial",
+   "dtype": "float32",
+   "shape": [
+    1,
+    256,
+    6
+   ]
+  },
+  {
+   "name": "decoder.model.3.block.1",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    256,
+    2
+   ]
+  },
+  {
+   "name": "decoder.model.3.block.1",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.3.block.3",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    128,
+    0
+   ]
+  },
+  {
+   "name": "decoder.model.3.block.3",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.5",
+   "key": "partial",
+   "dtype": "float32",
+   "shape": [
+    1,
+    128,
+    5
+   ]
+  },
+  {
+   "name": "decoder.model.6.block.1",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    128,
+    2
+   ]
+  },
+  {
+   "name": "decoder.model.6.block.1",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.6.block.3",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    64,
+    0
+   ]
+  },
+  {
+   "name": "decoder.model.6.block.3",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.8",
+   "key": "partial",
+   "dtype": "float32",
+   "shape": [
+    1,
+    64,
+    4
+   ]
+  },
+  {
+   "name": "decoder.model.9.block.1",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    64,
+    2
+   ]
+  },
+  {
+   "name": "decoder.model.9.block.1",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.9.block.3",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    32,
+    0
+   ]
+  },
+  {
+   "name": "decoder.model.9.block.3",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder.model.11",
+   "key": "previous",
+   "dtype": "float32",
+   "shape": [
+    1,
+    64,
+    2
+   ]
+  },
+  {
+   "name": "decoder.model.11",
+   "key": "first",
+   "dtype": "bool",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder_transformer.transformer.layers.0.self_attn",
+   "key": "offset",
+   "dtype": "int64",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder_transformer.transformer.layers.0.self_attn",
+   "key": "cache",
+   "dtype": "float32",
+   "shape": [
+    2,
+    1,
+    0,
+    8,
+    64
+   ]
+  },
+  {
+   "name": "decoder_transformer.transformer.layers.1.self_attn",
+   "key": "offset",
+   "dtype": "int64",
+   "shape": [
+    1
+   ]
+  },
+  {
+   "name": "decoder_transformer.transformer.layers.1.self_attn",
+   "key": "cache",
+   "dtype": "float32",
+   "shape": [
+    2,
+    1,
+    0,
+    8,
+    64
+   ]
+  },
+  {
+   "name": "upsample.convtr",
+   "key": "partial",
+   "dtype": "float32",
+   "shape": [
+    1,
+    512,
+    16
+   ]
+  }
+ ],
+ "temperature": 0.3,
+ "eos_threshold": -4.0,
+ "min_frames_before_eos": 6,
+ "tokens_per_second": 3.0,
+ "gen_seconds_padding": 2.0,
+ "frames_after_eos": null,
+ "remove_semicolons": true,
+ "pad_with_spaces_for_short_inputs": false,
+ "replace_characters": {
+  "\"": "",
+  "“": "",
+  "”": "",
+  "„": "",
+  "«": "",
+  "»": "",
+  "’": "'",
+  "‘": "'",
+  ":": ",",
+  "(": "",
+  ")": "",
+  "[": "",
+  "]": ""
+ },
+ "sampler_decode_steps": 1,
+ "format": "volume-board/pocket-tts-onnx@1",
+ "models": {
+  "flow_lm_main": "flow_lm_main_int8.onnx",
+  "flow_lm_flow": "flow_lm_flow_int8.onnx",
+  "mimi_decoder": "mimi_decoder_int8.onnx"
+ },
+ "tokenizer": "tokenizer.json",
+ "append_terminal_punctuation": true,
+ "capitalize_first_letter": true,
+ "max_tokens_per_chunk": 50,
+ "default_voice": "estelle",
+ "voices": {
+  "estelle": {
+   "file": "voices/estelle.f16",
+   "dtype": "float16",
+   "offsets": [
+    154,
+    154,
+    154,
+    154,
+    154,
+    154
+   ],
+   "origin": "hf://kyutai/tts-voices/unmute-prod-website/developpeuse-3.wav@1fc7395b7e012e2bbebfca14b942a4ef62ccc899"
+  }
+ },
+ "source": {
+  "weights": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7",
+  "tokenizer": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french/tokenizer.json@8843db76457a91db32077edf8dfcd1c0e3e755fd",
+  "voice": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french/embeddings/estelle.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ }
+}

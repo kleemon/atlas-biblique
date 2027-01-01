@@ -1,0 +1,5 @@
+Voix de synthèse « Estelle » : Pocket TTS, modèle français de Kyutai.
+Modèle : https://huggingface.co/kyutai/pocket-tts-without-voice-cloning (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/)
+Conversion au format ONNX, calculs sur 8 bits : https://huggingface.co/Vincweb/pocket-tts-french-onnx (CC BY 4.0), fichiers repris sans changement.
+Enregistrement à l'origine de la voix : kyutai/tts-voices, unmute-prod-website/developpeuse-3.wav (CC0).
+Les lectures sont générées par ordinateur : ce n'est pas l'enregistrement d'une personne.
