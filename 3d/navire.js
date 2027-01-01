@@ -1,9 +1,9 @@
 /* Le navire de Paul, au matin du quatorzième jour (Actes 27) : ancré par l'arrière devant Malte. La proue est vers l'ouest (x négatif), la côte aussi. y = 0 : niveau moyen de la mer. */
-import{nappe}from'./eau.js?v=09e7b26f';
-import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=09e7b26f';
-import{interieur,MAILLES,matiere}from'./matieres.js?v=09e7b26f';
-import{barque}from'./capernaum.js?v=09e7b26f';
-import*as O from'./objets.js?v=09e7b26f';
+import{nappe}from'./eau.js?v=8433ccbc';
+import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=8433ccbc';
+import{interieur,MAILLES,matiere}from'./matieres.js?v=8433ccbc';
+import{barque}from'./capernaum.js?v=8433ccbc';
+import*as O from'./objets.js?v=8433ccbc';
 const PI=Math.PI,L=21,QU=3.6,PONT=2,FOND=-2.4;
 /* ---------- forme de la coque ; les mêmes formules servent en GLSL, pour que la mer s'arrête au bordé ---------- */
 const bord=t=>3.1+(t<0?1.9:3)*Math.abs(t)**3,fond=t=>-QU+Math.pow(Math.max(0,(Math.abs(t)-.7)/.3),2.2)*(QU+bord(t)-.25),demi=t=>5.5*Math.pow(Math.max(0,1-Math.abs(t)**2.8),.7)+.05;

@@ -1,10 +1,10 @@
 /* La naissance de Jésus : une maison de Bethléem au Ier siècle, la nuit. Une pièce à deux niveaux, l'un pour la famille, l'autre, plus bas, pour les bêtes ; entre les deux, une mangeoire taillée dans un bloc de calcaire. x va vers l'est, z vers le sud. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=09e7b26f';
-import{interieur,matiere}from'./matieres.js?v=09e7b26f';
-import{garnit}from'./lieux.js?v=09e7b26f';
-import*as V from'./vie.js?v=09e7b26f';
-import*as O from'./objets.js?v=09e7b26f';
-import{enPierre,pierres,mur,toit,pave,marche,rebord,echelle,ferme,rond}from'./capernaum.js?v=09e7b26f';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=8433ccbc';
+import{interieur,matiere}from'./matieres.js?v=8433ccbc';
+import{garnit}from'./lieux.js?v=8433ccbc';
+import*as V from'./vie.js?v=8433ccbc';
+import*as O from'./objets.js?v=8433ccbc';
+import{enPierre,pierres,mur,toit,pave,marche,rebord,echelle,ferme,rond}from'./capernaum.js?v=8433ccbc';
 const PI=Math.PI,MA='creche',gens=personne;
 /* calcaire des collines de Judée */
 const CALCAIRE={v:()=>matiere('calcaire',{pale:1,bas:1.3,c:0xddd0b6,v:.25,n:1.4,r:.95}),t:()=>matiere('calcaireT',{pale:1,bas:1.7,c:0xd6c8ac,vc:1,n:1,v:.25,r:.93}),c:()=>matiere('calcaireC',{t:'rude',m:2.2,c:0xa99878,v:.4,vc:1}),m:()=>matiere('calcaireM',{t:'blocs',m:2.2,c:0xc4b598,vc:1,n:1.6,v:.5})};
@@ -86,7 +86,7 @@ function batit(){
   /* la pièce des hôtes est pleine */dormeur(l,-5.9,y,1.15,PI/2+.05,{robe:0xb79d74,manteau:0x5d452f});dormeur(l,-5.85,y,-.05,PI/2-.06,{robe:0xd8cbb0,manteau:0x39506b});natte(l,-6.35,y,-1.6,0,.8,1.75);natte(l,-5.45,y,-1.65,.05,.8,1.75);l.boite(M.laine(),.74,.1,1.1,-5.45,y+.02,-1.4,.07,false,.045,.55);balluchon(l,-4.6,y,-2.2,.24,9,M.toileV());balluchon(l,-4.55,y,-1.65,.2,12,matiere('sacB',{t:'toile',m:.5,c:0x7a5a43,d:1,n:1.4,v:.3}));balluchon(l,-6.5,y,2.2,.22,14,M.sac());O.jarre(l,-5.9,y,2.3,.5,15);l.boite(CALCAIRE.t(),.34,.07,.24,-5.4,1.75,-2.53,0,false,.02);lampe(l,-5.4,1.82,-2.47,-PI/2);
   /* ---------- les gens ---------- */
   gens(l,'femme-marie',.56,y,-.36,PI/2+.12,{robe:0xc9b48e,manteau:0x46607c,coiffe:0xe9dfc8,H:1.57});gens(l,'homme-joseph',-.02,y,-1.0,PI/2-.40,{va:0,robe:0xb79d74,manteau:0x6d4a2f});
-  /* des jeunes, et un seul adulte : garder le troupeau était souvent leur tâche (1 Samuel 16.11) */gens(l,'homme-v12',2.5,BAS,-.72,-PI/2-.25,{va:0,robe:0xa98e68,manteau:0x4d4038,H:1.56});l.barre(M.tronc(),[3.3,BAS,.62],[3.55,1.62,.56],.016,8);gens(l,'homme-berger',2.78,BAS,.12,-PI/2+.2,{va:0,robe:0xbfa67c,manteau:0x5d452f,coiffe:0xb89f78});gens(l,'homme-berger-jeune',2.1,BAS,.86,-PI/2-.72,{va:0,robe:0xc2ac82,manteau:0x5b3a2a})});
+  /* des jeunes, et un seul adulte : garder le troupeau était souvent leur tâche (1 Samuel 16.11) */gens(l,'homme-v1',2.5,BAS,-.72,-PI/2-.25,{va:0,robe:0xa98e68,manteau:0x4d4038,H:1.56});l.barre(M.tronc(),[3.3,BAS,.62],[3.55,1.62,.56],.016,8);gens(l,'homme-berger',2.78,BAS,.12,-PI/2+.2,{va:0,robe:0xbfa67c,manteau:0x5d452f,coiffe:0xb89f78});gens(l,'homme-v3',2.1,BAS,.86,-PI/2-.72,{va:0,robe:0xc2ac82,manteau:0x5b3a2a})});
  /* ---------- toit ---------- */
  const yh=toit(k,X0,Z0,XP,Z1,H,{fin:1,nom:MA,c:1.1,pas:.55}),yg=toit(k,XP+.33,Z0,X1,Z1,H,{fin:1,nom:MA,c:1.02,pas:.55,rp:.085});
  {const q=alea(8);for(const[a,b]of[[[X0,Z0],[X1,Z0]],[[X0,Z1],[X1,Z1]],[[X0,Z0],[X0,Z1]],[[X1,Z0],[X1,Z1]]])rebord(k,a,b,yg,q,.45);k.dans([1.6,yg+.12,-1.2,0,.5,PI/2],()=>k.cyl(CALCAIRE.t(),.13,.13,.75,0,-.37,0,20));natte(k,-1.2,yg,.6,.3,1.3,1.9);for(let i=0;i<6;i++)k.barre(M.paille(),[-5.9,yg+.05,-1.6+i*.17],[-5.0,yg+.06,-1.55+i*.17],.055,6)}
