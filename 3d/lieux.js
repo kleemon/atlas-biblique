@@ -1,9 +1,9 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{nappe}from'./eau.js?v=38188d96';
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=38188d96';
-import{interieur}from'./matieres.js?v=38188d96';
-import*as O from'./objets.js?v=38188d96';
-import*as V from'./vie.js?v=38188d96';
+import{nappe}from'./eau.js?v=19592023';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=19592023';
+import{interieur}from'./matieres.js?v=19592023';
+import*as O from'./objets.js?v=19592023';
+import*as V from'./vie.js?v=19592023';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
