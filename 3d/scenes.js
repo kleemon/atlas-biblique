@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=3c49118e';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=3c49118e';
-import{herode}from'./herode.js?v=3c49118e';
-import{capernaum}from'./capernaum.js?v=3c49118e';
-import{bethesda}from'./bethesda.js?v=3c49118e';
-import{navire}from'./navire.js?v=3c49118e';
-import*as O from'./objets.js?v=3c49118e';
+import{C}from'./outils.js?v=139623a9';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=139623a9';
+import{herode}from'./herode.js?v=139623a9';
+import{capernaum}from'./capernaum.js?v=139623a9';
+import{bethesda}from'./bethesda.js?v=139623a9';
+import{navire}from'./navire.js?v=139623a9';
+import*as O from'./objets.js?v=139623a9';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;

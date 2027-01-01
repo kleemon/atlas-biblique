@@ -14,3 +14,6 @@ Extraits courts, filtrés et remis à niveau par `3d/fabrique/sons.mjs`.
 | `pas-galets.mp3` | [Sound #510](https://bigsoundbank.com/steps-on-gravels-s0510.html) | Joseph Sardin, BigSoundBank | CC0 |
 | `pas-bois.mp3` | [Man footsteps on the wooden floor](https://bigsoundbank.com/man-footsteps-on-the-wooden-floor-s0165.html) | DavidGreck, BigSoundBank | CC0 |
 | `pas-eau.mp3` | [Sound #690](https://bigsoundbank.com/shoes-in-the-water-s0690.html) | Joseph Sardin, BigSoundBank | CC0 |
+| `mouton-*.mp3` | [Sheep bleating](https://commons.wikimedia.org/wiki/File:Sheep_bleating.ogg) | PDSounds, Wikimedia Commons | Domaine public |
+| `vache-*.mp3` | [Cow Moos #1](https://bigsoundbank.com/cow-moos-s0546.html) | Joseph Sardin, BigSoundBank | CC0 |
+| `poules-*.mp3` | [Hens laying eggs](https://bigsoundbank.com/hens-lays-s0978.html) | Joseph Sardin, BigSoundBank | CC0 |
