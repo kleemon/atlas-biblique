@@ -1,11 +1,11 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{nappe}from'./eau.js?v=727bd7ee';
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=727bd7ee';
-import{garnit}from'./lieux.js?v=727bd7ee';
-import{marches,etages,corniche}from'./herode.js?v=727bd7ee';
-import{rond}from'./capernaum.js?v=727bd7ee';
-import*as V from'./vie.js?v=727bd7ee';
+import{nappe}from'./eau.js?v=ad7d2e5b';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=ad7d2e5b';
+import{garnit}from'./lieux.js?v=ad7d2e5b';
+import{marches,etages,corniche}from'./herode.js?v=ad7d2e5b';
+import{rond}from'./capernaum.js?v=ad7d2e5b';
+import*as V from'./vie.js?v=ad7d2e5b';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
@@ -62,7 +62,7 @@ export function bethesda(){
  /* ---------- bains de l'est, dans une grotte aménagée ---------- */
  const R=M.rude(),trous=[-6.6,0,6.6],tx=GX+7.6;
  {const f=(x0,x1,z0,z1)=>l.boite(M.paves(),x1-x0,.4,z1-z0,(x0+x1)/2,-.4,(z0+z1)/2,0,false,.01,1);f(GX-1.7,tx-2,-GZ+.4,GZ-.4);f(tx+2,GX+GL-.4,-GZ+.4,GZ-.4);let z=-GZ+.4;for(const t of[...trous,null]){const b=t==null?GZ-.4:t-1.3;f(tx-2,tx+2,z,b);z=t+1.3}
-  for(const t of trous){for(const s of[-1,1]){l.boite(M.chaux(),4.3,2.08,.2,tx,-2.5,t+s*1.4,0,false,.02,.95);l.boite(M.chaux(),.2,2.08,2.6,tx+s*2.1,-2.5,t,0,false,.02,.95)}for(let i=0;i<4;i++){l.boite(M.chaux(),.42,.26,2.6,tx-1.79+i*.42,-.52-i*.26,t,0,false,.03,1);if(i<3)l.obstacle(.42,1,2.6,tx-1.79+i*.42,-1.26-i*.26,t)}const o=new T.Mesh(new T.PlaneGeometry(4,2.6),M.eau());o.rotation.x=-PI/2;o.position.set(tx,-1.0,t);g.add(o)}
+  for(const t of trous){for(const s of[-1,1]){l.boite(M.chaux(),4.3,2.08,.2,tx,-2.5,t+s*1.4,0,false,.02,.95);l.boite(M.chaux(),.2,2.08,2.6,tx+s*2.1,-2.5,t,0,false,.02,.95)}for(let i=0;i<4;i++){l.boite(M.chaux(),.42,.26,2.6,tx-1.79+i*.42,-.52-i*.26,t,0,false,.03,1);if(i<3)l.obstacle(.42,1,2.6,tx-1.79+i*.42,-1.26-i*.26,t)}/* suite des marches sous l'eau, puis le fond */for(let i=4;i<7;i++)l.boite(M.chaux(),.42,.26,2.6,tx-1.79+i*.42,-.52-i*.26,t,0,false,.03,1);l.boite(M.chaux(),4.2,.2,2.8,tx,-2.3,t,0,false,.01,.95);l.eau([4,2.6],tx,-1,t,{gouttes:.16,vent:.7,rep:[.2,.15,.1],abs:[.62,.23,.24],dif:[.016,.05,.05]})}
   l.dur(()=>{for(const s of[-1,1])l.boite(R,GL+1,4,1.1,GX+GL/2-.4,-.8,s*(GZ-.2),0,false,.12,1);l.boite(R,1.2,4,2*GZ+.6,GX+GL-.2,-.8,0,0,false,.12,1);for(const s of[-1,1])l.boite(R,1,4,GZ-1.8,GX-.2,-.8,s*(GZ+1.8)/2,0,false,.12,1)});l.boite(R,1,.75,3.8,GX-.2,2.45,0,0,false,.08,1.05);
   for(const z of[-3.3,3.3])for(const x of[tx-3,tx+3])l.dans([x,0,z],()=>{l.dur(()=>l.boite(R,.8,3.2,.8,0,0,0,0,true,.08,1))});
   k.boite(R,GL+1,.3,2*GZ+.6,GX+GL/2-.3,3.2,0,0,false,.05,.95);

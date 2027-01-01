@@ -1,5 +1,5 @@
 /* Objets décrits par le texte, posés sur y = 0 au centre du repère. Mesures en coudées (C = 0,45 m). */
-import{T,C,M,Q,seg,relief,alea,pente,bloc}from'./outils.js?v=727bd7ee';
+import{T,C,M,Q,seg,relief,alea,pente,bloc}from'./outils.js?v=ad7d2e5b';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* perle, godron et feuille : ornements répétés le long d'un cadre rectangulaire */
 function autour(w,d,pas,f){for(const[L,a,ox,oz]of[[w,0,0,d/2],[d,PI/2,w/2,0],[w,PI,0,-d/2],[d,-PI/2,-w/2,0]]){const n=Math.max(1,Math.round(L/pas));for(let i=0;i<n;i++){const t=(i+.5)/n*L-L/2;f(ox+t*cs(a),oz-t*sn(a),a,i)}}}
@@ -66,11 +66,11 @@ export function cuve(l,R=.5,robinets=0){const b=M.bronze();l.pilier(R,1.05,0,0,0
  for(let i=0;i<robinets;i++){const a=(i+.5)*2*PI/robinets,y=.8,p=paroi(y),q=(r,h)=>[cs(a)*(p+r),h,sn(a)*(p+r)],k=(r,h)=>q(r,y-r*.22+h);platine(a,y,.026,.008);
   l.barre(b,k(-.02,0),k(.095,0),.0125,16,.0105);l.barre(b,k(.088,0),k(.1,0),.0145,16);l.barre(M.noir(),k(.0995,0),k(.1004,0),.0085,16);
   l.barre(b,q(.05,y-.033),q(.05,y+.012),.0155,18,.019);l.barre(b,q(.05,y+.011),q(.05,y+.017),.0215,18);l.barre(b,q(.05,y-.038),q(.05,y-.033),.011,14);l.pose(b,new T.BoxGeometry(.017,.024,.017),[q(.05,0)[0],y+.028,q(.05,0)[2],0,-a,0],.05,.024)}
- l.pose(M.eau(),new T.CircleGeometry(R*.93,seg(48)),[0,.975,0,-PI/2],1,1)}
+ l.eau(R*.945,0,.975,0,{gouttes:robinets?.25:.12,vent:.8,abs:[3.4,1.25,1.05],dif:[.03,.075,.085],reseau:.7})}
 
 export function mer(l){const b=M.bronze(),R=5*C,H=5*C,y=1.5;l.pilier(2.7,3,0,0,0);
  l.tour(b,[[0,y],[.7,y+.02],[1.4,y+.18],[1.92,y+.66],[2.12,y+1.25],[2.15,y+1.8],[2.17,y+2],[R+.02,y+H-.12],[R+.12,y+H-.02],[R+.13,y+H],[R+.09,y+H+.012],[R-.02,y+H-.05],[2.1,y+1.97],[2.075,y+1.8],[2.045,y+1.25],[1.85,y+.71],[1.35,y+.25],[0,y+.08]],0,0,0,144,(a,h)=>h>y+H-.2?1+.02*cs(a*48)*pente(y+H-.2,y+H,h):1);
- l.pose(M.eau(),new T.CircleGeometry(2.09,seg(96)),[0,y+H-.2,0,-PI/2],4,4);l.tour(b,[[1.0,0],[1.03,.05],[.96,.12],[.8,.2],[.66,.35],[.6,.8],[.7,1.25],[.95,y+.08]],0,0,0,60,(a,h)=>h>.2?1+.03*cs(a*20):1);
+ l.eau(2.13,0,y+H-.2,0,{vent:1.3,abs:[.46,.21,.18],dif:[.016,.042,.052],reseau:.7});l.tour(b,[[1.0,0],[1.03,.05],[.96,.12],[.8,.2],[.66,.35],[.6,.8],[.7,1.25],[.95,y+.08]],0,0,0,60,(a,h)=>h>.2?1+.03*cs(a*20):1);
  /* bord en pétales de lis */const np=Q.g<.7?36:72;for(let i=0;i<np;i++){const a=i*2*PI/np,g=new T.SphereGeometry(.5,seg(12,6),seg(9,4));l.pose(b,g,[cs(a)*(R+.05),y+H-.1,sn(a)*(R+.05),0,-a,.36,.03,.27,2.05*PI*R/np*.5*.98],.3,.3)}
  for(const[yy,q]of[[y+H-.27,.014],[y+1.62,.016],[y+1.98,.012]])l.tore(b,2.165+(yy>y+2?.02:0),q,0,yy,0,PI/2,0,0,PI*2,160);
  /* deux rangs de coloquintes, avec leur calice */const nc=Q.g<.7?75:150;for(let j=0;j<2;j++)for(let i=0;i<nc;i++){const a=(i+j*.5)*2*PI/nc,q=2.172;l.pose(b,new T.SphereGeometry(.036,seg(12,6),seg(9,4)),[cs(a)*q,y+1.86-j*.125,sn(a)*q,0,0,0,1,1.18,1],.2,.2);if(Q.g>.7)l.pose(b,new T.SphereGeometry(.012,6,5),[cs(a)*(q+.008),y+1.91-j*.125,sn(a)*(q+.008)],.1,.1)}
@@ -92,7 +92,7 @@ export function base(l){const b=M.bronze(),w=4*C,h=3*C,R=.75*C;l.dur(()=>l.obsta
   l.dans([s*w*.28,R,k*(w/2+.02)],()=>{l.tore(b,R-.032,.03,0,0,0,0,0,0,PI*2,60);l.tore(b,R-.075,.01,0,0,0,0,0,0,PI*2,48);l.dans([0,0,0,PI/2],()=>l.tour(b,[[.0,-.075],[.03,-.07],[.05,-.045],[.075,-.03],[.075,.03],[.05,.045],[.03,.07],[0,.075]],0,0,0,26));for(let i=0;i<8;i++){const a=i*PI/4;l.dans([0,0,0,0,0,a],()=>l.tour(b,[[.017,.06],[.022,.09],[.013,.12],[.018,R*.55],[.013,R-.1],[.022,R-.06]],0,0,0,12))}})}
  for(const k of[-1,1])l.barre(b,[k*w*.28,R,-w/2-.07],[k*w*.28,R,w/2+.07],.028,14);
  l.tour(b,[[w/2-.12,h-.06],[.7,h-.03],[.52,h+.03],[.42,h+.12],[.4,h+.17],[.47,h+.2],[.47,h+.23],[.42,h+.25],[.6,h+.34],[.8,h+.52],[2*C-.03,h+.72],[2*C+.04,h+.8],[2*C+.04,h+.83],[2*C-.02,h+.83],[2*C-.06,h+.76],[.76,h+.56],[.5,h+.42],[0,h+.36]],0,0,0,80,(a,y)=>y>h+.3&&y<h+.74?1+.016*cs(a*28):1);for(let i=0;i<(Q.g<.7?24:60);i++){const a=i*2*PI/(Q.g<.7?24:60);l.boule(b,.014,cs(a)*(2*C+.035),h+.795,sn(a)*(2*C+.035),1,1,1,8)}
- l.pose(M.eau(),new T.CircleGeometry(2*C-.06,seg(56)),[0,h+.765,0,-PI/2],2,2)}
+ l.eau(2*C-.055,0,h+.765,0,{abs:[3.4,1.25,1.05],dif:[.03,.075,.085],reseau:.7})}
 /* jarre à deux anses, en terre cuite */
 export function jarre(l,x,y,z,h=.75,g=1){const r=alea(g*13+1),k=.85+.3*r(),s=h/.75;l.dans([x,y,z,0,r()*6,0,s],()=>{l.tour(M.argile(),[[.04,0],[.1,.02],[.17,.12],[.215,.27],[.21,.4],[.15,.52],[.082,.58],[.072,.64],[.088,.69],[.105,.72],[.1,.75],[.082,.745],[.065,.68],[.06,.6],[0,.5]],0,0,0,40,(a,y)=>1+.008*sn(y*190)+.01*sn(a*2+g),3);for(const q of[-1,1])l.tube(M.argile(),[[q*.075,.64,0],[q*.15,.66,0],[q*.2,.6,0],[q*.19,.48,0],[q*.17,.45,0]],.017,20,9)});if(h>.4)l.pilier(.22*s,h,x,y,z)}
 export{bois};

@@ -1,12 +1,12 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{nappe}from'./eau.js?v=727bd7ee';
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=727bd7ee';
-import{interieur,matiere,MAILLES}from'./matieres.js?v=727bd7ee';
-import{garnit}from'./lieux.js?v=727bd7ee';
-import*as V from'./vie.js?v=727bd7ee';
-import{campagne,touffes}from'./campagne.js?v=727bd7ee';
-import{poissons,peau,couche}from'./poisson.js?v=727bd7ee';
-import*as O from'./objets.js?v=727bd7ee';
+import{nappe}from'./eau.js?v=ad7d2e5b';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=ad7d2e5b';
+import{interieur,matiere,MAILLES}from'./matieres.js?v=ad7d2e5b';
+import{garnit}from'./lieux.js?v=ad7d2e5b';
+import*as V from'./vie.js?v=ad7d2e5b';
+import{campagne,touffes}from'./campagne.js?v=ad7d2e5b';
+import{poissons,peau,couche}from'./poisson.js?v=ad7d2e5b';
+import*as O from'./objets.js?v=ad7d2e5b';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{...(/pecheur/.test(n)?{/* hâlés */peau:[0x805942,0x8a6048,0x74503b][Math.abs(x*5+z*3|0)%3]}:{}),coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -122,7 +122,7 @@ export function capernaum(){
  /* cour nord et cour sud */
  four(l,-4.2,.05,-4.7);moulin(l,-1.1,.05,-4.6);pressoir(l,-2.6,.05,3.9);metier(l,-5.02,.05,6.1-.9,PI/2);for(let i=0;i<5;i++)O.jarre(l,3.35-i*.5,.05,-5.45,.85-.1*(i%3),i+2);for(let i=0;i<3;i++)l.seme(M.panier(),'panier',[9.6+(i%2)*.5,.05,-5.2+i*.45,0,i*2,0,1.25]);
  for(let i=0;i<9;i++)l.barre(M.tronc(),[-.2+al()*.1,.12+.11*(i/3|0),6.2+(i%3)*.13],[1.5+al()*.2,.12+.11*(i/3|0),6.25+(i%3)*.13],.055,8);
- l.dans([10.3,.05,-1.0],()=>{l.dur(()=>l.boite(M.basalteT(),.7,.42,.7,0,0,0,.1,false,.04));l.tour(M.enduit(),[[0,0],[.16,.0],[.19,.1],[.2,.3],[.17,.31],[.15,.08],[0,.06]],0,.42,0,26)});
+ l.dans([10.3,.05,-1.0],()=>{l.dur(()=>l.boite(M.basalteT(),.7,.42,.7,0,0,0,.1,false,.04));l.tour(M.enduit(),[[0,0],[.16,.0],[.19,.1],[.2,.3],[.17,.31],[.15,.08],[0,.06]],0,.42,0,26);l.eau(.174,0,.69,0,{rep:[.16,.14,.12],vent:.6,gouttes:.1,abs:[2.4,1,.9],dif:[.03,.07,.075]})});
  gens(l,'femme',-1.15,.05,-3.85,PI,{robe:0x8b4a3a,coiffe:0xd9caa8,H:1.6});gens(l,'porteuse',-3.1,.05,-3.6,2.2,{robe:0xc9b48e,manteau:0x46607c,coiffe:0xe6dcc6,H:1.58});gens(l,'homme',-1.35,.05,3.1,-.9,{robe:0xbfa67c,manteau:0x5d452f});
  /* la vie dans la cour : linge, poules, paille, vaisselle */
  V.linge(l,[8.9,2.15,-5.7],[8.9,2.0,-.3],[[.2,.8,1.05,M.linge()],[.42,.62,.8,M.tissage()],[.63,.9,1.2,M.toileV()],[.83,.45,.6,M.linge()]],5);
@@ -133,7 +133,7 @@ export function capernaum(){
  /* herbes au pied des murs de la ruelle */V.pied(l,h,[11.42,-10.8],[11.42,11.3],1);V.pied(l,h,[15.12,-12.5],[15.12,9.5],2);V.pied(l,h,[-10.8,11.95],[10.8,11.95],3);V.pied(l,h,[-11.42,-10.8],[-11.42,11.3],4);V.pied(l,h,[15.12,-36],[15.12,-18],5);
  V.rouleau(l,7.35,Math.max(EAU+.48,h(7.35,26.2)+.02),26.2,.24,6);
  /* pièces : nattes, réserves, étable */for(const[x,z,ry]of[[-8.4,-4.6,.1],[-7.2,-4.6,-.1],[-9.6,2,1.6],[-4,-9.8,0]])l.boite(M.paille(),.85,.035,1.85,x,.045,z,ry,false,.01);for(let i=0;i<6;i++)O.jarre(l,.6+i*.55,.04,-10.4,.7+.06*(i%4),i+9);for(let i=0;i<5;i++)l.seme(M.panier(),'panier',[6+i*.62,.04,-10.4,0,i,0,1.35]);l.dur(()=>l.boite(M.vieux(),1.9,.7,.55,9.3,.04,-7.3,0,false,.02));for(let i=0;i<9;i++)couche(l,i%4===2,8.5+i*.2,.741,-7.3+(al()-.5)*.09,PI/2+(al()-.5)*.35,.95+al()*.2);
- for(const[x,z,q]of[[-9.6,9.9,1.2],[-8.2,9.5,2.6]])betail(l,'mouton',x,.04,z,q,0xcfc3aa,.95);l.tour(M.paille(),[[1.2,0],[1,.1],[.5,.22],[0,.26]],-7.2,.03,10.3,24);l.dur(()=>l.boite(M.basalteT(),1.3,.42,.5,-10.3,.04,8.2,PI/2,false,.03));
+ for(const[x,z,q]of[[-9.6,9.9,1.2],[-8.2,9.5,2.6]])betail(l,'mouton',x,.04,z,q,0xcfc3aa,.95);l.tour(M.paille(),[[1.2,0],[1,.1],[.5,.22],[0,.26]],-7.2,.03,10.3,24);/* auge creusée dans un bloc de basalte */l.dans([-10.3,.04,8.2,0,PI/2,0],()=>{const b=M.basalteT();l.boite(b,1.2,.16,.42,0,0,0,0,false,.02);for(const s of[-1,1]){l.boite(b,1.3,.42,.09,0,0,s*.205,0,false,.025);l.boite(b,.1,.415,.34,s*.6,0,0,0,false,.025)}l.obstacle(1.3,.42,.5);l.eau([1.1,.32],0,.335,0,{rep:[.05,.042,.034],vent:.5,abs:[.9,.7,.8]})});
  /* pièces du sud : le filet et les outils de pêche */const FI=filet();for(let i=0;i<4;i++)l.barre(M.perche(),[1.2+i*.12,.04,11.0],[1.1+i*.16,2.2,11.2],.022,8);
  /* la grande pièce : l'homme descendu par le toit */const TIRE=[];interieur(MA,()=>{const N=[7.35,1.32,3.4];l.dans([...N,.03,0,.05],()=>{l.boite(M.paille(),.82,.05,1.9,0,0,0,0,false,.015);for(const s of[-1,1])l.barre(M.perche(),[s*.42,.02,-1],[s*.42,.02,1],.028,9);l.boite(M.toileV(),.5,.1,.3,0,.05,-.76,0,false,.045);l.dans([0,.15,.86,-PI/2,0,0],()=>gens(l,'couche',0,0,0,0,{robe:0xd8cbb0,manteau:0xa28a66}))});l.obstacle(.9,.3,1.9,N[0],N[1],N[2]);
   for(const[sx,sz,x,z]of[[-1,-1,6.2,2.1],[1,-1,8.5,2.1],[-1,1,6.2,4.75],[1,1,8.5,4.75]]){const co=[N[0]+sx*.42,N[1]+.04,N[2]+sz*.95],bo=[sx<0?T4[0]-.03:T4[2]+.03,yP+.06,mele(co[2],z,.25)];l.barre(M.corde(),co,bo,.012,6);/* la corde passe dans les deux poings (places données par humain.mjs), puis son bout retombe */const q=Math.atan2(bo[0]-x,bo[2]-z),e=1.7/1.72,g=(u,y,v)=>[x+(u*Math.cos(q)+v*Math.sin(q))*e,yP+y*e,z+(v*Math.cos(q)-u*Math.sin(q))*e],A=g(-.002,1.053,.404),B=g(.002,1.233,.369),C=[g(.003,1.27,.362),g(.006,1.315,.372),g(.022,1.325,.40),g(.040,1.28,.432),g(.046,1.15,.445),g(.040,.98,.437),g(.052,.80,.446),g(.060,.62,.44)].map(p=>new T.Vector3(...p));TIRE.push([x,z,q]);l.barre(M.corde(),bo,A,.012,6);l.barre(M.corde(),A,B,.012,6);l.pose(M.corde(),new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(...B),...C]),seg(36,14),.012,6),[],.075,.9)}
@@ -175,7 +175,7 @@ export function capernaum(){
  coque([-19,fl,59,.05,.25,0],{g:15,filet:FI},()=>{for(const[x,o]of[[-.9,{robe:0xb79d74}],[.95,{robe:0xc9b48e,manteau:0x46553a}],[-2.7,{robe:0xa98e68}]])gens(l,'homme-pecheur',x,x<-2?1.0:.2,x<-2?0:.45,x<-2?1.2:0,{...o,va:0,dur:1})});
  coque([-17.6,fl,65.4,-.05,.1,0],{g:19,filet:FI,mat:false},()=>{for(const[x,o]of[[-.7,{robe:0xd8cbb0,manteau:0x6d4a2f}],[1,{robe:0xb79d74}]])gens(l,'homme-pecheur',x,.2,-.45,PI,{...o,va:0,dur:1})});
  {const g4=new T.PlaneGeometry(4.4,5,26,30);g4.rotateX(-PI/2);const p=g4.attributes.position;for(let i=0;i<p.count;i++){const v=p.getZ(i)/2.5;p.setY(i,-.85+2.0*v*v*v*v+.1*Math.sin(p.getX(i)*3+v*4))}g4.computeVertexNormals();l.pose(FI,g4,[-18.3,EAU+.0,62.2,0,.17,0],4.4,5)}
- {/* carte des fonds, pour la rive */const n=512,B=[-76,14,160,80],D=new Uint16Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)D[j*n+i]=T.DataUtils.toHalfFloat(Math.max(0,EAU-h(B[0]+(i+.5)/n*B[2],B[1]+(j+.5)/n*B[3])));const t=new T.DataTexture(D,n,n,T.RedFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;/* eau claire du lac : on voit les galets jusqu'à deux ou trois mètres de fond */nappe(g,{geo:new T.CircleGeometry(7000,96),y:EAU,rect:[-7000,-7000,7000,7000],rides:[7.3,2.3,29,.75],pente:[.05,.035,.05,.022],loin:15,abs:[.62,.25,.24],dif:[.012,.034,.034],danse:.12,fond:{t,b:B},coques:bassins})}
+ {/* carte des fonds, pour la rive */const n=512,B=[-76,14,160,80],D=new Uint16Array(n*n);for(let j=0;j<n;j++)for(let i=0;i<n;i++)D[j*n+i]=T.DataUtils.toHalfFloat(Math.max(0,EAU-h(B[0]+(i+.5)/n*B[2],B[1]+(j+.5)/n*B[3])));const t=new T.DataTexture(D,n,n,T.RedFormat,T.HalfFloatType);t.minFilter=t.magFilter=T.LinearFilter;t.needsUpdate=true;/* eau claire du lac : on voit les galets jusqu'à deux ou trois mètres de fond */nappe(g,{geo:new T.CircleGeometry(7000,96),y:EAU,rect:[-7000,-7000,7000,7000],rides:[7.3,2.3,29,.75],pente:[.05,.035,.05,.022],loin:15,abs:[.62,.25,.24],dif:[.012,.034,.034],danse:.12,/* la lumière ne danse que près de la rive, pas dans les maisons */rive:[-7000,15.5,7000,7000],fond:{t,b:B},coques:bassins})}
  for(const[x,z,s]of[[-9,17,1.2],[33,16.5,1.3],[-33,14,1.3],[17,-46,1.4],[-17,-58,1.4],[14,-60,1.3],[38,-42,1.5],[-42,-46,1.4],[58,-24,1.4],[-46,8,1.3]])olivier(l,x,h(x,z)-.08,z,s*1.15,(Math.abs(x)*7|0)&7,Math.hypot(x,z)>36);
  const bati=(x,z)=>x>-36&&x<57&&z>-41&&z<13.5||Math.abs(x)<12&&z<-24&&z>-56,libre=(x,z)=>!bati(x,z)&&zz(x,z)<21.5;
  garnit(l,h,{g:61,cx:4,cz:10,r0:3,r1:62,p:.75,herbes:2600,buissons:70,pierres:90,branches:14,sec:.4,gros:2,libre});garnit(l,h,{g:62,cx:4,cz:-30,r0:26,r1:75,p:.8,herbes:1300,buissons:60,pierres:160,sec:.4,gros:3,libre});
