@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=004d543b';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=004d543b';
-import{herode}from'./herode.js?v=004d543b';
-import{capernaum}from'./capernaum.js?v=004d543b';
-import{bethesda}from'./bethesda.js?v=004d543b';
-import{navire}from'./navire.js?v=004d543b';
-import*as O from'./objets.js?v=004d543b';
+import{C}from'./outils.js?v=fcc717fc';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=fcc717fc';
+import{herode}from'./herode.js?v=fcc717fc';
+import{capernaum}from'./capernaum.js?v=fcc717fc';
+import{bethesda}from'./bethesda.js?v=fcc717fc';
+import{navire}from'./navire.js?v=fcc717fc';
+import*as O from'./objets.js?v=fcc717fc';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -79,7 +79,7 @@ export const SCENES=[
  sait:'Sous le Saint-Sépulcre se trouve une ancienne carrière avec des tombes juives du Ier siècle. Amos Kloner a compté les pierres rondes : elles deviennent courantes surtout après cette époque.',
  sup:'Les dimensions, la forme de la chambre, la banquette sous un arc plutôt qu\'un simple banc, et le jardin.',
  src:[['Did a Rolling Stone Close Jesus\' Tomb?, Amos Kloner, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/did-a-rolling-stone-close-jesus-tomb/']]},
-{id:'bethesda',pnj:1,besoin:["couche","couche~","homme~","ancien~","femme~","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,portee:82,visite:[-6,61,0],g:'Lieux',n:'La piscine de Béthesda',s:'Jérusalem, vers 30 apr. J.-C.',slug:'betesda',ciel:'jour',fait:bethesda,ouvre:['Enlever les toits','Remettre les toits'],
+{id:'bethesda',pnj:1,besoin:["homme-jesus","couche","couche~","homme~","ancien~","femme~","ancien","homme","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,portee:82,visite:[-6,61,0],g:'Lieux',n:'La piscine de Béthesda',s:'Jérusalem, vers 30 apr. J.-C.',slug:'betesda',ciel:'jour',fait:bethesda,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(64,44,92,0,-2,6),vueO:v(-6,46,78,-6,-3,14),max:420,
  t:'Deux grands bassins au nord du temple, séparés par une digue et entourés de portiques. Jésus y rencontre un homme malade depuis trente-huit ans.',
  d:[['Ensemble des bassins','environ 96 m de long','50 à 67 m de large selon le côté'],['Digue','environ 6 m de large','entre les deux bassins'],['Profondeur','environ 13 m','surtout remplie d\'eau de pluie'],['Portiques','cinq','quatre côtés et la digue']],
