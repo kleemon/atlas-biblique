@@ -1,6 +1,6 @@
 /* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
-import*as T from'../lib/three/three.min.js?v=8433ccbc';
-import{vasque}from'./eau.js?v=8433ccbc';import{detaille,demande,matieresDe}from'./humain.js?v=8433ccbc';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=8433ccbc';
+import*as T from'../lib/three/three.min.js?v=6ee6a388';
+import{vasque}from'./eau.js?v=6ee6a388';import{detaille,demande,matieresDe}from'./humain.js?v=6ee6a388';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=6ee6a388';
 export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
 export const C=.45;const PI=Math.PI;
