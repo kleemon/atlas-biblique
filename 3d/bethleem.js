@@ -1,10 +1,10 @@
 /* La naissance de Jésus : une maison de Bethléem au Ier siècle, la nuit. Une pièce à deux niveaux, l'un pour la famille, l'autre, plus bas, pour les bêtes ; entre les deux, une mangeoire taillée dans un bloc de calcaire. x va vers l'est, z vers le sud. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=0cb2ed24';
-import{interieur,matiere}from'./matieres.js?v=0cb2ed24';
-import{garnit}from'./lieux.js?v=0cb2ed24';
-import*as V from'./vie.js?v=0cb2ed24';
-import*as O from'./objets.js?v=0cb2ed24';
-import{enPierre,pierres,mur,toit,pave,marche,rebord,echelle,ferme,rond}from'./capernaum.js?v=0cb2ed24';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=09e7b26f';
+import{interieur,matiere}from'./matieres.js?v=09e7b26f';
+import{garnit}from'./lieux.js?v=09e7b26f';
+import*as V from'./vie.js?v=09e7b26f';
+import*as O from'./objets.js?v=09e7b26f';
+import{enPierre,pierres,mur,toit,pave,marche,rebord,echelle,ferme,rond}from'./capernaum.js?v=09e7b26f';
 const PI=Math.PI,MA='creche',gens=personne;
 /* calcaire des collines de Judée */
 const CALCAIRE={v:()=>matiere('calcaire',{pale:1,bas:1.3,c:0xddd0b6,v:.25,n:1.4,r:.95}),t:()=>matiere('calcaireT',{pale:1,bas:1.7,c:0xd6c8ac,vc:1,n:1,v:.25,r:.93}),c:()=>matiere('calcaireC',{t:'rude',m:2.2,c:0xa99878,v:.4,vc:1}),m:()=>matiere('calcaireM',{t:'blocs',m:2.2,c:0xc4b598,vc:1,n:1.6,v:.5})};
