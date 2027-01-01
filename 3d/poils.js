@@ -1,6 +1,6 @@
 /* Cheveux, barbes et cils des personnages vus de près. Un ruban compte 13 points qui se ressemblent beaucoup : écrits un par un, ils pesaient 140 Mo par personne.
    Ici chaque poil tient en 7 cases (112 octets) d'une table gardée par la carte graphique, partagée par tout le monde ; le ruban se construit au moment du dessin. */
-import*as T from'../lib/three/three.min.js?v=c10b179a';
+import*as T from'../lib/three/three.min.js?v=0c8028fa';
 /* points et indices par ruban ; poils par rangée de la table ; nombres par poil */
 export const K=13,TI=33,PAR=585,NB=28;const LARGE=PAR*7;
 const neuve=(h,d=null)=>{const t=new T.DataTexture(d,LARGE,h,T.RGBAIntegerFormat,T.UnsignedIntType);t.internalFormat='RGBA32UI';t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false;/* sans contenu : place réservée seulement */if(!d)t.source.dataReady=false;t.needsUpdate=true;return t};

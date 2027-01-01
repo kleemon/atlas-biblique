@@ -1,12 +1,12 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=c10b179a';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=c10b179a';
-import{herode}from'./herode.js?v=c10b179a';
-import{capernaum}from'./capernaum.js?v=c10b179a';
-import{creche}from'./bethleem.js?v=c10b179a';
-import{bethesda}from'./bethesda.js?v=c10b179a';
-import{navire}from'./navire.js?v=c10b179a';
-import*as O from'./objets.js?v=c10b179a';
+import{C}from'./outils.js?v=0c8028fa';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=0c8028fa';
+import{herode}from'./herode.js?v=0c8028fa';
+import{capernaum}from'./capernaum.js?v=0c8028fa';
+import{creche}from'./bethleem.js?v=0c8028fa';
+import{bethesda}from'./bethesda.js?v=0c8028fa';
+import{navire}from'./navire.js?v=0c8028fa';
+import*as O from'./objets.js?v=0c8028fa';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -41,7 +41,7 @@ export const SCENES=[
  sait:'Aucun reste de ce temple n\'a été identifié. Son plan allongé ressemble à ceux d\'Aïn Dara et de Tell Tayinat, deux temples du nord de la Syrie et du sud de la Turquie. Les spécialistes ne sont pas d\'accord sur le plus proche des deux.',
  sup:'Les portes et le voile sont ouverts pour la visite. L\'épaisseur des murs, le socle de six coudées (repris d\'Ézéchiel 41.8), le toit plat, les créneaux, la forme des chérubins, les dimensions de la cour et la place des colonnes devant le portique plutôt que dedans.',
  src:[['The New \'Ain Dara Temple: Closest Solomonic Parallel, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/the-new-ain-dara-temple-closest-solomonic-parallel/'],['Solomon\'s Temple in Context, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/solomons-temple-in-context/'],T1]},
-{id:'temple-d-herode',pnj:1,/* portiques profonds : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","grand-pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton","colombe"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
+{id:'temple-d-herode',pnj:1,/* portiques profonds : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,vaste:1,portee:300,pres:70,besoin:["ancien","homme","pretre","grand-pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton","colombe"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
  t:'C\'est le temple que Jésus et les apôtres ont connu. Hérode a fait reconstruire le sanctuaire à partir de 20 ou 19 avant J.-C. et a presque doublé l\'esplanade. On y entre par les portiques, puis on monte de cour en cour jusqu\'au sanctuaire.',
  d:[['Esplanade','environ 485 × 280 à 315 m','relevés de l\'enceinte'],['Cour des femmes','135 × 135 coudées','60,75 m de côté'],['Cour intérieure','187 × 135 coudées','84 × 61 m'],['Façade du sanctuaire','100 × 100 coudées','45 × 45 m'],['Grande salle','40 × 20 × 40 coudées','18 × 9 × 18 m'],['Lieu très saint','20 × 20 coudées','9 × 9 m'],['Autel','32 × 32 × 10 coudées','14,4 × 14,4 × 4,5 m']],
  pts:[{n:'Le portique de Salomon',pied:[142,-6],p:v(150,6,0),vue:v(104,9,30,150,5,-6),r:[42,9,21,22],t:'Le portique de l\'est, à double rangée de colonnes. Jésus y marche en hiver, et les premiers chrétiens s\'y réunissent (Actes 3.11 et 5.12).'},

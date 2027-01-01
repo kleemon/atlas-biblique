@@ -1,6 +1,6 @@
 /* Outils du mode 3D : tirages reproductibles, assemblage de formes, maçonnerie, étoffes, végétation. Unités : mètres. */
-import*as T from'../lib/three/three.min.js?v=c10b179a';
-import{vasque}from'./eau.js?v=c10b179a';import{detaille,demande,matieresDe}from'./humain.js?v=c10b179a';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=c10b179a';
+import*as T from'../lib/three/three.min.js?v=0c8028fa';
+import{vasque}from'./eau.js?v=0c8028fa';import{detaille,demande,matieresDe}from'./humain.js?v=0c8028fa';import{M,Q,seg,MAILLES,TEMPS}from'./matieres.js?v=0c8028fa';
 export{T,M,Q,seg,TEMPS};
 /* coudée courante, arrondie : environ 44,5 cm d'après le tunnel de Siloé */
 export const C=.45;const PI=Math.PI;
@@ -99,7 +99,8 @@ function volute(x,y,z,r,h){const N=Q.id==='leger'?18:46,g=new T.PlaneGeometry(1,
  #include <colorspace_fragment>
  }`}),o=new T.InstancedMesh(g,m,N),I=new T.Matrix4;for(let i=0;i<N;i++)o.setMatrixAt(i,I);o.frustumCulled=false;o.isLine=true;o.renderOrder=6;o.userData.feu=true;return o}
 /* terrain en maille serrée au centre : h(x,z) hauteur ; f(x,y,z,pente) -> [clarté, part de la 2e matière, part de roche] */
-export function terrain(m,cote,n,h,serre,f,cx=0,cz=0){n=Math.round(n);const g=new T.PlaneGeometry(2,2,n,n);g.rotateX(-PI/2);const p=g.attributes.position,k=typeof serre==='function'?serre:a=>Math.sign(a)*Math.abs(a)**serre*cote/2,w=new Float32Array(p.count*3);for(let i=0;i<p.count;i++){const x=cx+k(p.getX(i)),z=cz+k(p.getZ(i));p.setXYZ(i,x,h(x,z),z)}g.computeVertexNormals();const N=g.attributes.normal;for(let i=0;i<p.count;i++)w.set(f(p.getX(i),p.getY(i),p.getZ(i),1-N.getY(i)),i*3);g.setAttribute('mel',new T.BufferAttribute(w,3));const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=Q.lod<2;return o}
+/* cale : pour x puis pour z, paires de lignes que la grille doit suivre exactement (dehors, dedans) */
+export function terrain(m,cote,n,h,serre,f,cx=0,cz=0,cale=null){n=Math.round(n);const g=new T.PlaneGeometry(2,2,n,n);g.rotateX(-PI/2);const p=g.attributes.position,k=typeof serre==='function'?serre:a=>Math.sign(a)*Math.abs(a)**serre*cote/2,w=new Float32Array(p.count*3),pli=[],ax=[cx,cz].map((c0,a)=>{const A=[...Array(n+1)].map((_,i)=>c0+k(i/n*2-1));for(const[d,e]of cale?.[a]||[]){const pr=v=>A.reduce((b,t,j)=>Math.abs(t-v)<Math.abs(A[b]-v)?j:b,0),i=pr(d);let j=pr(e);if(j===i)j+=Math.sign(e-d);A[i]=d;A[j]=e;pli.push([a,i,i-Math.sign(e-d)])}return A});for(let i=0;i<p.count;i++){const x=ax[0][i%(n+1)],z=ax[1][i/(n+1)|0];p.setXYZ(i,x,h(x,z),z)}g.computeVertexNormals();const N=g.attributes.normal;/* au pied du mur, le sol reste éclairé à plat : la pente cachée dessous ne compte pas */for(const[a,i,v]of pli)for(let q=0;q<=n;q++){const o=a?i*(n+1)+q:q*(n+1)+i,u=a?v*(n+1)+q:q*(n+1)+v;N.setXYZ(o,N.getX(u),N.getY(u),N.getZ(u))}for(let i=0;i<p.count;i++)w.set(f(p.getX(i),p.getY(i),p.getZ(i),1-N.getY(i)),i*3);g.setAttribute('mel',new T.BufferAttribute(w,3));const o=new T.Mesh(g,m);o.receiveShadow=true;o.castShadow=Q.lod<2;return o}
 /* ---------- personnages ---------- */
 const co=h=>{const c=new T.Color(h);return[c.r,c.g,c.b]};
 /* teintes relevées sur la planche de l'homme, assombries pour des gens qui vivent dehors */const PEAU=[0x946a53,0x805942,0xa3775e,0x6e4a39];

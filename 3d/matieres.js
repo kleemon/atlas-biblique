@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=c10b179a';
-import{MOY,TAILLES}from'./t/moyennes.js?v=c10b179a';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=c10b179a';
-import{humain}from'./humainGL.js?v=c10b179a';
-import{UE,SOUS}from'./eau.js?v=c10b179a';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=c10b179a';
+import*as T from'../lib/three/three.min.js?v=0c8028fa';
+import{MOY,TAILLES}from'./t/moyennes.js?v=0c8028fa';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=0c8028fa';
+import{humain}from'./humainGL.js?v=0c8028fa';
+import{UE,SOUS}from'./eau.js?v=0c8028fa';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=0c8028fa';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -139,7 +139,7 @@ export const M={
  /* pierres */
  pierre:()=>mat('pierre',{u:'p',t:'pierre',m:2.6,c:0xd8c4a0,vc:1,v:.3}),pierreI:()=>mat('pierreI',{u:'p',t:'pierre',m:2.6,c:0xc9b48f,v:.3}),rude:()=>mat('rude',{t:'rude',m:2.2,c:0xc8b48e,vc:1,v:.4,n:1.4}),blocs:()=>mat('blocs',{u:'p',t:'blocs',m:3.2,c:0xd6c6a6,v:.3}),
  dalle:()=>mat('dalle',{u:'p',t:'pierre',m:3.4,c:0xc4b492,vc:1,v:.45,n:.8}),paves:()=>mat('paves',{u:'p',t:'dalles',m:4.2,c:0xb3a282,v:.5}),enduit:()=>mat('enduit',{u:'p',t:'pierre',m:4,c:0xe2d6bc,n:.5,v:.2}),
- marbre:()=>mat('marbre',{u:'v',t:'pierre',nu:1,sr:1,m:3,c:0xe6dfd0,n:.12,r:.42,vc:1,v:.18}),blanc:()=>mat('blanc',{u:'p',t:'pierre',m:2.8,c:0xe3d8c0,vc:1,v:.22,n:.8}),grands:()=>mat('grands',{u:'p',t:'blocs',m:8.4,c:0xdccdae,v:.35}),chaux:()=>mat('chaux',{u:'p',t:'rude',nu:1,sr:1,m:2.2,c:0xe4dccb,n:1.2,r:.95,vc:1,v:.3}),esplanade:()=>mat('esplanade',{u:'p',t:'dalles',m:5.4,c:0xcabc9f,vc:1,v:.45}),tuile:()=>mat('tuile',{t:'pierre',nu:1,m:1.4,c:0xa45a3c,n:.6,vc:1,v:.5}),
+ marbre:()=>mat('marbre',{u:'v',t:'pierre',nu:1,sr:1,m:3,c:0xe6dfd0,n:.12,r:.42,vc:1,v:.18}),blanc:()=>mat('blanc',{u:'p',t:'pierre',m:2.8,c:0xe3d8c0,vc:1,v:.22,n:.8}),/* gros murs : leurs deux faces portent l'ombre, sinon un filet de soleil passe à leur pied */grands:()=>mat('grands',{u:'p',t:'blocs',m:8.4,c:0xdccdae,v:.35},{shadowSide:2}),chaux:()=>mat('chaux',{u:'p',t:'rude',nu:1,sr:1,m:2.2,c:0xe4dccb,n:1.2,r:.95,vc:1,v:.3}),esplanade:()=>mat('esplanade',{u:'p',t:'dalles',m:5.4,c:0xcabc9f,vc:1,v:.45}),tuile:()=>mat('tuile',{t:'pierre',nu:1,m:1.4,c:0xa45a3c,n:.6,vc:1,v:.5}),
  roche:()=>mat('roche',{t:'roc',m:3.4,c:0xc2ac88,v:.45,n:1.3,vc:1}),rocheI:()=>mat('rocheI',{t:'rude',m:1.7,c:0xc9bb9e,v:.45,n:1.5,vc:1}),rocher:()=>mat('rocher',{t:'rocher',m:1,c:0xa68f6c,v:.3}),falaise:()=>mat('falaise',{t:'falaise',m:1,c:0xb09a78,v:.35}),
  basalte:()=>mat('basalte',{bas:1.3,c:0x625d57,v:.25,n:1.5,r:.93}),basalteC:()=>mat('basalteC',{t:'rude',m:2.2,c:0x5a4e40,v:.4,vc:1}),basalteM:()=>mat('basalteM',{t:'blocs',m:2.2,c:0x4d4945,vc:1,n:1.6,v:.5}),basalteT:()=>mat('basalteT',{bas:1.7,c:0x5e5954,vc:1,n:1.1,v:.3,r:.9}),perche:()=>mat('perche',{t:'debout',m:1.3,c:0x8a7050,vc:1}),toileV:()=>mat('toileV',{t:'toile',m:.9,c:0xc9b896,d:1}),tissage:()=>mat('tissage',{t:'toile',m:.35,c:0x8c4636,n:1.5}),torchis:()=>mat('torchis',{t:'sol',m:1.3,c:0xa58d6c,vc:1,v:.6,n:.6}),boue:()=>mat('boue',{t:'sol',m:2.4,c:0xa08a6b,vc:1,v:.5}),
  /* bois */

@@ -1,9 +1,9 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=c10b179a';
-import*as V from'./vie.js?v=c10b179a';
-import{interieur}from'./matieres.js?v=c10b179a';
-import*as O from'./objets.js?v=c10b179a';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=0c8028fa';
+import*as V from'./vie.js?v=0c8028fa';
+import{interieur}from'./matieres.js?v=0c8028fa';
+import*as O from'./objets.js?v=0c8028fa';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -102,8 +102,8 @@ export function herode(){OR=()=>M.orF();
  for(const[L,x,z,ry]of[[Lx,cx,Z1,0],[Lx,cx,-Z1,PI],[2*Z1,X1,0,PI/2],[2*Z1,X0,0,-PI/2]])marches(l,L,12,C/2,C/2,[x,0,z,0,ry,0]);
  for(const a of[-1,1])for(const b of[-1,1])for(let j=1;j<=12;j++){const q=(13-j)*C/2;l.boite(M.dalle(),q,C/2-.004,q,(a<0?X0:X1)+a*q/2,(j-1)*C/2,b*(Z1+q/2),0,false,.012,1);l.obstacle(q,j*C/2,q,(a<0?X0:X1)+a*q/2,0,b*(Z1+q/2))}
  /* ---- balustrade à treize ouvertures ---- */
- const GX=[-84*C,-40*C,14*C,56*C],FX=151*C,bx0=X0-7.5,bx1=X1+7.5,bz=Z1+7.5,B=[],PQ=[];const bal=(xa,za,xb,zb,ry,ou)=>{const L=Math.hypot(xb-xa,zb-za),n=Math.round(L/2.6),p=L/n;for(let i=0;i<n;i++){const t=(i+.5)/n,x=mele(xa,xb,t),z=mele(za,zb,t),c=Math.abs(xb-xa)>1?x:z,v=ou.find(o=>Math.abs(o-c)<2.7);if(v!=null)continue;B.push([x,0,z,0,ry,0]);if(ou.some(o=>Math.abs(o-c)<2.7+p))PQ.push([x,z,ry])}};
- bal(bx0,bz,bx1,bz,0,[...GX,FX]);bal(bx0,-bz,bx1,-bz,PI,[...GX,FX]);bal(bx1,-bz,bx1,bz,PI/2,[0]);bal(bx0,-bz,bx0,bz,-PI/2,[-14,14]);etages(l,B,(q,f)=>balustrade(q,2.62,f),34,14);
+ const GX=[-84*C,-40*C,14*C,56*C],FX=151*C,bx0=X0-7.5,bx1=X1+7.5,bz=Z1+7.5,B=[],PQ=[],FI=[];const bal=(xa,za,xb,zb,ry,ou)=>{const L=Math.hypot(xb-xa,zb-za),n=Math.round(L/2.6),p=L/n;for(let i=0;i<n;i++){const t=(i+.5)/n,x=mele(xa,xb,t),z=mele(za,zb,t),c=Math.abs(xb-xa)>1?x:z,v=ou.find(o=>Math.abs(o-c)<2.7);if(v!=null)continue;B.push([x,0,z,0,ry,0]);/* à gauche d'une ouverture, le panneau se termine aussi par un poteau */{const u=c+p*(Math.abs(xb-xa)>1?Math.cos(ry):-Math.sin(ry));if(ou.some(o=>Math.abs(o-u)<2.7))FI.push([x,0,z,0,ry,0])}if(ou.some(o=>Math.abs(o-c)<2.7+p))PQ.push([x,z,ry])}};
+ bal(bx0,bz,bx1,bz,0,[...GX,FX]);bal(bx0,-bz,bx1,-bz,PI,[...GX,FX]);bal(bx1,-bz,bx1,bz,PI/2,[0]);bal(bx0,-bz,bx0,bz,-PI/2,[-14,14]);etages(l,B,(q,f)=>balustrade(q,2.62,f),34,14);l.repete(FI,q=>q.boite(ma,.34,3*C+.12,.44,1.31,0,0,0,true,.03,1.04));
  PL=plaque();l.repete(PQ.map(([x,z,ry])=>[x,0,z,0,ry,0]),q=>{q.boite(ma,1.0,2.05,.3,0,0,.36,0,true,.03,1.02);q.boite(ma,1.14,.16,.42,0,2.05,.36,0,false,.03,1.04);q.pose(PL,new T.PlaneGeometry(.86,.58),[0,1.5,.515]);q.obstacle(1,2,.3,0,0,.36)});
  /* ---- murs et portes des cours ---- */
  const TI=YI+25*C,TF=YF+25*C,mur=(xa,xb,s,top,gs)=>{let x=xa;const seg2=(a,b)=>{if(b-a<.05)return;l.dans([(a+b)/2,0,s*70*C,0,s>0?0:PI,0],()=>{const L=b-a;l.appareil(P,-L/2,YF,L,top-YF,5*C,0,[],{h:.9,l:2.2});l.obstacle(L,top-YF,5*C,0,YF,0);for(const f of[0,PI])l.dans([0,0,0,0,f,0],()=>corniche(l,ma,L,top,5*C/2-.1,.9,fin));l.boite(P,L,.9,5*C-.4,0,top+.6,0,0,false,.04,1);const n=Math.round(L/4.5);for(let i=0;i<=n;i++)l.boite(P,1,top-YF,.28,-L/2+i*L/n+(i?i===n?-.5:0:.5),YF,5*C/2+.1,0,true,.03,1.05)})};for(const q of gs){seg2(x,q-6.75);x=q+6.75}seg2(x,xb)};
@@ -118,7 +118,7 @@ export function herode(){OR=()=>M.orF();
  l.dallage(M.dalle(),81*C,-67.5*C,135*C,135*C,YF,1.7,5);const c40=40*C,xm=148.5*C;
  {const T1=[],coin=[];for(const a of[-1,1])for(const b of[-1,1]){const X=xm+a*(67.5*C-c40/2),Z=b*(67.5*C-c40/2);/* chambre d'angle à ciel ouvert */l.dans([X-a*(c40/2-.4),0,Z,0,PI/2,0],()=>{const L=c40;l.appareil(P,-L/2,YF,L,8.6,.8,0,[[L/2-.8,0,1.6,2.9]],{h:.6,l:1.4});for(const s of[-1,1])l.obstacle(L/2-.8,8.6,.8,s*(L/4+.4),YF,0);l.obstacle(1.6,5,.8,0,YF+2.9,0);l.boite(ma,L+.2,.3,1.1,0,YF+8.6,0,0,false,.03,1)});l.dans([X,0,Z-b*(c40/2-.4)],()=>{l.appareil(P,-c40/2,YF,c40,8.6,.8,0,[],{h:.6,l:1.4});l.obstacle(c40,8.6,.8,0,YF,0);l.boite(ma,c40+.18,.3,1.1,0,YF+8.588,0,0,false,.03,1)});
    for(let i=0;i<4;i++){T1.push([X-a*c40/2,YF,Z+(i-1.5)*c40/4,0,a>0?-PI/2:PI/2,0]);T1.push([X+(i-1.5)*c40/4,YF,Z-b*c40/2,0,b>0?PI:0,0])}coin.push([X-a*c40/2,YF,Z-b*c40/2,0,0,0,-a,1,-b])}
-  etages(l,T1,(q,f)=>tribune(q,c40/4,f),40,8);for(const c of coin)l.dans([c[0]+c[6]*1.6,YF,c[2]+c[8]*1.6],()=>{l.boite(ce,3.2,.16,3.2,0,5.0,0,0,false,.01,.95);l.boite(ce,3.7,.14,3.7,c[6]*.1,8.26,c[8]*.1,0,false,.02,.9);l.dans([c[6]*1.2,0,c[8]*1.2],()=>fut(l,ma,.32,4.6,fin));l.boite(ce,.16,3.1,.16,c[6]*1.4,5.16,c[8]*1.4,0,true,.02,1);for(const y of[5.24,6.26]){l.boite(ce,3.2,.1,.12,0,y,c[8]*1.4,0,false,.01,1);l.boite(ce,.12,.1,3.2,c[6]*1.4,y,0,0,false,.01,1)}})}
+  etages(l,T1,(q,f)=>tribune(q,c40/4,f),40,8);for(const c of coin)l.dans([c[0]+c[6]*1.6,YF,c[2]+c[8]*1.6],()=>{l.boite(ce,3.2,.16,3.2,0,5.0,0,0,false,.01,.95);l.boite(ce,3.7,.14,3.7,c[6]*.1,8.26,c[8]*.1,0,false,.02,.9);l.dans([c[6]*1.2,0,c[8]*1.2],()=>fut(l,ma,.32,4.6,fin));/* poutres d'angle : elles prolongent celles des tribunes jusqu'à la colonne */l.boite(ce,3.02,.4,.4,-c[6]*.09,4.6,c[8]*1.2,0,false,.03,1);l.boite(ce,.4,.4,2.6,c[6]*1.2,4.6,-c[8]*.3,0,false,.03,1);for(const u of[-1.1,-.45,.2])l.boite(ce,.14,.24,2.9,c[6]*(u+.1),4.78,-c[8]*.02,0,false,.02,.9);l.boite(ce,.16,3.1,.16,c[6]*1.4,5.16,c[8]*1.4,0,true,.02,1);for(const y of[5.24,6.26]){l.boite(ce,3.2,.1,.12,0,y,c[8]*1.4,0,false,.01,1);l.boite(ce,.12,.1,3.2,c[6]*1.4,y,0,0,false,.01,1)}})}
  /* ce que contiennent les chambres : bois, chaudrons, jarres d'huile, bassin */
  l.dans([xm+22,YF,-22],()=>{for(let i=0;i<4;i++)l.dans([-5+i*3.2,0,-3+(i%2)*5,0,.2*i,0],()=>O.bois(l,2.4,0,5,.13))});for(let i=0;i<22;i++)O.jarre(l,xm-26+(i%8)*1.1,YF,15+Math.floor(i/8)*1.2,.9+.2*(i%3),i);for(let i=0;i<3;i++)l.dans([xm+17+i*4,YF,24],()=>{l.tour(M.bronze(),[[.0,.35],[.5,.4],[.72,.7],[.7,1.0],[.78,1.06],[.72,1.08],[.6,.7],[0,.5]],0,0,0,28);for(let q=0;q<3;q++)l.barre(M.vieux(),[cs(q*2.1)*.1,.16,sn(q*2.1)*.1],[cs(q*2.1)*.9,.12,sn(q*2.1)*.9],.09,7);l.flamme(0,.05,0,.7,1);l.pilier(.8,1,0,0,0)});l.dans([xm-22,YF,-22],()=>{/* bassin à margelle : un fond, quatre murets */l.boite(ma,4.7,.1,4.7,0,-.04,0,0,false,.01,.9);for(const s of[-1,1]){l.boite(ma,5,.56,.4,0,0,s*2.3,0,false,.05,1);l.boite(ma,.4,.56,4.2,s*2.3,0,0,0,false,.05,.97)}l.eau([4.2,4.2],0,.43,0,{vent:1.2});l.obstacle(5,.6,5)});
  /* quatre grands chandeliers de la fête des Tentes, avec leur échelle */
