@@ -1,6 +1,6 @@
 /* Poissons du lac de Galilée : la tilapia, haute et plate, et le barbeau, long et rond. Mètres ; x vers la tête, y vers le dos, z l'épaisseur. */
-import{T,Q}from'./outils.js?v=a1c00125';
-import{matiere,MAILLES}from'./matieres.js?v=a1c00125';
+import{T,Q}from'./outils.js?v=91bbe8ba';
+import{matiere,MAILLES}from'./matieres.js?v=91bbe8ba';
 /* profils de la bouche (0) à la naissance de la queue (1) : [place, dos, ventre, demi-épaisseur] */
 const ESPECES={
  'poisson-tilapia':{L:.205,P:[[0,.002,-.003,.003],[.04,.015,-.012,.009],[.12,.035,-.025,.016],[.25,.056,-.040,.021],[.38,.062,-.046,.0205],[.55,.055,-.041,.017],[.75,.034,-.025,.010],[.9,.019,-.016,.0055],[1,.017,-.015,.0035]],

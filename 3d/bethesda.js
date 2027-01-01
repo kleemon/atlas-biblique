@@ -1,11 +1,11 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{nappe}from'./eau.js?v=a1c00125';
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=a1c00125';
-import{garnit}from'./lieux.js?v=a1c00125';
-import{marches,etages,corniche}from'./herode.js?v=a1c00125';
-import{rond}from'./capernaum.js?v=a1c00125';
-import*as V from'./vie.js?v=a1c00125';
+import{nappe}from'./eau.js?v=91bbe8ba';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=91bbe8ba';
+import{garnit}from'./lieux.js?v=91bbe8ba';
+import{marches,etages,corniche}from'./herode.js?v=91bbe8ba';
+import{rond}from'./capernaum.js?v=91bbe8ba';
+import*as V from'./vie.js?v=91bbe8ba';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
