@@ -13,7 +13,8 @@ Le site est fait de fichiers statiques : ni serveur particulier, ni base de donn
 - **Lieux, étendue des régions, références croisées** : OpenBible.info, CC BY 4.0.
 - **Pays actuels, côtes et fleuves** : Natural Earth, domaine public.
 - **Relief** : Mapzen Terrain Tiles (SRTM, GMTED2010, ETOPO1).
-- **Chemins supposés** (`data/chemins-2.json`, `img/cf.png`, `img/cg.png`) : calculés pour cet atlas par `chemins.js`, d'après le relief et les routes antiques de l'Ancient World Mapping Center (AWMC, d'après le Barrington Atlas). Ces trois fichiers sont une base dérivée, sous licence ODbL 1.0.
+- **Rivières et lacs aux zooms 10 à 12** (`img/f/`) : © contributeurs OpenStreetMap, ODbL, d'après Overture Maps. Images dessinées par un programme propre à l'atlas à partir du relief à 30 m environ.
+- **Chemins supposés** (`data/chemins-3.json`, `img/cf.png`, `img/cg.png`) : calculés pour cet atlas par `chemins.js`, d'après le relief et les routes antiques de l'Ancient World Mapping Center (AWMC, d'après le Barrington Atlas). Ces trois fichiers sont une base dérivée, sous licence ODbL 1.0.
 - **Images satellite** : contient des données Copernicus Sentinel-2 modifiées.
 - **Photos** : Wikimedia Commons. L'auteur et la licence sont indiqués sous chaque photo, y compris celles des objets archéologiques. La plupart des images ont été recadrées.
 - **Lettre de Lakis** (`img/o-lettres.webp`, `img/o5.webp`) : © The Trustees of the British Museum, CC BY-NC-SA 4.0. Pas d'usage commercial.
