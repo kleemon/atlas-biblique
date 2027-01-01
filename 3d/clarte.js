@@ -1,5 +1,5 @@
 /* Lumière indirecte calculée à l'avance : pour chaque lieu, une ou plusieurs grilles de points où l'on a mesuré la lumière qui arrive de tous les côtés (ciel, soleil renvoyé par les murs, lampes). Mesure : 3d/fabrique/clarte.js. Lecture : le programme des matières, ci-dessous. */
-import*as T from'../lib/three/three.min.js?v=a3f5ca5a';
+import*as T from'../lib/three/three.min.js?v=41ac6045';
 /* a, b : coins de la boîte ; n : nombre de points ; m : largeur du fondu au bord ; dans : boîte d'un intérieur, éteinte quand on enlève le toit ; 1 : salle d'or, 2 : autre */
 export const GRILLES={
  'temple-de-salomon':[{a:[-34,-3,-36],b:[66,20,36],n:[60,15,42],m:4},{a:[-14.1,2.4,-5.1],b:[14.7,17,5.1],n:[32,16,12],m:.5,dans:1}],

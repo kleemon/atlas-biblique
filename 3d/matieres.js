@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=a3f5ca5a';
-import{MOY,TAILLES}from'./t/moyennes.js?v=a3f5ca5a';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=a3f5ca5a';
-import{humain}from'./humainGL.js?v=a3f5ca5a';
-import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=a3f5ca5a';
+import*as T from'../lib/three/three.min.js?v=41ac6045';
+import{MOY,TAILLES}from'./t/moyennes.js?v=41ac6045';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=41ac6045';
+import{humain}from'./humainGL.js?v=41ac6045';
+import{UE,SOUS}from'./eau.js?v=41ac6045';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=41ac6045';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -24,11 +24,11 @@ export function oublie(){for(const x of FAITES.values())x.dispose?.();FAITES.cle
 /* tout ce qui est créé pendant f appartient à un intérieur : ces matières recevront les reflets pris sur place */
 export function interieur(nom,f){const s=suf;suf='@'+nom;try{f()}finally{suf=s}}
 export const deInterieur=nom=>[...FAITES.entries()].filter(([k,m])=>k.endsWith('@'+nom)&&m.isMaterial).map(e=>e[1]);
-const BRUIT=`float hz(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+export const BRUIT=`float hz(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float bz(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hz(i),hz(i+vec3(1,0,0)),f.x),mix(hz(i+vec3(0,1,0)),hz(i+vec3(1,1,0)),f.x),f.y),mix(mix(hz(i+vec3(0,0,1)),hz(i+vec3(1,0,1)),f.x),mix(hz(i+vec3(0,1,1)),hz(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 const NO=32,UN={uNo:{value:null}};function grain(){if(UN.uNo.value)return;const D=new Uint16Array(NO**3);let s=7;for(let i=0;i<D.length;i++){s=Math.imul(s^s>>>15,s|1);s^=s+Math.imul(s^s>>>7,s|61);s=s+0x6D2B79F5|0;D[i]=T.DataUtils.toHalfFloat(((s^s>>>14)>>>0)/4294967296)}const t=new T.Data3DTexture(D,NO,NO,NO);t.type=T.HalfFloatType;t.format=T.RedFormat;t.minFilter=t.magFilter=T.LinearFilter;t.wrapS=t.wrapT=t.wrapR=T.RepeatWrapping;t.unpackAlignment=2;t.needsUpdate=true;UN.uNo.value=t}
 /* o : v variation à grande échelle, jour lumière qui traverse l'étoffe, vent, terrain [matière, matière], eau */
-function patche(m,o){m.userData.sonde={value:0};if(o.carte){m.userData.carte={value:null};m.userData.carteB={value:new T.Vector4}}if(o.fond){m.transparent=true;m.userData.fond={value:null};m.userData.fondB={value:new T.Vector4}}/* images du terrain demandées tout de suite, pour qu'on les attende avec les autres */if(o.hum==='peau')image('peau-micro','n');for(const x of o.terrain||[]){image(x.t,'a',1);image(x.t,'n')}m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uZA:ZA,uZB:ZB,uT:TEMPS,uS:m.userData.sonde},CL);
+function patche(m,o){m.userData.sonde={value:0};if(o.carte){m.userData.carte={value:null};m.userData.carteB={value:new T.Vector4}}if(o.fond){m.transparent=true;m.userData.fond={value:null};m.userData.fondB={value:new T.Vector4}}/* images du terrain demandées tout de suite, pour qu'on les attende avec les autres */if(o.hum==='peau')image('peau-micro','n');for(const x of o.terrain||[]){image(x.t,'a',1);image(x.t,'n')}m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uZA:ZA,uZB:ZB,uT:TEMPS,uS:m.userData.sonde},CL,UE);
  s.vertexShader='varying vec3 vMo;uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vent?`{vec4 q=modelMatrix*${'vec4(transformed,1.)'};\n#ifdef USE_INSTANCING\nq=modelMatrix*instanceMatrix*vec4(transformed,1.);\n#endif\nfloat h=clamp(transformed.y,0.,1.5);transformed.x+=${o.vent.toFixed(3)}*h*sin(uT*1.4+q.x*.8+q.z*.5);transformed.z+=${(o.vent*.7).toFixed(3)}*h*sin(uT*1.1+q.z*.9);}`:'')).replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvMo=(modelMatrix*q).xyz;}');
  if(o.pnj)s.vertexShader=(o.peau?PNJ_GLSL.decl.replace('gJa=0.','gJa=1.'):PNJ_GLSL.decl)+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+PNJ_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\n'+PNJ_GLSL.corps);if(o.pnj)s.vertexShader=s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','').replace(/^/,'varying vec3 vMo;uniform float uT;\n');
  if(o.bete)s.vertexShader='varying vec4 vB;\n'+s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','varying vec3 vMo;uniform float uT;\n'+BETE_GLSL.decl).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+BETE_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\nvB=vec4(position,bete.y);'+BETE_GLSL.corps);
@@ -90,7 +90,8 @@ float al=1.-exp(-de*1.5/max(c,.25));al=mix(al,1.,F);diffuseColor.rgb=mix(diffuse
 {float nl=dot(normal,directionalLights[0].direction);float jo=clamp(dot(reflectedLight.directDiffuse,vec3(1.)),0.,1.);reflectedLight.directDiffuse+=diffuseColor.rgb*directionalLights[0].color*vec3(.085,.022,.012)*smoothstep(-.25,.15,nl)*(1.-smoothstep(.15,.75,nl))*min(1.,jo*6.);/* rien à l'ombre portée : le visage y luisait en rouge */reflectedLight.indirectDiffuse*=vec3(1.02,.99,.98);}
 #endif
 `:'')+'#include <aomap_fragment>\n{float k=mix(mix(zoneK(),1.,uS),1.,wL);reflectedLight.indirectDiffuse*=k;reflectedLight.indirectSpecular*=k;}');
- if(o.hum==='peau')s.uniforms.uMi={value:image('peau-micro','n')};if(o.hum)f=humain(o,s,f,T.ShaderChunk);s.fragmentShader=pre+f};m.customProgramCacheKey=()=>JSON.stringify(o)+(Q.t>0);return m}
+ if(o.hum==='peau')s.uniforms.uMi={value:image('peau-micro','n')};if(o.hum)f=humain(o,s,f,T.ShaderChunk);
+ /* eau : ce qui est dessous perd sa couleur, ce qui est au bord est mouillé (eau.js) */f=f.replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n'+SOUS.pre).replace('#include <color_fragment>','#include <color_fragment>\n'+SOUS.mouille).replace('vec3 totalDiffuse =',SOUS.lum(Q.fx>0)+'\nvec3 totalDiffuse =').replace('#include <opaque_fragment>',SOUS.fin+'\n#include <opaque_fragment>');s.fragmentShader=pre+f};m.customProgramCacheKey=()=>JSON.stringify(o)+(Q.t>0)+Q.fx;return m}
 /* basalte : photographie plaquée selon les trois axes, décalée d'une pierre à l'autre ; bulles, lichen, poussière et boue du pied des murs */
 function pierreVive(o,s,f,pre){const m=MOY.roc,fin=Q.t>0;if(fin){grain();Object.assign(s.uniforms,UN)}Object.assign(s.uniforms,{bA:{value:image('roc','a',1)},bN:{value:image('roc','n')}});
  s.vertexShader='varying vec3 vOf;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
