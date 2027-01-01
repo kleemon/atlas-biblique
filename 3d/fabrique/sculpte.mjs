@@ -56,8 +56,9 @@ const TMURE=[...PAUPIERE(.0025,1.1),...AILES,...LEVRES,
  /* pattes d'oie */S([[.0480,1.6050],[.0570,1.6035]],-.45,.9),S([[.0480,1.6015],[.0560,1.5985]],-.3,.9),S([[.0490,1.6085],[.0575,1.6090]],-.25,.9),
  /* plis du sourire, puis second pli de la joue */S([[.0180,1.5745],[.0225,1.5640],[.0285,1.5545],[.0325,1.5460],[.0335,1.5370],[.0315,1.5290]],-1.0,1.7),S([[.0245,1.5720],[.0310,1.5590],[.0370,1.5480]],.8,4.2),S([[.0400,1.5520],[.0415,1.5380],[.0385,1.5220]],-.45,2.0),
  /* coin de la bouche, entre les sourcils, front */S([[.0265,1.5375],[.0290,1.5325],[.0285,1.5270]],-.4,1.5),S([[.0045,1.6195],[.0042,1.6270],[.0055,1.6330]],-.4,1.1),S([[0,1.6500],[.018,1.6515],[.034,1.6500]],-.16,1.0,{r:2})];
+const SVIV=[1.6244,.0041,.0040,.0036];
 /* v : volumes, t : traits, s : sourcil (hauteur au départ, arc, pente, demi-épaisseur) */
-const JEUX={homme:{v:VOLUMES,t:TRAITS,s:[1.6185,.0048,.0012,.0040]},femme:{v:FEMME,t:TFEMME,s:[1.6156,.0052,.0014,.0017]},porteuse:{v:MURE,t:TMURE,s:[1.6172,.0046,.0022,.0016]}};
+const JEUX=new Proxy({homme:{v:VOLUMES,t:TRAITS,s:[1.6185,.0048,.0012,.0040]},femme:{v:FEMME,t:TFEMME,s:[1.6156,.0052,.0014,.0017]},porteuse:{v:MURE,t:TMURE,s:[1.6172,.0046,.0022,.0016]}},/* têtes venues de l'outil : tout est dans leur fichier d'écarts */{get:(J,n)=>J[n]||J.homme&&{v:[],t:[],s:SVIV}});
 /* sourcils posés sur l'arcade : milieu et demi-épaisseur selon l'écart au nez (repères du corps droit) */
 export const SOURCIL2=(X,nom)=>{const[y,a,c,e]=JEUX[nom].s,t=Math.max(0,Math.min(1,(X-.0105)/.043));return[y+a*Math.sin(Math.pow(t,1.15)*2.75)-c*t,e*Math.pow(1-t,.5)*(.7+.6*Math.min(1,t*4))+.0007]};
-export function sourcil2(x,y,z,nom){const X=Math.abs(x);if(X<.0095||X>.0545||z<.07)return 0;const[c,e]=SOURCIL2(X,nom);/* femmes : la queue s'éclaircit et s'arrête plus tôt */if(nom!=='homme')return s01(e*1.35,e*.3,Math.abs(y-c))*s01(.0095,.018,X)*(1-.75*s01(.036,.050,X))*s01(.0525,.048,X);return s01(e*1.3,e*.4,Math.abs(y-c))*s01(.0095,.015,X)}
+export function sourcil2(x,y,z,nom){const X=Math.abs(x);if(X<.0095||X>.0545||z<.07)return 0;const[c,e]=SOURCIL2(X,nom);/* femmes : la queue s'éclaircit et s'arrête plus tôt */if(nom==='femme'||nom==='porteuse')return s01(e*1.35,e*.3,Math.abs(y-c))*s01(.0095,.018,X)*(1-.75*s01(.036,.050,X))*s01(.0525,.048,X);return s01(e*1.3,e*.4,Math.abs(y-c))*s01(.0095,.015,X)}

@@ -50,6 +50,12 @@ G['homme-tete-b']={...G['homme-tete'],age:.38,muscle:.05,poids:-.3,graine:97,bar
 /* le passant voilé a les mains jointes */
 G.passant={...G.passant,bras:G['homme-jeune-c'].bras};
 /* homme étendu sur le dos : la nuque se plie sur le coussin, une main sur le ventre, les pieds tombent vers l'extérieur */
+/* quatre jeunes aux visages vraiment différents, tirés de l'outil de têtes de Ben (vivant.mjs) et choisis par lui */
+const VIV=(k,o)=>G['homme-'+k]={...G['homme-jeune'],asym:null,age:.08,muscle:.1,poids:-.05,traits:{},visages:[],oeil:{iris:11.8,abaisse:0},sculpte:'tete-'+k,...o};
+VIV('v1',{graine:101,barbe:0,boucle:1.1,cheveux:1.05,court:.38,bras:G.homme.bras,habit:{bas:.31,large:.43,manche:.58},globes:[{c:[0.03248,1.61421,0.12155],r:0.01518},{c:[-0.0323,1.61264,0.1216],r:0.01521}]});
+VIV('v3',{graine:113,barbe:0,boucle:1.8,cheveux:.9,court:.26,bras:G['homme-jeune-c'].bras,habit:{bas:.38,large:.41,manche:.50},globes:[{c:[0.02992,1.61393,0.12212],r:0.01493},{c:[-0.02973,1.613,0.12217],r:0.01497}]});
+VIV('v9',{graine:127,barbe:.3,boucle:1,cheveux:1.5,court:.34,dense:430000,habit:{bas:.34,large:.40,manche:.54},globes:[{c:[0.03041,1.61393,0.12302],r:0.01452},{c:[-0.03022,1.61299,0.12307],r:0.01455}]});
+VIV('v12',{graine:139,barbe:0,boucle:1.3,cheveux:1.15,court:.45,bras:G.homme.bras,habit:{bas:.31,large:.43,manche:.58},globes:[{c:[0.03187,1.61297,0.1181],r:0.01414},{c:[-0.03169,1.61271,0.11815],r:0.01418}]});
 G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angles-up':0,'cheek/x-cheek-volume-decr':.6,'eyes/x-eye-bag-incr':.7},
  bras:{L:{cible:[.315,.865,-.040],vers:[.7,0,-.35],main:[-.02,-1,.03],paume:[-.12,0,-1],doigts:.22,pouce:.1},R:{cible:[-.075,1.135,.172],vers:[-1,-.35,-1.3],main:[.93,-.30,-.12],paume:[-.05,-.12,-1],doigts:.24,pouce:.08}},
  tours:{neck01:X(.10),neck02:X(.10),head:X(.12),'upperleg01.L':X(.05),'upperleg01.R':X(.045),'upperleg02.L':Y(.38),'upperleg02.R':Y(-.27),'foot.L':X(.50),'foot.R':X(.42)},
