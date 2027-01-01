@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=91bbe8ba';
-import{MOY,TAILLES}from'./t/moyennes.js?v=91bbe8ba';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=91bbe8ba';
-import{humain}from'./humainGL.js?v=91bbe8ba';
-import{UE,SOUS}from'./eau.js?v=91bbe8ba';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=91bbe8ba';
+import*as T from'../lib/three/three.min.js?v=8433ccbc';
+import{MOY,TAILLES}from'./t/moyennes.js?v=8433ccbc';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=8433ccbc';
+import{humain}from'./humainGL.js?v=8433ccbc';
+import{UE,SOUS}from'./eau.js?v=8433ccbc';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=8433ccbc';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -120,7 +120,7 @@ vOf=vec3(0.);
  float ft(vec3 p){return tz(p)*.55+tz(p*2.13+3.1)*.28+tz(p*4.41+1.7)*.17;}\n`);
  f(x=>x.replace('#include <map_fragment>',`bG=normalize((vec4(normalize(vNormal),0.)*viewMatrix).xyz);bW=pow(abs(bG),vec3(6.));bW/=bW.x+bW.y+bW.z;bP=vMo/${(o.bas===1?1.5:o.bas).toFixed(2)}+vOf*5.;
  {vec3 a=texture2D(bA,bP.zy).rgb*bW.x+texture2D(bA,bP.xz).rgb*bW.y+texture2D(bA,bP.xy).rgb*bW.z;float l=dot(a,vec3(.5,.35,.15))/${(m[0]*.5+m[1]*.35+m[2]*.15).toFixed(4)};
- l=mix(1.,l,.85);diffuseColor.rgb*=mix(vec3(l),a/vec3(${m.map(v=>v.toFixed(4)).join()}),.35)*mix(vec3(.80,.86,.93),vec3(1.22,1.02,.80),smoothstep(.45,.95,vOf.x))*(.72+.56*vOf.y);
+ l=mix(1.,l,${o.pale?'.60':'.85'});diffuseColor.rgb*=mix(vec3(l),a/vec3(${m.map(v=>v.toFixed(4)).join()}),.35)*${o.pale?'mix(vec3(.95,.96,.96),vec3(1.10,1.,.88),smoothstep(.3,.95,vOf.x))*(.84+.30*vOf.y)':'mix(vec3(.80,.86,.93),vec3(1.22,1.02,.80),smoothstep(.45,.95,vOf.x))*(.72+.56*vOf.y)'};
  float d=length(vViewPosition),g=ft(vMo*2.6+vOf*9.),li=smoothstep(.55,.66,g+(tz(vMo*23.)-.5)*.16)*smoothstep(.25,.8,vOf.z);
  diffuseColor.rgb=mix(diffuseColor.rgb,mix(vec3(.27,.26,.22),vec3(.30,.21,.10),step(.72,vOf.y))*(.7+.6*tz(vMo*60.)),li*.55);
  float k=1.-smoothstep(3.,12.,d);if(k>0.)diffuseColor.rgb*=1.-.38*k*smoothstep(.62,.9,tz(vMo*210.+vOf*31.)*.6+tz(vMo*97.+3.)*.4);
@@ -166,5 +166,5 @@ export const M={
 /* ---------- mailles sculptées ---------- */
 export const MAILLES=new Map();
 /* personnages refaits : de loin ils n'ont que deux finesses, de près humain.js prend le relais */
-export const HUMAINS=new Set(['homme','passant','tireur','ancien','femme','porteuse','pretre','couche','homme-pecheur','homme-tete','homme-jeune','homme-jeune-b','homme-jeune-c','homme-v1','homme-v3','homme-v9','homme-v12','homme-jesus','homme-tete-b','grand-pretre','homme-soldat-a','homme-soldat-b','homme-centurion','homme-paul','homme-porteur','femme-marie','homme-joseph','homme-berger','homme-berger-jeune']);
+export const HUMAINS=new Set(['homme','passant','tireur','ancien','femme','porteuse','pretre','couche','homme-pecheur','homme-tete','homme-jeune','homme-jeune-b','homme-jeune-c','homme-v1','homme-v3','homme-v9','homme-v12','homme-jesus','homme-tete-b','grand-pretre','homme-soldat-a','homme-soldat-b','homme-centurion','homme-paul','homme-porteur','femme-marie','homme-joseph','homme-berger']);
 export async function charge(noms,avance){let f=0;/* les hommes ont deux poses *//* végétation et rochers : la forme simple sert au loin */if(Q.g>.6)noms=noms.flatMap(n=>/^(herbe|buisson|rocher)-[a-z]$/.test(n)?[n,n+'~']:[n]);noms=[...new Set(noms.flatMap(n=>/^homme~?$/.test(n)?[n,...['passant','homme-tete','homme-tete-b','homme-jeune','homme-jeune-b','homme-jeune-c','homme-v1','homme-v3','homme-v9','homme-v12'].map(k=>n.replace('homme',k))]:[n]))];await Promise.all(noms.map(async n=>{if(!MAILLES.has(n)){const r=await fetch(base+'m/'+n.replace('~','')+'-'+(n.endsWith('~')?2/* vu de loin */:Math.min(2,Q.lod+(/^(rocher|panier|branche)/.test(n)||HUMAINS.has(n)&&!Q.lod?1:0)))+'.bin'+VER);if(!r.ok)throw Error('maille '+n);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L;const P=new Uint16Array(b,o,h.n*4);o+=h.n*8;const N=new Int8Array(b,o,h.n*4);o+=h.n*4;const p=new Float32Array(h.n*3),q=new Float32Array(h.n*3);for(let i=0;i<h.n;i++)for(let j=0;j<3;j++){p[i*3+j]=h.mn[j]+P[i*4+j]/65535*(h.mx[j]-h.mn[j]);q[i*3+j]=N[i*4+j]/127}const m={pos:p,nor:q,mn:h.mn,mx:h.mx};if(h.uv){m.uv=new Float32Array(b,o,h.n*2);o+=h.n*8}if(h.col){m.col=new Uint8Array(b,o,h.n*4);o+=h.n*4}m.idx=h.g?new Uint32Array(b,o,h.i):new Uint16Array(b,o,h.i);MAILLES.set(n,m)}avance?.(++f,noms.length)}))}

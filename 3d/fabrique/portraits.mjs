@@ -84,4 +84,3 @@ G['femme-marie']={...G.femme,age:.12,graine:241,objet:null,nus:1,assis:{sol:.705
 G['homme-joseph']={...G['homme-v12'],age:.12,muscle:.25,graine:251,barbe:.3,rare:.34,ras:.62,cheveux:1.1,boucle:1.2,court:.46,habit:{bas:.22,manteau:{}}};
 /* bergers : tunique courte ; l'aîné porte un manteau de laine épaisse */
 G['homme-berger']={...G['homme-pecheur'],age:.36,muscle:.3,graine:257,barbe:1.3,cheveux:1.2,visages:[],traits:{'nose/nose-hump-incr':.5,'cheek/x-cheek-volume-decr':.25,'head/head-rectangular':.25},habit:{bas:.38,large:.39,manche:.50,manteau:{h:.95}}};
-G['homme-berger-jeune']={...G['homme-jeune'],graine:263,barbe:0,visages:[],bras:G.homme.bras,traits:{'cheek/x-cheek-volume-incr':.35,'chin/chin-height-decr':.3},habit:{bas:.42,large:.38,manche:.46}};

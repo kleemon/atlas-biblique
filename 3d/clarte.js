@@ -1,10 +1,11 @@
 /* Lumière indirecte calculée à l'avance : pour chaque lieu, une ou plusieurs grilles de points où l'on a mesuré la lumière qui arrive de tous les côtés (ciel, soleil renvoyé par les murs, lampes). Mesure : 3d/fabrique/clarte.js. Lecture : le programme des matières, ci-dessous. */
-import*as T from'../lib/three/three.min.js?v=91bbe8ba';
+import*as T from'../lib/three/three.min.js?v=8433ccbc';
 /* a, b : coins de la boîte ; n : nombre de points ; m : largeur du fondu au bord ; dans : boîte d'un intérieur, éteinte quand on enlève le toit ; 1 : salle d'or, 2 : autre */
 export const GRILLES={
  'temple-de-salomon':[{a:[-34,-3,-36],b:[66,20,36],n:[60,15,42],m:4},{a:[-14.1,2.4,-5.1],b:[14.7,17,5.1],n:[32,16,12],m:.5,dans:1}],
  'temple-d-herode':[{a:[-137,-12,-243],b:[193,24,263],n:[47,7,72],m:8},{a:[-50,-3,-42],b:[118,54,42],n:[56,19,28],m:4},{a:[-38.1,0,-5.2],b:[-8,0,5.2],n:[31,20,12],m:.5,dans:1}],
  capernaum:[{a:[-24,-2,-56],b:[28,8,30],n:[36,7,58],m:3,dans:2},{a:[-12,-.6,-12],b:[12,5.6,12.5],n:[36,9,36],m:.6,dans:2}],
+ creche:[{a:[-13,-1,-9],b:[11,6,15],n:[24,7,24],m:2,dans:2},{a:[-7.2,-.2,-3],b:[4,3.1,3],n:[38,11,20],m:.35,dans:2}],
  bethesda:[{a:[-48,-6,-62],b:[56,11,74],n:[50,10,66],m:4,dans:2}],
  tabernacle:[{a:[-20,-1,-16],b:[36,8,16],n:[40,8,24],m:3},{a:[-13.6,0,-2.35],b:[-.1,4.6,2.35],n:[28,10,10],m:.3,dans:1}],
  'arche-de-noe':[{a:[-82,-3,-26],b:[82,20,34],n:[58,10,24],m:5},{a:[-67.4,0,-11.2],b:[67.4,14.5,11.2],n:[60,10,12],m:.4,dans:2}],
