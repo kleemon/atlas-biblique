@@ -1,10 +1,10 @@
 /* La naissance de Jésus : une maison de Bethléem au Ier siècle, la nuit. Une pièce à deux niveaux, l'un pour la famille, l'autre, plus bas, pour les bêtes ; entre les deux, une mangeoire taillée dans un bloc de calcaire. x va vers l'est, z vers le sud. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=b13c21e7';
-import{interieur,matiere}from'./matieres.js?v=b13c21e7';
-import{garnit}from'./lieux.js?v=b13c21e7';
-import*as V from'./vie.js?v=b13c21e7';
-import*as O from'./objets.js?v=b13c21e7';
-import{enPierre,pierres,mur,toit,pave,marche,rebord,echelle,ferme,rond}from'./capernaum.js?v=b13c21e7';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=61e08afb';
+import{interieur,matiere,MAILLES}from'./matieres.js?v=61e08afb';
+import{garnit}from'./lieux.js?v=61e08afb';
+import*as V from'./vie.js?v=61e08afb';
+import*as O from'./objets.js?v=61e08afb';
+import{enPierre,pierres,mur,toit,pave,marche,rebord,echelle,ferme,rond}from'./capernaum.js?v=61e08afb';
 const PI=Math.PI,MA='creche',gens=personne;
 /* calcaire des collines de Judée */
 const CALCAIRE={v:()=>matiere('calcaire',{pale:1,bas:1.3,c:0xddd0b6,v:.25,n:1.4,r:.95}),t:()=>matiere('calcaireT',{pale:1,bas:1.7,c:0xd6c8ac,vc:1,n:1,v:.25,r:.93}),c:()=>matiere('calcaireC',{t:'rude',m:2.2,c:0xa99878,v:.4,vc:1}),m:()=>matiere('calcaireM',{t:'blocs',m:2.2,c:0xc4b598,vc:1,n:1.6,v:.5})};
@@ -24,20 +24,10 @@ const BRINS=()=>matiere('brins',{c:0xd9bd78,r:.72,v:.3});
 /* tas de paille : une bosse couverte de brins posés en tous sens */
 function litiere(l,x,y,z,a,b,h,n,g,ton=1,pu=2.2){const r=alea(g*37+1),R=relief(g+3,3);V.paille(l,x,y,z,.1,0,g);/* prépare la forme du brin */anneaux(l,M.paille(),seg(40,18),8,(u,v)=>{const k=1-v,X=Math.cos(u)*a*k,Z=Math.sin(u)*b*k;return[X,h*(1-k**pu)+.012*(R(X*19+9,Z*19+9)-.5),Z,.42*ton]},[x,y,z],true);
  for(let i=0;i<n*Math.min(1.2,Q.veg+.3);i++){const t=r()*6.283,k=Math.sqrt(r())*.99,X=Math.cos(t)*a*k,Z=Math.sin(t)*b*k;l.seme(BRINS(),'brin',[x+X,y+h*(1-k**pu)+.002+.014*r(),z+Z,0,r()*6.283,(r()-.5)*.5,.05+.11*r(),.62,.62],[0xffffff,0xe8d49a,0xc4a968,0xd9c07c][r()*4|0])}}
-/* nouveau-né emmailloté, couché sur le dos, tête vers -z ; l'origine est sous la tête. Visage : un ovale dont chaque trait est une bosse ou un creux, en mètres */
-function enfant(l,x,y,z,ry=0){const A=.0475,B=.060,Cc=.056,R=relief(77,3),peau=lin(0xb98164),joue=lin(0xb56a52),levre=lin(0xa35650),cil=lin(0x2a1812),sourc=lin(0x6b4836),ombre=lin(0x7d4a38),mix3=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*Math.max(0,Math.min(1,t)));
- const face=(px,py)=>{const X=Math.abs(px),e=X-.0190,lid=-.0035-.0030*Math.max(0,1-(e/.0098)**2);let d=0,c=peau;
-  d+=.0062*cloche(X-.025,.0125)*cloche(py+.021,.0125);/* joues */d+=.0026*cloche(px,.022)*cloche(py-.028,.016);/* front */
-  d-=.0050*cloche(X-.0165,.0085)*cloche(py-.0035,.0070);/* orbites */d+=.0052*cloche(e,.0068)*cloche(py+.0020,.0052);/* globe sous la paupière */
-  const ov=pente(.0115,.0085,Math.abs(e)),fe=ov*cloche(py-lid,.00055);d-=.0011*fe;const pl=ov*cloche(py-lid-.0062,.0006);d-=.0004*pl;
-  /* nez court, bout rond */d+=mele(.0015,.0088,pente(.006,-.0125,py))*cloche(px,mele(.0036,.0044,pente(.004,-.012,py)))*pente(-.0185,-.0145,py)*pente(.016,.002,py);d+=.0036*cloche(X-.0056,.0024)*cloche(py+.0142,.0028);
-  const na=cloche(X-.0030,.0013)*cloche(py+.0172,.0009);d-=.0012*na;
-  /* bouche : deux lèvres pleines, fermées */const lar=pente(.0125,.0085,X),yb=-.0262+.0012*(X/.011)**2-.0007*cloche(px,.0022),sup=lar*cloche(py-yb-.0022-.0006*cloche(X-.003,.0018),.0016),inf=lar*cloche(py-yb+.0027,.0020)*pente(.0115,.006,X);d+=.0030*sup+.0031*inf+.0022*cloche(px,.014)*cloche(py+.026,.008);const bo=pente(.0118,.0100,X)*cloche(py-yb,.00055);d-=.0014*bo;d-=.0009*cloche(px,.0016)*cloche(py+.0213,.0022);d-=.0016*cloche(px,.008)*cloche(py+.0335,.0018);d+=.0040*cloche(px,.0095)*cloche(py+.0405,.0055);/* menton */
-  c=mix3(c,joue,.75*cloche(X-.026,.012)*cloche(py+.019,.011)+.45*cloche(px,.006)*cloche(py+.013,.004));c=mix3(c,ombre,.34*cloche(e,.009)*cloche(py-.0015,.0055)+.5*na);c=mix3(c,levre,.85*Math.min(1,sup+inf)*lar);c=mix3(c,cil,.80*fe);c=mix3(c,ombre,.35*pl+.8*bo);
-  const sy=.0135+.0022*(1-((X-.021)/.012)**2);c=mix3(c,sourc,.34*pente(.0105,.014,X)*pente(.034,.027,X)*cloche(py-sy,.0011));return[d,c]};
- l.dans([x,y,z,0,ry,0],()=>l.dans([0,Cc*.72,0,-PI/2-.20,0,0],()=>{
-  anneaux(l,M.chair(),seg(220,90),seg(190,80),(u,v)=>{const p=.0005+v*1.18,sx=Math.sin(p)*Math.cos(u),sy=Math.sin(p)*Math.sin(u),sz=Math.cos(p),X=A*sx,Y=B*sy,Z=Cc*sz,[d,c]=face(X*(1-.04*(Y<0?-Y/B:0)),Y),t=(R(X*120+9,Y*120+9)-.5)*.10,w=.35+.65*sz,k=pente(1.12,.90,p);return[X+d*sx*.30,Y+d*sy*.22,Z+d*w,c.map(q=>q*(1+t)*mele(.50,1,k))]});
-  /* linge de tête : bord roulé autour du visage, plis vers l'arrière */const ling=lin(0xffffff);anneaux(l,M.linge(),seg(190,70),seg(70,30),(u,v)=>{const s=Math.sin(u),c0=Math.cos(u),/* ouverture irrégulière, un pan croisé sur le front */p0=.90+.03*s-.05*Math.cos(2*u)+.035*Math.sin(u*3+.6)+.05*(R(c0*2+9,s*2+9)-.5),p=v<.10?p0-.035*Math.sin(v/.10*PI)+.03*(1-v/.10):mele(p0,PI-.02,(v-.10)/.90),pan=.0026*pente(-.006,.010,Math.sin(p)*(c0*.9+s*.75)*.05-.020)*pente(.0,.12,v),roul=(v<.10?mele(-.0035,.0050,Math.sin(v/.10*PI/2)):.0050)+pan,pli=.0016*Math.sin(u*9+3*R(u+3,2)+v*4)*pente(.1,.4,v)+.0011*Math.sin(u*21+v*9)*pente(.12,.3,v)*pente(1,.5,v)+.0020*(R(Math.cos(u)*3+9,s*3+v*6+9)-.5),e=roul+pli+.0030*cloche(v-.13,.035),sp=Math.sin(p),o=(.86+.14*pente(0,.14,v))*(1-.30*pente(.0004,-.0016,pli))*(v<.06?.8:1);return[(A+e)*sp*Math.cos(u),(B+e)*sp*s,(Cc+e)*Math.cos(p),ling.map((q,i)=>q*o*[1,.985,.95][i])]},[],false,[.36,.17])}));
+/* nouveau-né emmailloté, couché sur le dos, tête vers -z ; origine sous la tête. Tête et linge : fabrique/bebe.mjs (milieu des yeux à l'origine) */
+const PEAU_BB=()=>matiere('peauBebe',{peau:1,t:'peau-femme',nu:1,sr:1,m:1,c:0xffffff,n:.35,r:.52,vc:1,v:0,d:1});
+function enfant(l,x,y,z,ry=0){const R=relief(77,3),cl=lin(0xcf9679),ro=lin(0xbf6a58),le=lin(0xae5d57),du=lin(0x33221a),piece=(nom,mt,teinte)=>{const s=MAILLES.get(nom),g=new T.BufferGeometry,n=s.pos.length/3,c=new Float32Array(n*3);g.setAttribute('position',new T.BufferAttribute(s.pos.slice(),3));g.setAttribute('normal',new T.BufferAttribute(s.nor.slice(),3));g.setAttribute('uv',new T.BufferAttribute(s.uv.map(v=>v/(mt.userData.m||1)),2));g.setIndex(new T.BufferAttribute(new Uint32Array(s.idx),1));for(let i=0;i<n;i++)c.set(teinte(s.col[i*4]/255,s.col[i*4+1]/255,s.col[i*4+2]/255),i*3);g.setAttribute('color',new T.BufferAttribute(c,3));l.pose(mt,g)};
+ l.dans([x,y,z,0,ry,0],()=>l.dans([0,.098,-.012,-PI/2-.16,0,0],()=>{/* r : rougeur, o : creux, b : lèvres sous .5, duvet au-dessus */piece('bebe',PEAU_BB(),(r,o,b)=>cl.map((v,i)=>{const q=v+(ro[i]-v)*r,d=Math.max(0,b*2-1)*.8,u=d?q+(du[i]-q)*d:q+(le[i]-q)*b*1.1;return u*[.45+.55*o,.28+.72*o,.24+.76*o][i]}));piece('bebe-linge',M.linge(),(r,g,b)=>[r,g,b])}));
  /* corps serré dans des bandes de lin : chaque tour recouvre le bord du précédent, en biais */l.dans([x,y,z,0,ry,0],()=>{const Lg=.345,w=s=>mele(.038,.071,pente(0,.24,s))*mele(1,.56,pente(.42,1,s)),h=s=>mele(.036,.052,pente(0,.22,s))*mele(1,.72,pente(.45,1,s)),nb=8.5;anneaux(l,M.linge(),seg(140,60),seg(230,90),(u,v)=>{const s=v,b=Math.sqrt(Math.max(0,1-Math.max(0,(s-.93)/.07)**2))*Math.sqrt(Math.max(0,1-Math.max(0,(.04-s)/.04)**2)),c=Math.cos(u),q=Math.sin(u),k=(Math.abs(c)**2.5+Math.abs(q)**2.5)**(-1/2.5);
    const tour=s*nb+.30*Math.sin(u-.5)+.12*Math.sin(u*2+1)+.10*(R(s*9+3,c+4)-.5),f=tour-Math.floor(tour),n=Math.floor(tour),bord=pente(0,.045,f)*(1-f*.55),pl=.0006*Math.sin(f*17+c*3+n*2)+.0022*(R(c*2.2+n*3+9,q*2.2+f*2+9)-.5),e=(.0044*bord+pl)*b,W=w(s)*b*k,Hh=h(s)*b*k,pied=.012*cloche(s-.93,.05)*pente(.2,.9,q),ve=.006*cloche(s-.36,.12)*Math.max(0,q),o=(.60+.40*pente(0,.10,f))*(.93+.10*((n*.618+9)%1))*(q<-.3?.75:1);
    return[c*(W+e),.050+q*(Hh+e)+pied+ve-.004*s,.030+s*Lg,[o,o*.975,o*.915]]},[],true,[.42,.38])})}
@@ -51,7 +41,7 @@ const lampe=(l,x,y,z,ry=0)=>l.dans([x,y,z,0,ry,0],()=>{l.tour(M.argile(),[[0,0],
 const pied=(l,x,y,z,h)=>{l.tour(M.argile(),[[0,0],[.115,0],[.12,.014],[.07,.05],[.036,.12],[.030,h*.5],[.036,h-.1],[.030,h-.05],[.050,h-.014],[.053,h],[0,h-.006]],x,y,z,30);l.pilier(.12,h,x,y,z)};
 const natte=(l,x,y,z,ry,w=.85,d=1.85,m=M.paille())=>l.boite(m,w,.022,d,x,y,z,ry,false,.008);
 /* quelqu'un qui dort sur une natte, sous son manteau */
-const dormeur=(l,x,y,z,ry,o)=>l.dans([x,y,z,0,ry,0],()=>{natte(l,0,0,0,0,.8,1.9);l.boite(M.toileV(),.46,.09,.26,0,.02,-.78,0,false,.04);l.dans([0,.115,.86,-PI/2,0,0],()=>gens(l,'couche',0,0,0,0,o))});
+const dormeur=(l,x,y,z,ry,o)=>l.dans([x,y,z,0,ry,0],()=>{natte(l,0,0,0,0,.8,1.9);l.boite(M.toileV(),.46,.09,.26,0,.02,-.78,0,false,.04);l.dans([0,.115,.86,-PI/2,0,0],()=>gens(l,'couche',0,0,0,0,{dort:1,...o}))});
 const balluchon=(l,x,y,z,s,g,m)=>{const R=relief(g+11,3);anneaux(l,m,40,24,(u,v)=>{const a=Math.sin(v*PI*.98+.02)**.8,n=R(Math.cos(u)*2+9,Math.sin(u)*2+v*3+9)-.5,c=v>.86?1:0,k=s*(a+.22*n)*(1+.10*Math.sin(u*7+g)*pente(.45,.9,v));return[Math.cos(u)*k+(c?.01*Math.sin(u*3):0),s*(.72-.72*Math.cos(v*PI)+.10*n)*.72+(v>.93?s*.16*pente(.93,1,v):0),Math.sin(u)*k,.8+.5*n]},[x,y,z],true,[s*5,s*3]);l.tore(M.corde(),s*.27,.008,x,y+s*1.0,z,PI/2,0,0)};
 export function creche(){return enPierre(CALCAIRE,batit)}
 function batit(){
