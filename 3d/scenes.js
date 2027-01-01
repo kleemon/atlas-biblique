@@ -1,17 +1,17 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=0fb960e9';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=0fb960e9';
-import{herode}from'./herode.js?v=0fb960e9';
-import{capernaum}from'./capernaum.js?v=0fb960e9';
-import{bethesda}from'./bethesda.js?v=0fb960e9';
-import{navire}from'./navire.js?v=0fb960e9';
-import*as O from'./objets.js?v=0fb960e9';
+import{C}from'./outils.js?v=b1f7733e';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=b1f7733e';
+import{herode}from'./herode.js?v=b1f7733e';
+import{capernaum}from'./capernaum.js?v=b1f7733e';
+import{bethesda}from'./bethesda.js?v=b1f7733e';
+import{navire}from'./navire.js?v=b1f7733e';
+import*as O from'./objets.js?v=b1f7733e';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
 const FOI='Ni le texte ni l\'archéologie ne permettent de vérifier cette forme.';
 export const SCENES=[
-{id:'tabernacle',pnj:1,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux"],visite:[31,0.75,1.571],g:'Lieux',n:'Le tabernacle',s:'La tente du désert et son parvis',slug:'sinai',ciel:'desert',fait:tabernacle,ouvre:['Enlever les couvertures','Remettre les couvertures'],
+{id:'tabernacle',pnj:1,besoin:["ancien","homme","pretre","grand-pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux"],visite:[31,0.75,1.571],g:'Lieux',n:'Le tabernacle',s:'La tente du désert et son parvis',slug:'sinai',ciel:'desert',fait:tabernacle,ouvre:['Enlever les couvertures','Remettre les couvertures'],
  vue:v(37,11.5,27,0,2.6,-2),vueO:v(5,13,16,-6,.5,0),max:240,
  t:'L\'Exode donne presque toutes les mesures de ce sanctuaire démontable : une cour de toile, une tente aux parois couvertes d\'or, et des objets de plus en plus précieux à mesure que l\'on avance vers l\'ouest.',
  d:[['Parvis','100 × 50 coudées','45 × 22,5 m'],['Clôture','5 coudées','2,25 m'],['Tente','30 × 10 × 10 coudées','13,5 × 4,5 × 4,5 m'],['Lieu très saint','10 × 10 × 10 coudées','4,5 m de côté']],
@@ -26,7 +26,7 @@ export const SCENES=[
  sait:'Aucun vestige de cette tente n\'a été retrouvé. On la compare souvent au camp de Ramsès II à Qadesh, dont la cour rectangulaire enferme aussi une tente à deux pièces, l\'une allongée et l\'autre carrée.',
  sup:'Le voile et les rideaux sont écartés pour la visite. La forme du toit (plate ici), l\'épaisseur des planches, les cordages, les motifs des broderies, la cuve et la place des objets dans la cour.',
  src:[['The Divine Warrior in His Tent, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/the-divine-warrior-in-his-tent/'],T1]},
-{id:'temple-de-salomon',pnj:1,besoin:["ancien","homme","pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux","cherubin-debout","aile","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[35.4,1.3,1.571],g:'Lieux',n:'Le temple de Salomon',s:'Jérusalem, vers 950 av. J.-C.',slug:'jerusalem',ciel:'matin',fait:salomon,ouvre:['Ouvrir le côté sud','Refermer'],
+{id:'temple-de-salomon',pnj:1,besoin:["ancien","homme","pretre","grand-pretre","femme","porteuse","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","boeuf","mouton","panier","cherubin-genoux","cherubin-debout","aile","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[35.4,1.3,1.571],g:'Lieux',n:'Le temple de Salomon',s:'Jérusalem, vers 950 av. J.-C.',slug:'jerusalem',ciel:'matin',fait:salomon,ouvre:['Ouvrir le côté sud','Refermer'],
  vue:v(66,26,46,6,5,0),vueO:v(17,24,36,0,5,0),max:260,
  t:'Le premier livre des Rois décrit une maison étroite et haute, précédée d\'un portique et de deux colonnes de bronze. On passe de la cour au portique, puis à la grande salle et au sanctuaire.',
  d:[['Maison, à l\'intérieur','60 × 20 × 30 coudées','27 × 9 × 13,5 m'],['Portique','20 × 10 coudées','9 × 4,5 m'],['Lieu très saint','20 × 20 × 20 coudées','9 m de côté'],['Colonnes avec chapiteau','23 coudées','10,35 m']],
@@ -40,7 +40,7 @@ export const SCENES=[
  sait:'Aucun reste de ce temple n\'a été identifié. Son plan allongé ressemble à ceux d\'Aïn Dara et de Tell Tayinat, deux temples du nord de la Syrie et du sud de la Turquie. Les spécialistes ne sont pas d\'accord sur le plus proche des deux.',
  sup:'Les portes et le voile sont ouverts pour la visite. L\'épaisseur des murs, le socle de six coudées (repris d\'Ézéchiel 41.8), le toit plat, les créneaux, la forme des chérubins, les dimensions de la cour et la place des colonnes devant le portique plutôt que dedans.',
  src:[['The New \'Ain Dara Temple: Closest Solomonic Parallel, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/the-new-ain-dara-temple-closest-solomonic-parallel/'],['Solomon\'s Temple in Context, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/solomons-temple-in-context/'],T1]},
-{id:'temple-d-herode',pnj:1,/* portiques profonds : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton","colombe"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
+{id:'temple-d-herode',pnj:1,/* portiques profonds : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,vaste:1,portee:270,pres:70,besoin:["ancien","homme","pretre","grand-pretre","femme","porteuse","ancien~","homme~","femme~","porteuse~","boeuf","mouton","colombe"],visite:[120,2,1.571],g:'Lieux',n:'Le temple d\'Hérode',s:'Jérusalem, vers 30 apr. J.-C.',slug:'jerusalem',ciel:'matinE',fait:herode,ouvre:['Ouvrir le sanctuaire','Refermer'],vue:v(262,120,190,12,2,18),vueO:v(-2,62,62,-27,16,0),max:900,
  t:'C\'est le temple que Jésus et les apôtres ont connu. Hérode a fait reconstruire le sanctuaire à partir de 20 ou 19 avant J.-C. et a presque doublé l\'esplanade. On y entre par les portiques, puis on monte de cour en cour jusqu\'au sanctuaire.',
  d:[['Esplanade','environ 485 × 280 à 315 m','relevés de l\'enceinte'],['Cour des femmes','135 × 135 coudées','60,75 m de côté'],['Cour intérieure','187 × 135 coudées','84 × 61 m'],['Façade du sanctuaire','100 × 100 coudées','45 × 45 m'],['Grande salle','40 × 20 × 40 coudées','18 × 9 × 18 m'],['Lieu très saint','20 × 20 coudées','9 × 9 m'],['Autel','32 × 32 × 10 coudées','14,4 × 14,4 × 4,5 m']],
  pts:[{n:'Le portique de Salomon',pied:[142,-6],p:v(150,6,0),vue:v(104,9,30,150,5,-6),r:[42,9,21,22],t:'Le portique de l\'est, à double rangée de colonnes. Jésus y marche en hiver, et les premiers chrétiens s\'y réunissent (Actes 3.11 et 5.12).'},
@@ -95,7 +95,7 @@ export const SCENES=[
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
  /* portiques : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
-{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["couche","poule","ancien","homme","homme-pecheur","tireur","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
+{id:'capernaum',pnj:1,/* murs de basalte : on s'habitue davantage à l'ombre */yeux:1.7,besoin:["homme-jesus","couche","poule","ancien","homme","homme-pecheur","tireur","femme","porteuse","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],vaste:1,visite:[13.4,17.5,.35],g:'Lieux',n:'Capernaüm et la barque de Galilée',s:'Un village de pêcheurs au Ier siècle',slug:'capernaum',ciel:'soir',fait:capernaum,ouvre:['Enlever les toits','Remettre les toits'],
  vue:v(31,17,48,-1,0,4),vueO:v(16,19,20,2,0,-1),max:220,
  t:'Un village de maisons basses en basalte noir, au bord du lac de Galilée. Jésus s\'y est installé au début de son activité, et Matthieu l\'appelle « sa ville ».',
  d:[['Barque','8,20 × 2,30 m','bord à 1,30 m'],['Grande pièce','environ 7 m de côté','maison dite de Pierre'],['Synagogue','environ 24 × 18 m','mur de basalte daté du Ier siècle'],['Village','1 000 à 1 500 habitants','le long du rivage']],

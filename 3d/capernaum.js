@@ -1,12 +1,12 @@
 /* Capernaüm au Ier siècle : un îlot de maisons de basalte, la synagogue, le rivage et les barques. x va vers l'est, z vers le sud, donc vers le lac. */
-import{nappe}from'./eau.js?v=0fb960e9';
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=0fb960e9';
-import{interieur,matiere,MAILLES}from'./matieres.js?v=0fb960e9';
-import{garnit}from'./lieux.js?v=0fb960e9';
-import*as V from'./vie.js?v=0fb960e9';
-import{campagne,touffes}from'./campagne.js?v=0fb960e9';
-import{poissons,peau,couche}from'./poisson.js?v=0fb960e9';
-import*as O from'./objets.js?v=0fb960e9';
+import{nappe}from'./eau.js?v=b1f7733e';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea,mtx}from'./outils.js?v=b1f7733e';
+import{interieur,matiere,MAILLES}from'./matieres.js?v=b1f7733e';
+import{garnit}from'./lieux.js?v=b1f7733e';
+import*as V from'./vie.js?v=b1f7733e';
+import{campagne,touffes}from'./campagne.js?v=b1f7733e';
+import{poissons,peau,couche}from'./poisson.js?v=b1f7733e';
+import*as O from'./objets.js?v=b1f7733e';
 const PI=Math.PI,EAU=-1.05;/* niveau du lac */
 const gens=(l,n,x,y,z,ry,o={})=>personne(l,n,x,y,z,ry,{...(/pecheur/.test(n)?{/* hâlés */peau:[0x805942,0x8a6048,0x74503b][Math.abs(x*5+z*3|0)%3]}:{}),coiffe:[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94,0x8f7d63][Math.abs(x*7+z*13|0)%6],...o});
 /* moellons : cube arrondi et bosselé, d'un mètre de côté, copié des milliers de fois. e : plus il est grand, plus les faces sont planes */
@@ -137,7 +137,7 @@ export function capernaum(){
  /* pièces du sud : le filet et les outils de pêche */const FI=filet();for(let i=0;i<4;i++)l.barre(M.perche(),[1.2+i*.12,.04,11.0],[1.1+i*.16,2.2,11.2],.022,8);
  /* la grande pièce : l'homme descendu par le toit */const TIRE=[];interieur(MA,()=>{const N=[7.35,1.32,3.4];l.dans([...N,.03,0,.05],()=>{l.boite(M.paille(),.82,.05,1.9,0,0,0,0,false,.015);for(const s of[-1,1])l.barre(M.perche(),[s*.42,.02,-1],[s*.42,.02,1],.028,9);l.boite(M.toileV(),.5,.1,.3,0,.05,-.76,0,false,.045);l.dans([0,.15,.86,-PI/2,0,0],()=>gens(l,'couche',0,0,0,0,{robe:0xd8cbb0,manteau:0xa28a66}))});l.obstacle(.9,.3,1.9,N[0],N[1],N[2]);
   for(const[sx,sz,x,z]of[[-1,-1,6.2,2.1],[1,-1,8.5,2.1],[-1,1,6.2,4.75],[1,1,8.5,4.75]]){const co=[N[0]+sx*.42,N[1]+.04,N[2]+sz*.95],bo=[sx<0?T4[0]-.03:T4[2]+.03,yP+.06,mele(co[2],z,.25)];l.barre(M.corde(),co,bo,.012,6);/* la corde passe dans les deux poings (places données par humain.mjs), puis son bout retombe */const q=Math.atan2(bo[0]-x,bo[2]-z),e=1.7/1.72,g=(u,y,v)=>[x+(u*Math.cos(q)+v*Math.sin(q))*e,yP+y*e,z+(v*Math.cos(q)-u*Math.sin(q))*e],A=g(-.002,1.053,.404),B=g(.002,1.233,.369),C=[g(.003,1.27,.362),g(.006,1.315,.372),g(.022,1.325,.40),g(.040,1.28,.432),g(.046,1.15,.445),g(.040,.98,.437),g(.052,.80,.446),g(.060,.62,.44)].map(p=>new T.Vector3(...p));TIRE.push([x,z,q]);l.barre(M.corde(),bo,A,.012,6);l.barre(M.corde(),A,B,.012,6);l.pose(M.corde(),new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(...B),...C]),seg(36,14),.012,6),[],.075,.9)}
-  for(const[n,x,z,q,o]of[['ancien',5.1,1.5,1.0,{robe:0xc9b48e,manteau:0x5b3a2a,coiffe:0xd8ccb2,barbe:0xb9b2a6}],['homme',5.0,3.1,1.5,{robe:0xb79d74,manteau:0x39506b}],['femme',4.75,4.5,1.8,{robe:0x9c4a36,coiffe:0xdccfb4}],['homme',9.9,2.2,-1.2,{robe:0xd8cbb0,manteau:0x6d4a2f}],['ancien',9.8,4.2,-1.7,{robe:0xe0d4bb,manteau:0x4d4038,coiffe:0xe6dcc6}],['homme',8.6,6.1,-2.7,{robe:0xa98e68,manteau:0x7a3b2a}]])gens(l,n,x,.05,z,q,{...o,va:0});
+  for(const[n,x,z,q,o]of[['ancien',5.1,1.5,1.0,{robe:0xc9b48e,manteau:0x5b3a2a,coiffe:0xd8ccb2,barbe:0xb9b2a6}],['homme',5.0,3.1,1.5,{robe:0xb79d74,manteau:0x39506b}],['femme',4.75,4.5,1.8,{robe:0x9c4a36,coiffe:0xdccfb4}],['homme',9.9,2.2,-1.2,{robe:0xd8cbb0,manteau:0x6d4a2f}],['ancien',9.8,4.2,-1.7,{robe:0xe0d4bb,manteau:0x4d4038,coiffe:0xe6dcc6}],['homme',8.6,6.1,-2.7,{robe:0xa98e68,manteau:0x7a3b2a}],/* Jésus, devant l'homme descendu par le toit (Marc 2:1-12) ; même teint et même habit qu'à Béthesda */['homme-jesus',8.72,3.15,-1.85,{robe:0xeee6d4,manteau:0x7a3b2a,coiffe:0xf0e9da,peau:0x96694c}]])gens(l,n,x,.05,z,q,{...o,va:0});
   l.dans([10.55,1.35,.6],()=>{l.boite(M.basalteT(),.3,.06,.3,0,-.07,0);l.tour(M.argile(),[[0,0],[.05,.004],[.07,.03],[.05,.05],[.02,.052]],0,0,0,20);l.flamme(-.07,.05,0,.1)})});
  for(const[x,z,q,o]of[[6.2,2.1,.8,{robe:0xb79d74,manteau:0x5d452f}],[8.5,2.1,-.8,{robe:0xc9b48e,manteau:0x39506b}],[6.2,4.75,2.3,{robe:0xa98e68,manteau:0x7a3b2a}],[8.5,4.75,-2.3,{robe:0xd8cbb0,manteau:0x46553a}]])gens(k,'tireur',x,yP,z,TIRE.find(t=>t[0]===x&&t[1]===z)?.[2]??q,{...o,va:0,dur:1,couvre:1});
  k.dans([-8.4,yT+.1,-4,0,.5,PI/2],()=>k.cyl(M.basalteT(),.14,.14,.8,0,-.4,0,20));for(let i=0;i<5;i++)k.boite(M.linge(),.9,.03,.6,-8.6+(i%2)*1.2,yT+.05,1+i*.75,i*.3,false,.01);

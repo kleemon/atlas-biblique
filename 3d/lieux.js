@@ -1,9 +1,9 @@
 /* Les quatre lieux et la salle des objets. x va vers l'est, z vers le sud. */
-import{nappe}from'./eau.js?v=0fb960e9';
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=0fb960e9';
-import{interieur}from'./matieres.js?v=0fb960e9';
-import*as O from'./objets.js?v=0fb960e9';
-import*as V from'./vie.js?v=0fb960e9';
+import{nappe}from'./eau.js?v=b1f7733e';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,borne,mele,personne,betail,olivier,alea,mtx,bloc}from'./outils.js?v=b1f7733e';
+import{interieur}from'./matieres.js?v=b1f7733e';
+import*as O from'./objets.js?v=b1f7733e';
+import*as V from'./vie.js?v=b1f7733e';
 const PI=Math.PI;
 const SABLE=c=>({t:'sol',m:3.1,c}),PRE=c=>({t:'pre',m:3.4,c}),ROC=c=>({t:'roc',m:6,c});
 /* rochers, touffes et buissons semés sur le terrain ; libre(x,z) dit où l'on peut semer */
@@ -101,8 +101,8 @@ export function tabernacle(){
  drap(k,M.chevre(),-30*C-.35,.55,hw+.22,Ht+.1,.3,.12,21);drap(k,M.belier(),-30*C-.4,.12,hw+.29,Ht+.15,1.05,.2,22);drap(k,M.peau(),-30*C-.45,-.36,hw+.35,Ht+.2,1.85,.42,23);
  k.tenture(M.chevre(),10*C+.6,Ht-.2,-30*C-.4,.3,0,-PI/2,11,.06,33);k.tenture(M.belier(),10*C+.62,Ht-1.0,-30*C-.44,1.05,0,-PI/2,10,.06,35);k.tenture(M.peau(),10*C+.7,Ht-1.7,-30*C-.48,1.85,0,-PI/2,9,.06,34);
  for(let i=0;i<7;i++)for(const s of[-1,1]){const x=-.8-i*2.05;k.barre(M.corde(),[x,1.9,s*(hw+.79)],[x,.03,s*(hw+2.7)],.013,8);k.barre(br,[x,-.12,s*(hw+2.66)],[x,.2,s*(hw+2.77)],.018,10,.014)}
- const P=(n,x,z,a,o)=>personne(l,n,x*C,h(x*C,z*C),z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a};
- P('pretre',16,1.6,-PI/2+.2,LIN);P('pretre',32.6,4.4,-PI/2-.2,{...LIN,barbe:0x8d8478});P('homme',38,-6,-PI/2-.3,{robe:0xcdbb97,manteau:0x7d3527});P('ancien',55,-3.4,-PI/2,{manteau:0x3f4f63,barbe:0xaaa296});P('femme',58.6,3.4,-PI/2-.4,{robe:0x6b3a4c,coiffe:0xd9c9a8});P('homme',61,-1,-PI/2+.3,{robe:0xb59a6c,manteau:0x54402f});P('porteuse',63,6,-2,{robe:0xc7a878,manteau:0x35536a});
+ const P=(n,x,z,a,o)=>personne(l,n,x*C,h(x*C,z*C),z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a},GP={...LIN,manteau:0x1d3466,ceinture:0xb07a34,barbe:0x6d655c,gris:.35};
+ /* le grand prêtre en grande tenue (Exode 28), près de l'autel */P('grand-pretre',21.5,-4.4,PI/2-.15,GP);P('pretre',16,1.6,-PI/2+.2,LIN);P('pretre',32.6,4.4,-PI/2-.2,{...LIN,barbe:0x8d8478});P('homme',38,-6,-PI/2-.3,{robe:0xcdbb97,manteau:0x7d3527});P('ancien',55,-3.4,-PI/2,{manteau:0x3f4f63,barbe:0xaaa296});P('femme',58.6,3.4,-PI/2-.4,{robe:0x6b3a4c,coiffe:0xd9c9a8});P('homme',61,-1,-PI/2+.3,{robe:0xb59a6c,manteau:0x54402f});P('porteuse',63,6,-2,{robe:0xc7a878,manteau:0x35536a});
  betail(l,'mouton',34.6*C,h(15,-1.4),-2.8*C,-PI/2+.2,0xe0d6c0);betail(l,'mouton',36.4*C,h(16,-2),-4.6*C,-1.2,0xd2c4a8);betail(l,'boeuf',58*C,h(26,-6),-14*C,-1.2,0x7b4c2e);const a=alea(8);for(let i=0;i<16;i++){const x=30+a()*14,z=9+a()*12;betail(l,'mouton',x,h(x,z),z,a()*6,[0xcfc3aa,0xbfae92,0x5b4838][i%3])}
  /* cendres jetées à l'orient de l'autel (Lévitique 1.16), bois, fourrage, cordes de rechange */V.cendres(l,25*C+2.7,h(15.8,-2.7),-2.7,.75,1);V.fagot(l,25*C-1.2,h(12,3.3),3.3,.2,1.3,1);V.fagot(l,25*C-1.1,h(12,3.8),3.8,.05,1.3,2);V.paille(l,35.5*C,h(18.6,-2)+.01,-2,1.7,170,3);V.paille(l,36,h(36,15)+.01,15,5,300,4);V.rouleau(l,-3,h(-3,5.6)+.01,5.6,.22,5);V.rouleau(l,-3.5,h(-3.5,6)+.01,6,.18,3);
  /* camp */const PL=[];for(let i=0;i<72;i++){const t=a()*6.283,R=(i<16?44:60)+a()*74,x=Math.cos(t)*R*1.1,z=Math.sin(t)*R;if(Math.abs(z)<15&&x>0&&x<60)continue;PL.push([x,h(x,z),z,0,Math.round(a()*3)*PI/2+a()*.3,0,.85+a()*.3])}for(let v=0;v<3;v++)l.repete(PL.filter((_,i)=>i%3===v),q=>{tente(q,v===1?M.chevreC():M.chevre(),v+1);q.obstacle(6.6,2,5,0,0,0)});
@@ -158,8 +158,8 @@ export function salomon(){
   l.dans([0,10*C+.22,0],()=>O.bois(l,5.4,0,3,.19));O.foyer(l,2.3,10*C+.35,2.3,26);l.fumee(0,10*C+1.8,0,1.7,34);
   for(let i=0;i<18;i++){const y=(i+1)*.25;for(let q=0;q<3;q++)l.boite(M.dalle(),3.5/3-.01,.24,.44,(q-1)*3.5/3,i*.25,10*C+.2+(17-i)*.42+.2,0,false,.016);l.obstacle(3.5,y,.42,0,0,10*C+.2+(17-i)*.42)}for(const s of[-1,1])for(let i=0;i<9;i++)l.boite(P,.4,(i+1)*.5+.12,.84,s*1.95,0,10*C+.4+(8-i)*.84,0,false,.025)});
  l.dans([64*C,0,38*C],()=>O.mer(l));l.repete([-1,1].flatMap(s=>[...Array(5)].map((_,i)=>[(40-i*15)*C,0,s*38*C])),q=>O.base(q));
- const Pe=(n,x,z,a,o,y=0)=>personne(l,n,x*C,y,z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a};
- Pe('pretre',66,3.4,-PI/2+.1,LIN);Pe('pretre',68.5,-1.5,-PI/2-.3,{...LIN,barbe:0x9a9186});Pe('pretre',55,30,.7,LIN);Pe('pretre',94,31,PI,LIN);Pe('homme',80,17,.6,{robe:0xcbb893,manteau:0x6e2f27});Pe('ancien',113,-5,-PI/2,{manteau:0x34506a,barbe:0xa9a196});Pe('femme',116,4,-PI/2-.3,{robe:0x8a3f3a,coiffe:0xe0d2b4});Pe('homme',117.5,-8,-PI/2+.4,{robe:0xb89c6c,manteau:0x4b3a2c});Pe('porteuse',108,14,-2,{manteau:0x5d2f4a});Pe('homme',25,-33,.4,{manteau:0x45603f});Pe('pretre',13,2.6,-PI/2,LIN,y0+.13);
+ const Pe=(n,x,z,a,o,y=0)=>personne(l,n,x*C,y,z*C,a,o),LIN={robe:0xefe7d6,coiffe:0xf2ebdc,ceinture:0x3a4f8a},GP={...LIN,manteau:0x1d3466,ceinture:0xb07a34,barbe:0x6d655c,gris:.35};
+ Pe('grand-pretre',64.5,-7.5,PI/2-.1,GP);Pe('pretre',66,3.4,-PI/2+.1,LIN);Pe('pretre',68.5,-1.5,-PI/2-.3,{...LIN,barbe:0x9a9186});Pe('pretre',55,30,.7,LIN);Pe('pretre',94,31,PI,LIN);Pe('homme',80,17,.6,{robe:0xcbb893,manteau:0x6e2f27});Pe('ancien',113,-5,-PI/2,{manteau:0x34506a,barbe:0xa9a196});Pe('femme',116,4,-PI/2-.3,{robe:0x8a3f3a,coiffe:0xe0d2b4});Pe('homme',117.5,-8,-PI/2+.4,{robe:0xb89c6c,manteau:0x4b3a2c});Pe('porteuse',108,14,-2,{manteau:0x5d2f4a});Pe('homme',25,-33,.4,{manteau:0x45603f});Pe('pretre',13,2.6,-PI/2,LIN,y0+.13);
  betail(l,'mouton',98*C,0,20*C,2.6,0xe0d6c0);betail(l,'mouton',101*C,0,22*C,2.2,0xd2c4a8);betail(l,'boeuf',104*C,0,27*C,2.4,0x7b4c2e);
  V.paille(l,101*C,.03,23*C,2.4,260,1);V.fagot(l,76*C,0,-10*C,1.4,1.3,1);V.fagot(l,75*C,0,-10.6*C,1.5,1.3,2);V.fagot(l,75.5*C,.33,-10.3*C,1.45,1.3,3);V.rouleau(l,99*C,.02,26*C,.2,4);
  const a=alea(12);for(let i=0;i<Math.round(22+38*Q.veg);i++){const t=a()*6.283,R=68+a()*62,x=16+Math.cos(t)*R,z=Math.sin(t)*R*.85;olivier(l,x,h(x,z)-.1,z,1.5+a()*.8,i,true)}
