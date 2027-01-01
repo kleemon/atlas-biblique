@@ -9,8 +9,8 @@ const porte=(p,s)=>{let e=0,g=0,m=0;const o=p.slice();for(let i=0;i<p.length;i++
 const ecrit=(nom,p,ch,debit)=>x('ffmpeg',['-y','-loglevel','error','-f','f32le','-ar',''+SR,'-ac',''+ch,'-i','-','-map_metadata','-1','-b:a',debit,path.join(S,nom+'.mp3')],{input:Buffer.from(p.buffer,p.byteOffset,p.byteLength)});
 /* vagues : passage sans cri d'oiseau (il y en a vers 8, 28, 37, 84 et 86 s) ; 36 s qui tournent sans raccord, plus une seconde de marge */
 {const L=36,X=3,A=lit('vagues2.mp3',88.5,L+X,'highpass=f=80,lowpass=f=7000',2),n=L*SR,m=X*SR,y=new Float32Array((L+1)*SR*2);for(let i=0;i<n;i++)for(let c=0;c<2;c++)y[i*2+c]=i<m?A[i*2+c]*Math.sqrt(i/m)+A[(n+i)*2+c]*Math.sqrt(1-i/m):A[i*2+c];for(let i=0;i<SR*2;i++)y[n*2+i]=y[i];ecrit('vagues',norme(y,.8),2,'96k')}
-/* foule au loin : deux passages réguliers superposés, aigus coupés pour qu'on ne saisisse aucun mot ; même raccord que les vagues */
-{const L=36,X=3,af='highpass=f=170,lowpass=f=1000,lowpass=f=1500',A=lit('foule.flac',38,L+X,af,2),B=lit('foule.flac',108,L+X,af,2),n=L*SR,m=X*SR,y=new Float32Array((L+1)*SR*2);for(let i=0;i<n;i++)for(let c=0;c<2;c++){const f=k=>A[k*2+c]+.9*B[k*2+1-c];y[i*2+c]=i<m?f(i)*Math.sqrt(i/m)+f(n+i)*Math.sqrt(1-i/m):f(i)}for(let i=0;i<SR*2;i++)y[n*2+i]=y[i];ecrit('foule',norme(y,.8),2,'80k')}
+/* foule au loin : un seul passage, à peine adouci ; superposé ou étouffé, il ressemblait à de l'eau qui coule. Même raccord que les vagues */
+{const L=36,X=3,A=lit('foule.flac',38,L+X,'highpass=f=200,lowpass=f=4200:p=1',2),n=L*SR,m=X*SR,y=new Float32Array((L+1)*SR*2);for(let i=0;i<n;i++)for(let c=0;c<2;c++)y[i*2+c]=i<m?A[i*2+c]*Math.sqrt(i/m)+A[(n+i)*2+c]*Math.sqrt(1-i/m):A[i*2+c];for(let i=0;i<SR*2;i++)y[n*2+i]=y[i];ecrit('foule',norme(y,.8),2,'96k')}
 /* coque : gros cordage qui grince, un gémissement par extrait */
 [[1.85,1.5],[32.2,1.7],[36,1.5],[37.6,1.65],[39.4,1.5],[41.2,1.5],[43,1.5]].forEach(([t,d],i)=>ecrit('coque-'+i,fond(norme(lit('corde2.mp3',t,d,'highpass=f=60,lowpass=f=2500'),.8),.12,.3),1,'64k'));
 /* tourterelle : les oiseaux aigus qui chantent en même temps sont retirés */
