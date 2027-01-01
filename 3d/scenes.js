@@ -1,12 +1,12 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=5899e601';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=5899e601';
-import{herode}from'./herode.js?v=5899e601';
-import{capernaum}from'./capernaum.js?v=5899e601';
-import{creche}from'./bethleem.js?v=5899e601';
-import{bethesda}from'./bethesda.js?v=5899e601';
-import{navire}from'./navire.js?v=5899e601';
-import*as O from'./objets.js?v=5899e601';
+import{C}from'./outils.js?v=0cb2ed24';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=0cb2ed24';
+import{herode}from'./herode.js?v=0cb2ed24';
+import{capernaum}from'./capernaum.js?v=0cb2ed24';
+import{creche}from'./bethleem.js?v=0cb2ed24';
+import{bethesda}from'./bethesda.js?v=0cb2ed24';
+import{navire}from'./navire.js?v=0cb2ed24';
+import*as O from'./objets.js?v=0cb2ed24';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -96,7 +96,7 @@ export const SCENES=[
  sait:'Les fouilles menées près de l\'église Sainte-Anne ont dégagé les deux bassins, la digue, les marches du bassin sud et les petits bains de l\'est. Des morceaux de colonnes et de chapiteaux ont aussi été trouvés.',
  /* portiques : on s'habitue à l'ombre, peu tant qu'on regarde vers la cour */yeux:1,seuil:2,sup:'La hauteur, le style et les matériaux des portiques, leur toit plat, les portes, le nombre exact des marches et le niveau de l\'eau. Le plan réel est un trapèze ; il est ici redressé en rectangle. Certains chercheurs doutent que des portiques aient entouré les bassins dès le temps de Jésus.',
  src:[['Pool of Bethesda, Wikipédia (en)','https://en.wikipedia.org/wiki/Pool_of_Bethesda'],['Le bassin sud, Biblical Archaeology Society','https://library.biblicalarchaeology.org/images/bsba370504100l_0jpg/'],['Pools of Bethesda, université Carleton','https://carleton.ca/studyisrael/2014/tiffany-mcdougall-pools-bethesda/']]},
-{id:'creche',pnj:1,portee:26,pres:16,besoin:["couche","ancien","femme-marie","homme-joseph","homme-berger","homme-berger-jeune","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[2.2,7.4,0],g:'Lieux',n:'La naissance de Jésus',s:'Une maison de Bethléem, la nuit',ciel:'nuit',fait:creche,ouvre:['Enlever le toit','Remettre le toit'],
+{id:'creche',pnj:1,portee:26,pres:16,besoin:["couche","homme-v12","femme-marie","homme-joseph","homme-berger","homme-berger-jeune","mouton","panier","rocher-a","rocher-b","herbe-a","herbe-b","herbe-c","herbe-d","herbe-e","buisson-a","buisson-b","buisson-c","buisson-d","branche-a","branche-b","branche-c","olivier-a","olivier-b","olivier-a~","olivier-b~","buisson-a~","buisson-b~","buisson-c~","buisson-d~"],visite:[2.2,7.4,0],g:'Lieux',n:'La naissance de Jésus',s:'Une maison de Bethléem, la nuit',ciel:'nuit',fait:creche,ouvre:['Enlever le toit','Remettre le toit'],
  vue:v(13,7.5,17,-.5,1,1.5),vueO:v(8.2,7.2,3.9,-.5,.4,-.1),max:110,
  t:'Luc dit peu de choses : l\'enfant est emmailloté et couché dans une mangeoire, parce qu\'il n\'y a pas de place dans la « salle d\'hôtes ». Il ne parle ni d\'étable, ni de grotte, ni de bœuf, ni d\'âne. Ce modèle montre une maison de village, où la mangeoire sépare la famille des bêtes.',
  d:[['Mangeoire','sans mesure dans le texte','0,90 × 0,50 × 0,60 m, d\'après des auges de calcaire'],['Grande pièce','sans mesure dans le texte','7,20 × 5,20 m, supposé'],['Partie des bêtes','absente du texte','0,55 m plus bas, supposé']],
@@ -105,7 +105,7 @@ export const SCENES=[
   {n:'L\'enfant emmailloté',pied:[1.95,-.35],dans:1,p:v(1.36,.68,-.5),vue:v(1.72,1.28,-.12,1.36,.62,-.42),r:[41,1,11,11],t:'On serrait les nouveau-nés dans des bandes de tissu. C\'est le signe donné aux bergers : un enfant emmailloté, couché dans une mangeoire.'},
   {n:'« Pas de place »',pied:[-3.3,.9,.6],dans:1,p:v(-5.6,.9,.3),vue:v(-2.9,3.3,1.9,-5.7,.7,-.2),r:[41,1,6,6],t:'Le mot grec « kataluma », souvent traduit par « hôtellerie », désigne aussi la pièce où Jésus mange la Pâque (Luc 22.11). Pour une auberge payante, Luc emploie un autre mot (10.34). Ici, la pièce des hôtes est déjà occupée.'},
   {n:'Le coin des bêtes',pied:[2.2,1.7],dans:1,p:v(2.7,.6,-1.7),vue:v(1.5,2.5,1.2,2.8,.4,-1.8),r:[41,12,14,14],t:'Dans les maisons de village, les bêtes passaient souvent la nuit à l\'abri, dans la partie la plus basse. Jésus parle de détacher le bœuf ou l\'âne de la mangeoire. Luc ne cite aucune bête à la naissance : ces deux brebis sont supposées.'},
-  {n:'Les bergers',pied:[2.2,1.95],dans:1,p:v(2.6,1.4,.1),vue:v(-.9,2.6,1.3,2.5,1.0,-.1),r:[41,1,14,15],t:'Ils gardaient leurs troupeaux de nuit, près de Bethléem. Ils viennent en hâte et trouvent Marie, Joseph et l\'enfant. Leur nombre n\'est pas donné.'},
+  {n:'Les bergers',pied:[2.2,1.95],dans:1,p:v(2.6,1.4,.1),vue:v(-.9,2.6,1.3,2.5,1.0,-.1),r:[41,1,14,15],t:'Ils gardaient leurs troupeaux de nuit, près de Bethléem. Ils viennent en hâte et trouvent Marie, Joseph et l\'enfant. Ni leur nombre ni leur âge ne sont donnés. Ici, deux sont jeunes, comme David quand il gardait les brebis de son père (1 Samuel 16.11).'},
   {n:'La maison',pied:[2.2,5.6],ferme:1,p:v(-1,2.6,2.9),vue:v(5,3.4,11,-1.2,1.4,2.4),t:'Des murs de pierres des champs, un toit plat de poutres, de roseaux et de terre, une cour. C\'est l\'habitation courante des collines de Judée. Aucune maison complète de cette époque n\'a encore été fouillée à Bethléem.'},
   {n:'La cour',pied:[1,7.8],ferme:1,p:v(-3.4,.6,6.4),vue:v(2.5,3.2,11.5,-3.6,.5,5.8),t:'On y cuit le pain, on y puise l\'eau de pluie gardée dans la citerne. Le four est éteint pour la nuit. Ces objets sont courants à l\'époque, leur place est supposée.'}],
  sait:'Dans les collines de Judée, les maisons simples avaient une ou deux pièces aux murs de pierres empilées, un toit plat, un sol de terre ou de roche et une petite cour. Des grottes creusées sous les maisons servaient parfois d\'étable. Des auges de pierre sont connues. À Bethléem même, on a peu fouillé, et aucune maison complète du Ier siècle n\'a été trouvée.',
