@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=7eb0a932';
-import{MOY,TAILLES}from'./t/moyennes.js?v=7eb0a932';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=7eb0a932';
-import{humain}from'./humainGL.js?v=7eb0a932';
-import{UE,SOUS}from'./eau.js?v=7eb0a932';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=7eb0a932';
+import*as T from'../lib/three/three.min.js?v=5899e601';
+import{MOY,TAILLES}from'./t/moyennes.js?v=5899e601';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=5899e601';
+import{humain}from'./humainGL.js?v=5899e601';
+import{UE,SOUS}from'./eau.js?v=5899e601';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=5899e601';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -166,5 +166,5 @@ export const M={
 /* ---------- mailles sculptées ---------- */
 export const MAILLES=new Map();
 /* personnages refaits : de loin ils n'ont que deux finesses, de près humain.js prend le relais */
-export const HUMAINS=new Set(['homme','passant','tireur','ancien','femme','porteuse','pretre','couche','homme-pecheur','homme-tete','homme-jeune','homme-jeune-b','homme-jeune-c','homme-v1','homme-v3','homme-v9','homme-v12','homme-jesus','homme-tete-b','grand-pretre','femme-marie','homme-joseph','homme-berger','homme-berger-jeune']);
+export const HUMAINS=new Set(['homme','passant','tireur','ancien','femme','porteuse','pretre','couche','homme-pecheur','homme-tete','homme-jeune','homme-jeune-b','homme-jeune-c','homme-v1','homme-v3','homme-v9','homme-v12','homme-jesus','homme-tete-b','grand-pretre','homme-soldat-a','homme-soldat-b','homme-centurion','homme-paul','homme-porteur','femme-marie','homme-joseph','homme-berger','homme-berger-jeune']);
 export async function charge(noms,avance){let f=0;/* les hommes ont deux poses *//* végétation et rochers : la forme simple sert au loin */if(Q.g>.6)noms=noms.flatMap(n=>/^(herbe|buisson|rocher)-[a-z]$/.test(n)?[n,n+'~']:[n]);noms=[...new Set(noms.flatMap(n=>/^homme~?$/.test(n)?[n,...['passant','homme-tete','homme-tete-b','homme-jeune','homme-jeune-b','homme-jeune-c','homme-v1','homme-v3','homme-v9','homme-v12'].map(k=>n.replace('homme',k))]:[n]))];await Promise.all(noms.map(async n=>{if(!MAILLES.has(n)){const r=await fetch(base+'m/'+n.replace('~','')+'-'+(n.endsWith('~')?2/* vu de loin */:Math.min(2,Q.lod+(/^(rocher|panier|branche)/.test(n)||HUMAINS.has(n)&&!Q.lod?1:0)))+'.bin'+VER);if(!r.ok)throw Error('maille '+n);const b=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(),L=new DataView(b).getUint32(0,true),h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,L)));let o=4+L;const P=new Uint16Array(b,o,h.n*4);o+=h.n*8;const N=new Int8Array(b,o,h.n*4);o+=h.n*4;const p=new Float32Array(h.n*3),q=new Float32Array(h.n*3);for(let i=0;i<h.n;i++)for(let j=0;j<3;j++){p[i*3+j]=h.mn[j]+P[i*4+j]/65535*(h.mx[j]-h.mn[j]);q[i*3+j]=N[i*4+j]/127}const m={pos:p,nor:q,mn:h.mn,mx:h.mx};if(h.uv){m.uv=new Float32Array(b,o,h.n*2);o+=h.n*8}if(h.col){m.col=new Uint8Array(b,o,h.n*4);o+=h.n*4}m.idx=h.g?new Uint32Array(b,o,h.i):new Uint16Array(b,o,h.i);MAILLES.set(n,m)}avance?.(++f,noms.length)}))}

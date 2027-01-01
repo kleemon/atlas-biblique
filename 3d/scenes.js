@@ -1,12 +1,12 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=7eb0a932';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=7eb0a932';
-import{herode}from'./herode.js?v=7eb0a932';
-import{capernaum}from'./capernaum.js?v=7eb0a932';
-import{creche}from'./bethleem.js?v=7eb0a932';
-import{bethesda}from'./bethesda.js?v=7eb0a932';
-import{navire}from'./navire.js?v=7eb0a932';
-import*as O from'./objets.js?v=7eb0a932';
+import{C}from'./outils.js?v=5899e601';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=5899e601';
+import{herode}from'./herode.js?v=5899e601';
+import{capernaum}from'./capernaum.js?v=5899e601';
+import{creche}from'./bethleem.js?v=5899e601';
+import{bethesda}from'./bethesda.js?v=5899e601';
+import{navire}from'./navire.js?v=5899e601';
+import*as O from'./objets.js?v=5899e601';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -127,7 +127,7 @@ export const SCENES=[
  sait:'Les fouilles ont dégagé des maisons de basalte autour de cours, des fours, des moulins, des pressoirs et des hameçons. Un mur de basalte daté du Ier siècle se trouve sous la synagogue de calcaire que l\'on visite aujourd\'hui. La coque de la barque est conservée au musée de Ginosar.',
  sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, l\'enduit de terre, les abris sur les toits, les cultures autour du village, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
  src:[['Simon Peter in Capernaum, Brigham Young University','https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village'],['La barque de Galilée, Wikipédia (en)','https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat'],['Capernaum, Wikipédia (en)','https://en.wikipedia.org/wiki/Capernaum'],['La synagogue de Capernaüm, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/synagogue-where-jesus-preached-found-at-capernaum/']]},
-{id:'bateau-de-paul',besoin:["homme","ancien","femme","homme~","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
+{id:'bateau-de-paul',pnj:1,besoin:["homme-paul","homme-centurion","homme-soldat-a","homme-soldat-b","homme-porteur","homme-porteur~","homme-pecheur","homme-pecheur~","homme-tete","homme-tete-b","homme-v1","homme-v9","homme-v12","homme-v3~","homme-jeune","homme-jeune-b","homme-jeune-c~","passant~","ancien","femme","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
  vue:v(-30,13,33,-1,3.2,0),vueO:v(-9,17,17,0,-1,0),max:230,
  t:'Le navire d\'Alexandrie qui emmène Paul prisonnier vers Rome. Après quatorze jours de tempête, il est ancré par l\'arrière devant une côte que personne ne reconnaît : Malte.',
  d:[['À bord','276 personnes','Actes 27.37'],['Coque','sans mesure dans le texte','42 × 11 m'],['Fond de la mer','20 puis 15 brasses','environ 37 puis 28 m'],['Ancres jetées','4, depuis la poupe','Actes 27.29']],
@@ -143,24 +143,24 @@ export const SCENES=[
  sait:'Le récit de Luc est l\'un des plus précis de l\'Antiquité sur la navigation. L\'épave de la Madrague de Giens, un navire marchand romain, mesure environ 40 m. Lucien décrit un navire à blé d\'Alexandrie d\'environ 55 m, l\'Isis. De nombreux jas d\'ancre romains en plomb ont été trouvés à Malte.',
  sup:'La taille et la forme de ce navire, sa cabine, ses couleurs, son col de cygne et la place de chaque personne. Des jas de plomb trouvés à Malte ont été attribués à ce naufrage, sans preuve. Le lieu exact reste débattu, et la côte est imaginée.',
  src:[['Épave de la Madrague de Giens, Wikipédia (en)','https://en.wikipedia.org/wiki/Madrague_de_Giens_(shipwreck)'],['L\'Isis, Wikipédia (en)','https://en.wikipedia.org/wiki/Isis_(ship)'],['Ancres anciennes de Malte et Gozo, Université de Malte','https://www.um.edu.mt/library/oar/handle/123456789/25824']]},
-{id:'arche-de-l-alliance',besoin:["pretre","cherubin-genoux"],g:'Objets',n:'L\'arche de l\'alliance',s:'Le coffre et ses deux chérubins',ciel:'salle',fait:objet(O.archeAlliance,3,-1.9,-.6,.9),vue:v(1.5,1.45,2.5,-.1,.62,0),max:9,
+{id:'arche-de-l-alliance',pnj:1,besoin:["pretre","cherubin-genoux"],g:'Objets',n:'L\'arche de l\'alliance',s:'Le coffre et ses deux chérubins',ciel:'salle',fait:objet(O.archeAlliance,3,-1.9,-.6,.9),vue:v(1.5,1.45,2.5,-.1,.62,0),max:9,
  t:'Un coffre de bois couvert d\'or, fermé par un couvercle d\'or, le propitiatoire. Deux chérubins s\'y font face.',
  d:[['Longueur','2,5 coudées','1,12 m'],['Largeur et hauteur','1,5 coudée','0,67 m']],
  pts:[{n:'Les chérubins',p:v(.4,1.32,0),vue:v(.75,1.5,1.35,0,.98,0),r:[1,24,17,19],t:'Le texte décrit leurs ailes déployées et leur regard tourné vers le propitiatoire, mais pas leur corps.'},{n:'Le coffre',p:v(0,.5,.36),vue:v(.3,.85,1.7,0,.42,0),r:[1,24,9,10],t:'Bois d\'acacia couvert d\'or au dedans et au dehors, avec une bordure d\'or.'},{n:'Les barres',p:v(1.35,.24,.39),vue:v(2.2,.8,1.5,.7,.25,.2),r:[1,24,12,14],t:'Elles restent toujours en place : personne ne touche le coffre lui-même.'}],
  sait:'L\'arche n\'a jamais été retrouvée. La Bible ne raconte pas ce qu\'elle est devenue. Des coffres portés sur des barres et des figures ailées protectrices sont connus dans l\'art égyptien et proche-oriental.',sup:'L\'aspect humain et agenouillé des chérubins, les décors gravés, la longueur des barres et leur place près du bas.',src:[T1]},
-{id:'chandelier',besoin:["pretre"],g:'Objets',n:'Le chandelier à sept branches',s:'La menora d\'or battu',ciel:'salle',fait:objet(l=>O.chandelier(l),2.6,-1.35,-.4,.7),vue:v(.75,1.45,2.6,-.2,.75,0),max:8,
+{id:'chandelier',pnj:1,besoin:["pretre"],g:'Objets',n:'Le chandelier à sept branches',s:'La menora d\'or battu',ciel:'salle',fait:objet(l=>O.chandelier(l),2.6,-1.35,-.4,.7),vue:v(.75,1.45,2.6,-.2,.75,0),max:8,
  t:'Un pied, une tige et six branches en or battu, d\'une seule pièce, décorés de calices en forme d\'amande.',d:[['Hauteur','sans mesure dans le texte','1,35 m (tradition)'],['Poids','1 talent d\'or','environ 34 kg']],
  pts:[{n:'Les six branches',p:v(.37,.95,0),vue:v(.35,1.15,1.35,0,.85,0),r:[1,24,31,35],t:'Trois calices par branche et quatre sur la tige. Les branches sont courbes ici, comme sur l\'arc de Titus. Une tradition médiévale les veut droites.'},{n:'Les sept lampes',p:v(0,1.5,0),vue:v(.2,1.55,.95,0,1.25,0),r:[1,24,36,36],t:'De petites lampes à huile, posées au sommet et tournées vers l\'avant.'},{n:'Le pied',p:v(0,.28,.1),vue:v(.5,.65,1.2,0,.2,0),r:[1,24,30,30],t:'Trois pieds, comme le dit le Talmud. L\'arc de Titus montre un socle plein.'}],
  sait:'L\'arc de Titus, à Rome, montre le chandelier du second temple emporté en l\'an 70. La pierre de Magdala, taillée avant 70, en porte une autre image ancienne.',sup:'La hauteur, tirée du Talmud (18 palmes), la courbe des branches et la forme du pied.',src:[['Temple menorah, Wikipédia (en)','https://en.wikipedia.org/wiki/Temple_menorah'],['Pierre de Magdala, Live Science','https://www.livescience.com/archaeology/magdala-stone-2-000-year-old-carving-from-jerusalem-is-worlds-oldest-known-depiction-of-a-menorah']]},
-{id:'table-des-pains',besoin:["pretre"],g:'Objets',n:'La table des pains',s:'Les pains de proposition',ciel:'salle',fait:objet(O.table,2.6,-1.5,-.3,.8),vue:v(1.1,1.45,2.2,-.15,.6,0),max:8,
+{id:'table-des-pains',pnj:1,besoin:["pretre"],g:'Objets',n:'La table des pains',s:'Les pains de proposition',ciel:'salle',fait:objet(O.table,2.6,-1.5,-.3,.8),vue:v(1.1,1.45,2.2,-.15,.6,0),max:8,
  t:'Une petite table d\'acacia couverte d\'or, portée elle aussi par des barres.',d:[['Longueur','2 coudées','0,90 m'],['Largeur','1 coudée','0,45 m'],['Hauteur','1,5 coudée','0,67 m']],
  pts:[{n:'Les douze pains',p:v(.23,1.02,0),vue:v(.5,1.15,.95,.05,.78,0),r:[2,23,4,7],t:'Deux piles de six, renouvelées chaque sabbat.'},{n:'Les coupes',p:v(0,.95,.09),vue:v(-.35,1.1,.85,0,.75,0),r:[1,24,28,28],t:'Plats, coupes et calices d\'or pour les offrandes. Leur forme n\'est pas décrite.'}],
  sait:'L\'arc de Titus montre aussi la table du second temple, avec deux coupes.',sup:'Les pieds droits, la forme des pains et celle des coupes.',src:[T1]},
-{id:'autel-de-bronze',besoin:["pretre"],g:'Objets',n:'L\'autel des holocaustes',s:'L\'autel portatif du tabernacle',ciel:'salle',fait:objet(O.autelBronze,4.4,-2.5,-.4,.8),vue:v(3.1,2.7,4.4,-.2,.7,0),max:14,
+{id:'autel-de-bronze',pnj:1,besoin:["pretre"],g:'Objets',n:'L\'autel des holocaustes',s:'L\'autel portatif du tabernacle',ciel:'salle',fait:objet(O.autelBronze,4.4,-2.5,-.4,.8),vue:v(3.1,2.7,4.4,-.2,.7,0),max:14,
  t:'Un cadre creux en bois couvert de bronze, fait pour être porté avec le reste du sanctuaire.',d:[['Côtés','5 × 5 coudées','2,25 m'],['Hauteur','3 coudées','1,35 m']],
  pts:[{n:'Les cornes',p:v(1.04,1.75,1.04),vue:v(2.3,2.1,2.4,.7,1.35,.7),r:[1,26,1,1],t:'Une à chaque angle, d\'une pièce avec l\'autel.'},{n:'La grille',p:v(0,.6,1.2),vue:v(.8,1.2,3.1,0,.5,1),r:[1,26,3,4],t:'Un treillis de bronze, du bas jusqu\'à mi-hauteur. Sa place exacte est discutée : autour ou à l\'intérieur.'},{n:'Les barres',p:v(1.85,.75,1.22),vue:v(3.2,1.4,2.7,1.2,.5,.9),r:[1,26,5,6],t:'Passées dans quatre anneaux pour le transport.'}],
  sait:'Des autels à quatre cornes, en pierre, ont été trouvés à Beer-Sheva et à Megiddo, entre autres.',sup:'Le rebord, le feu et la grille placée à l\'extérieur.',src:[T1]},
-{id:'mer-de-bronze',besoin:["pretre","boeuf"],g:'Objets',n:'La mer de bronze',s:'Le grand bassin du temple',ciel:'jourO',fait:objet(O.mer,7,-4.6,1.4,1.2),vue:v(5.6,3.9,7.6,-.3,1.7,0),max:24,
+{id:'mer-de-bronze',pnj:1,besoin:["pretre","boeuf"],g:'Objets',n:'La mer de bronze',s:'Le grand bassin du temple',ciel:'jourO',fait:objet(O.mer,7,-4.6,1.4,1.2),vue:v(5.6,3.9,7.6,-.3,1.7,0),max:24,
  t:'Un immense bassin rond, coulé en bronze et porté par douze bœufs tournés trois par trois vers les points cardinaux.',d:[['Diamètre','10 coudées','4,50 m'],['Hauteur du bassin','5 coudées','2,25 m'],['Épaisseur','1 palme','7,5 cm']],
  pts:[{n:'Les douze bœufs',p:v(2.7,1.9,.2),vue:v(5.6,1.9,3.2,1.9,1.1,.3),r:[10,6,24,24],t:'Trois regardent vers chaque point cardinal, l\'arrière du corps en dedans. Leur taille n\'est pas donnée.'},{n:'Le bord en fleur de lis',p:v(1.6,3.9,1.6),vue:v(3.6,4.6,3.8,1.2,3.4,1.2),r:[10,6,25,25],t:'Le bord s\'évase comme celui d\'une coupe.'},{n:'Les coloquintes',p:v(0,3.3,2.2),vue:v(.7,3.4,4,0,3.1,1.8),r:[10,6,23,23],t:'Deux rangs, dix par coudée selon le texte. Le modèle en montre cinq par coudée, pour qu\'ils restent lisibles.'}],
  sait:'Les Babyloniens ont brisé la mer pour emporter le bronze (2 Rois 25.13). Un grand bassin de pierre trouvé à Amathonte, à Chypre, sert souvent de comparaison.',sup:'La forme du bol, la taille des bœufs et le pied central.',src:[T1]}
