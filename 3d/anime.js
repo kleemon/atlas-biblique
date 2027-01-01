@@ -1,6 +1,6 @@
 /* Mouvements simples des personnages, calculés sommet par sommet par la carte graphique. p en mètres depuis les pieds, z vers l'avant. */
 /* vie : phase, tête (droite-gauche), pas (plus huit tours pour qui porte un bâton), allure (0 arrêté, 1 en marche, de 0 à -1 : arrêté et qui parle avec la main) */
-export const PNJ_GLSL={decl:`attribute vec4 vie;float gTi=0.,gJa=0.,gRi=0.;/* gJa : 1 sur la peau, jambes nues comprises *//* 1 sur la tunique, le manteau et le voile : jamais pris pour un pied */
+export const PNJ_GLSL={decl:`attribute vec4 vie;float gTi=0.,gRi=0.,gJa=0.;/* gJa : 1 sur la peau, jambes nues comprises *//* 1 sur la tunique, le manteau et le voile : jamais pris pour un pied */
 /* Marche. Une foulée (deux pas) fait 1,08 m sur un corps de 1,72 m : foule.js avance la phase d'autant, si bien qu'un pied posé recule sous le corps exactement à la vitesse où le corps avance, donc ne glisse pas.
    u : phase d'une jambe, 0 quand le talon touche, appui jusqu'à .62, puis le pied passe devant. Rend la cheville A, le genou K (z, y), l'angle du pied (> 0 : talon levé), son avance et sa levée. Appui 62 %, talon levé dès 36 % : Perry, Gait Analysis, 1992. Genou placé par les deux longueurs de la jambe (loi des cosinus). */
 const vec2 cH=vec2(0.,.90),cK=vec2(.035,.50),cA=vec2(.015,.068);

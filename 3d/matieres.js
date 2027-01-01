@@ -1,9 +1,9 @@
 /* Matières du mode 3D : photographies allégées (Poly Haven et ambientCG, CC0), reliefs calculés, niveaux de détail selon l'appareil. */
-import*as T from'../lib/three/three.min.js?v=19592023';
-import{MOY,TAILLES}from'./t/moyennes.js?v=19592023';
-import{U as CL,GLSL as CLARTE}from'./clarte.js?v=19592023';
-import{humain}from'./humainGL.js?v=19592023';
-import{UE,SOUS}from'./eau.js?v=19592023';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=19592023';
+import*as T from'../lib/three/three.min.js?v=a4a102a9';
+import{MOY,TAILLES}from'./t/moyennes.js?v=a4a102a9';
+import{U as CL,GLSL as CLARTE}from'./clarte.js?v=a4a102a9';
+import{humain}from'./humainGL.js?v=a4a102a9';
+import{UE,SOUS}from'./eau.js?v=a4a102a9';import{PNJ_GLSL,BETE_GLSL}from'./anime.js?v=a4a102a9';
 /* t : taille des images, lod : finesse des sculptures (0 = la plus fine), g : finesse des formes, veg : végétation, o : ombres, px : pixels, fx : occlusion et halo, blocs : pierres et planches modelées une à une */
 export const NIVEAUX={
  leger:{n:'Léger',t:0,lod:2,g:.55,veg:.25,o:1024,px:1.25,fx:0,blocs:0,sol:110,sonde:64},
@@ -30,7 +30,7 @@ const NO=32,UN={uNo:{value:null}};function grain(){if(UN.uNo.value)return;const 
 /* o : v variation à grande échelle, jour lumière qui traverse l'étoffe, vent, terrain [matière, matière], eau */
 function patche(m,o){m.userData.sonde={value:0};if(o.carte){m.userData.carte={value:null};m.userData.carteB={value:new T.Vector4}}if(o.fond){m.transparent=true;m.userData.fond={value:null};m.userData.fondB={value:new T.Vector4}}/* images du terrain demandées tout de suite, pour qu'on les attende avec les autres */if(o.hum==='peau')image('peau-micro','n');for(const x of o.terrain||[]){image(x.t,'a',1);image(x.t,'n')}m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uZA:ZA,uZB:ZB,uT:TEMPS,uS:m.userData.sonde},CL,UE);
  s.vertexShader='varying vec3 vMo;uniform float uT;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+(o.vent?`{vec4 q=modelMatrix*${'vec4(transformed,1.)'};\n#ifdef USE_INSTANCING\nq=modelMatrix*instanceMatrix*vec4(transformed,1.);\n#endif\nfloat h=clamp(transformed.y,0.,1.5);transformed.x+=${o.vent.toFixed(3)}*h*sin(uT*1.4+q.x*.8+q.z*.5);transformed.z+=${(o.vent*.7).toFixed(3)}*h*sin(uT*1.1+q.z*.9);}`:'')).replace('#include <worldpos_vertex>','#include <worldpos_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvMo=(modelMatrix*q).xyz;}');
- if(o.pnj)s.vertexShader=(o.peau?PNJ_GLSL.decl.replace('gJa=0.','gJa=1.'):PNJ_GLSL.decl)+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+PNJ_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\n'+PNJ_GLSL.corps);if(o.pnj)s.vertexShader=s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','').replace(/^/,'varying vec3 vMo;uniform float uT;\n');
+ if(o.pnj)s.vertexShader=(o.peau?PNJ_GLSL.decl.replace('gJa=0.','gJa=1.'):PNJ_GLSL.decl)+'\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+PNJ_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\n'+PNJ_GLSL.corps);/* de loin aussi, le pectoral reste rigide (outils.js) */if(o.pnj&&!o.hum&&!o.peau)s.vertexShader='attribute vec2 eto;\n'+s.vertexShader.replace('void main() {','void main() {\ngRi=clamp(-eto.x-2.,0.,1.);');if(o.pnj)s.vertexShader=s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','').replace(/^/,'varying vec3 vMo;uniform float uT;\n');
  if(o.bete)s.vertexShader='varying vec4 vB;\n'+s.vertexShader.replace('varying vec3 vMo;uniform float uT;\n','varying vec3 vMo;uniform float uT;\n'+BETE_GLSL.decl).replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n'+BETE_GLSL.normale).replace('#include <begin_vertex>','#include <begin_vertex>\nvB=vec4(position,bete.y);'+BETE_GLSL.corps);
  let f=s.fragmentShader,pre=(o.bete?'varying vec4 vB;float hB,fB,oB=0.;\n':'')+'varying vec3 vMo;uniform vec4 uZA['+NZ+'],uZB['+NZ+'];uniform float uS,uT;/* part du ciel qui arrive ici, pour les reflets ajoutés */vec3 kL=vec3(1.);\n'+CLARTE+BRUIT+`
  float zoneK(){float k=1.;for(int i=0;i<${NZ};i++){vec3 c=(uZA[i].xyz+uZB[i].xyz)*.5,h=(uZB[i].xyz-uZA[i].xyz)*.5,d=abs(vMo-c)-h;float e=max(d.x,max(d.y,d.z));k=min(k,mix(uZA[i].w,1.,smoothstep(-uZB[i].w,uZB[i].w*.25,e)));}return k;}\n`;
