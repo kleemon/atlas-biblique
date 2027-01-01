@@ -11,7 +11,7 @@ T="Au commencement, Dieu créa les cieux et la terre. La terre était informe et
 F=" Dieu appela la lumière jour, et il appela les ténèbres nuit. Ainsi, il y eut un soir, et il y eut un matin : ce fut le premier jour."
 M=" Dieu dit : Que la lumière soit ! Et la lumière fut. Dieu vit que la lumière était bonne ; et Dieu sépara la lumière d'avec les ténèbres."
 REF={'6':T+M+F,'7b':T+F,'11':T+F}
-a=argparse.ArgumentParser();a.add_argument('--voix',default='6');a.add_argument('--version',default='lsg');a.add_argument('--chapitres');a.add_argument('--lot',type=int,default=32);a.add_argument('--places',type=int,default=45000,help='mémoire : pas gardés en même temps');a.add_argument('--decodage',type=int,default=8);a.add_argument('--ecoute',type=int,default=16);a.add_argument('--fenetre',type=int,default=600);a.add_argument('--appareil',default='cuda:0');a.add_argument('--sans-controle',action='store_true');a=a.parse_args()
+a=argparse.ArgumentParser();a.add_argument('--voix',default='6');a.add_argument('--version',default='lsg');a.add_argument('--chapitres');a.add_argument('--lot',type=int,default=64);a.add_argument('--places',type=int,default=60000,help='mémoire : pas gardés en même temps');a.add_argument('--decodage',type=int,default=8);a.add_argument('--ecoute',type=int,default=16);a.add_argument('--fenetre',type=int,default=1200);a.add_argument('--appareil',default='cuda:0');a.add_argument('--sans-controle',action='store_true');a=a.parse_args()
 L=json.load(gzip.open(I/f'textes/{a.version}.json.gz','rt',encoding='utf8'));CH={}
 for b,c,v,t in L: CH.setdefault((b,c),[]).append((v,t))
 if a.chapitres:
@@ -60,8 +60,11 @@ def note(textes,sons):  # 0 à 1 ; durée plausible et texte retrouvé
     N=[]
     for t,x in zip(textes,sons): v=len(t)/max(.1,len(x)/SR);N.append(1. if 5<v<24 or len(t)<25 and .3<len(x)/SR<5 else .2)
     if asr:
-        R=asr([{'raw':x,'sampling_rate':SR} for x in sons],batch_size=a.ecoute,generate_kwargs={'language':'french','task':'transcribe','num_beams':1},return_timestamps=max(map(len,sons))>29*SR) if sons else []
-        N=[min(n,accord(t,r['text'])) for n,t,r in zip(N,textes,R)]
+        def relit(l,n): return asr([{'raw':sons[i],'sampling_rate':SR} for i in l],batch_size=n,generate_kwargs={'language':'french','task':'transcribe','num_beams':1},return_timestamps=max(len(sons[i]) for i in l)>29*SR)
+        R=relit(range(len(sons)),a.ecoute) if sons else [];A=[accord(t,r['text']) for t,r in zip(textes,R)]
+        for i,t in enumerate(textes):  # en groupe la relecture se trompe parfois : on réécoute seul avant de refaire
+            if A[i]<.9<=N[i]: A[i]=max(A[i],accord(t,relit([i],1)[0]['text']))
+        N=[min(n,x) for n,x in zip(N,A)]
     return N
 def ecrit(p,x):
     p.parent.mkdir(parents=True,exist_ok=True);tmp=p.with_suffix('.tmp');y=(np.clip(x,-1,1)*32767).astype(np.int16)
