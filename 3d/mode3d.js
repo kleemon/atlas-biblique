@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=f5c69b6f';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=f5c69b6f';
-import{Rayons}from'./rayons.js?v=f5c69b6f';
-import{Foule}from'./foule.js?v=f5c69b6f';import{animeTout}from'./anime.js?v=f5c69b6f';import{vivants}from'./outils.js?v=f5c69b6f';
-import{T,M}from'./outils.js?v=f5c69b6f';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=f5c69b6f';
-import{SCENES}from'./scenes.js?v=f5c69b6f';
-import{DETAILS}from'./details.js?v=f5c69b6f';
-import{RECITS}from'./recits.js?v=f5c69b6f';
-import*as SONS from'./sons.js?v=f5c69b6f';
-import{Murs,Marcheur}from'./visite.js?v=f5c69b6f';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=cb1f5fa9';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=cb1f5fa9';
+import{Rayons}from'./rayons.js?v=cb1f5fa9';
+import{Foule}from'./foule.js?v=cb1f5fa9';import{animeTout}from'./anime.js?v=cb1f5fa9';import{vivants}from'./outils.js?v=cb1f5fa9';
+import{T,M}from'./outils.js?v=cb1f5fa9';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=cb1f5fa9';
+import{SCENES}from'./scenes.js?v=cb1f5fa9';
+import{DETAILS}from'./details.js?v=cb1f5fa9';
+import{RECITS}from'./recits.js?v=cb1f5fa9';
+import*as SONS from'./sons.js?v=cb1f5fa9';
+import{Murs,Marcheur}from'./visite.js?v=cb1f5fa9';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},

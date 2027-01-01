@@ -1,10 +1,10 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=f5c69b6f';
-import{garnit}from'./lieux.js?v=f5c69b6f';
-import{marches,etages,corniche}from'./herode.js?v=f5c69b6f';
-import{rond}from'./capernaum.js?v=f5c69b6f';
-import*as V from'./vie.js?v=f5c69b6f';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=cb1f5fa9';
+import{garnit}from'./lieux.js?v=cb1f5fa9';
+import{marches,etages,corniche}from'./herode.js?v=cb1f5fa9';
+import{rond}from'./capernaum.js?v=cb1f5fa9';
+import*as V from'./vie.js?v=cb1f5fa9';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
@@ -69,10 +69,10 @@ export function bethesda(){
   for(let i=0;i<26;i++){const a=al()*2-1,x=i%3?GX+al()*GL:GX+GL+.8,z=i%3?(a<0?-1:1)*(GZ+.6):a*GZ;l.seme(M.rocher(),i%2?'rocher-a':'rocher-b',[x,h(x,z)-.25,z,0,al()*6,0,.5+al()*.8])}}
  /* ---------- le récit : Jésus et l'homme malade depuis trente-huit ans ---------- */
  const pe=(n,x,z,a,o={},y=0)=>personne(l,n,x,y,z,a,{va:0,...o});
- {const x=-31.1,z=18;l.dans([x,0,z,0,.5,0],()=>couche(l,'homme',{robe:0xb7a486,manteau:0x6f6250,coiffe:0xb9a98c,barbe:0x8b8175}));pe('homme',x+1.35,z-.35,-PI/2-.35,{robe:0xeee6d4,manteau:0x7a3b2a,coiffe:0xf0e9da,/* Jésus : teint mat de Galilée, fixé et non tiré au sort */peau:0xc2987c});pe('homme',x+2.1,z-1.7,-PI/2+.5,{robe:0xc9b48e,manteau:0x39506b});pe('ancien',x+.7,z-2.7,.1,{robe:0xd2c3a2,manteau:0x5b4a2f});O(l,x-1,z-1)}
+ {const x=-31.1,z=18;l.dans([x,0,z,0,.5,0],()=>couche(l,'homme',{robe:0xb7a486,manteau:0x6f6250,coiffe:0xb9a98c,barbe:0x8b8175}));pe('homme-jesus',x+1.35,z-.35,-PI/2-.35,{robe:0xeee6d4,manteau:0x7a3b2a,coiffe:0xf0e9da,/* Jésus : teint mat de Galilée, fixé et non tiré au sort */peau:0xc2987c});pe('homme',x+2.1,z-1.7,-PI/2+.5,{robe:0xc9b48e,manteau:0x39506b});pe('ancien',x+.7,z-2.7,.1,{robe:0xd2c3a2,manteau:0x5b4a2f});O(l,x-1,z-1)}
  function O(l,x,z){/* cruche, écuelle et bâton du malade */l.tour(M.argile(),[[0,0],[.09,0],[.14,.1],[.15,.2],[.1,.31],[.06,.35],[.075,.4],[.06,.4]],x,0,z,20);l.tour(M.argile(),[[0,.01],[.06,0],[.12,.05],[.13,.07],[.11,.06],[0,.025]],x+.38,0,z+.1,20);l.barre(M.perche(),[x-.4,0,z],[x-.95,1.3,z-.1],.018,8)}
  /* malades sous les portiques : quelques attitudes, répétées */
- const AT=[(q,e='')=>couche(q,'homme'+e,{robe:0xa98e68,manteau:0x46553a}),(q,e='')=>couche(q,'homme'+e,{barbe:0xa39a8e,coiffe:0xc7b48f,robe:0xc9b48e,manteau:0x5d2b2a}),(q,e='')=>couche(q,'homme'+e,{robe:0xd2c3a2,manteau:0x4b3a52,coiffe:0xa08c6d}),(q,e='')=>{/* sans manteau : le bras tient la béquille */personne(q,'homme-jeune'+e,0,0,0,0,{va:0,dur:1,robe:0xbca57c});canne(q)},(q,e='')=>{personne(q,'homme-jeune'+e,0,0,0,0,{va:0,dur:1,robe:0xcbb893,manteau:0x6e2f27});q.barre(M.perche(),[.35,0,.38],[.275,.89,.085],.016,7)},(q,e='')=>{personne(q,'femme'+e,0,0,0,0,{robe:0x7d4038,manteau:0x2f4a63,coiffe:0xe3d6bb})},(q,e='')=>{personne(q,'homme'+e,0,0,0,0,{va:0,robe:0xa98f63,manteau:0x2f4a63});personne(q,'ancien'+e,.62,0,-.05,.1,{va:0,robe:0xd9ccb0,manteau:0x5a4632})}],L=AT.map(()=>[]),vus=[[-31,18],[-29.7,16.2],[-29.6,21],[-29.6,23],[-31,20.6],[-6,54],[6,54],[31,3.5]];
+ const AT=[(q,e='')=>couche(q,'homme'+e,{robe:0xa98e68,manteau:0x46553a}),(q,e='')=>couche(q,'homme'+e,{barbe:0xa39a8e,coiffe:0xc7b48f,robe:0xc9b48e,manteau:0x5d2b2a}),(q,e='')=>couche(q,'homme'+e,{robe:0xd2c3a2,manteau:0x4b3a52,coiffe:0xa08c6d}),(q,e='')=>{/* sans manteau : le bras tient la béquille */personne(q,'homme-jeune'+e,0,0,0,0,{va:0,dur:1,robe:0xbca57c});canne(q)},(q,e='')=>{personne(q,'homme-jeune-b'+e,0,0,0,0,{va:0,dur:1,robe:0xcbb893,manteau:0x6e2f27});q.barre(M.perche(),[.35,0,.38],[.275,.89,.085],.016,7)},(q,e='')=>{personne(q,'femme'+e,0,0,0,0,{robe:0x7d4038,manteau:0x2f4a63,coiffe:0xe3d6bb})},(q,e='')=>{personne(q,'homme'+e,0,0,0,0,{va:0,robe:0xa98f63,manteau:0x2f4a63});personne(q,'ancien'+e,.62,0,-.05,.1,{va:0,robe:0xd9ccb0,manteau:0x5a4632})}],L=AT.map(()=>[]),vus=[[-31,18],[-29.7,16.2],[-29.6,21],[-29.6,23],[-31,20.6],[-6,54],[6,54],[31,3.5]];
  const place=(x,z,ry)=>{if(vus.some(v=>Math.hypot(v[0]-x,v[1]-z)<2.3))return;vus.push([x,z]);const i=al()<.56?al()*3|0:3+(al()*4|0),t=ry+(al()-.5)*.6;/* le trajet de la visite guidée reste libre */if(i>2&&x<-4&&z>52&&z<55)return;L[i].push([x,0,z,0,t,0])};
  for(let i=0;i<34+16*Q.veg;i++){const t=al(),u=al();if(t<.4)place(-X-2.6-al()*2.8,mele(5,48,u),PI/2);else if(t<.6)place(mele(-26,26,u),al()<.5?-.6:.7,al()<.5?0:PI);else if(t<.76)place(mele(-26,26,u),S0+2.6+al()*2.8,PI);else if(t<.9)place(X+2.6+al()*2.8,mele(-38,46,u),-PI/2);else place(mele(-26,26,u),N0-2.6-al()*2.6,0)}
  L.forEach((v,i)=>{if(v.length)etages(l,v.sort((a,b)=>a[0]*.3+a[2]-b[0]*.3-b[2]),(q,f)=>AT[i](q,f?'':'~'),20,2)});
