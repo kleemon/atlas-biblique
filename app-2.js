@@ -470,13 +470,15 @@ $('#corps').addEventListener('click',e=>{
  else if(d.a==='re')E.mode==='index'?index():E.mode==='par'?recits():texte()});
 /* ---------- du mot traduit au mot hébreu ou grec : lexique appris sur les versets, puis choix dans le verset ---------- */
 const LXQ={},lgL=v=>v==='vul'?'la':v==='kjv'||v==='bsb'?'en':'fr';
-const lexique=(l,h)=>LXQ[l+h]??=js(`lex-${l}-${h}.json`).catch(e=>{delete LXQ[l+h];throw e});
+const lexique=(l,h)=>LXQ[l+h]??=js(`lex2-${l}-${h}.json`).catch(e=>{delete LXQ[l+h];throw e});
 /* mots : ceux du verset traduit ; orig : [mot, numéro] ; rend pour chaque mot la place de son mot original, ou -1 */
 function relie(mots,orig,lx){
- const P=[],R=mots.map(()=>-1),S=mots.map(()=>0),n=mots.length,m=orig.length,pris=new Map();
- mots.forEach((w,i)=>{const e=lx[w];if(!e||w.length<3)return;for(let j=0;j<m;j++){const k=+orig[j][1];if(!k)continue;for(let x=1;x<e.length;x+=2)if(e[x]===k){const p=e[x+1];if(p>e[0]&&p>11)P.push([p*(.3+.7*Math.exp(-5*Math.abs((i+.5)/n-(j+.5)/m))),i,j,p])}}});
+ const P=[],F=[],R=mots.map(()=>-1),S=mots.map(()=>0),n=mots.length,m=orig.length,pris=new Map();
+ mots.forEach((w,i)=>{const e=lx[w];if(!e||w.length<3)return;for(let j=0;j<m;j++){const k=+orig[j][1];if(!k)continue;for(let x=1;x<e.length;x+=2)if(e[x]===k||k===3069&&e[x]===3068){const p=e[x+1];if(p>e[0]&&p>11)P.push([p*(.3+.7*Math.exp(-5*Math.abs((i+.5)/n-(j+.5)/m))),i,j,p]);else if(p>e[0]&&p>5)F.push([p*(.2+.8*Math.exp(-6*Math.abs((i+.5)/n-(j+.5)/m))),i,j,p])}}});
  P.sort((a,b)=>b[0]-a[0]);
  for(const libre of[1,0])for(const[,i,j,p]of P){if(R[i]>=0)continue;const q=pris.get(j);if(q&&(libre&&q.m.has(mots[i])||p<.5*q.p))continue;R[i]=j;S[i]=p;if(q){q.m.add(mots[i]);q.p=Math.max(q.p,p)}else pris.set(j,{p,m:new Set([mots[i]])})}
+ /* dernier recours : un mot resté seul, avec un mot original resté seul ; toujours signalé comme incertain */
+ F.sort((a,b)=>b[0]-a[0]);for(const[,i,j,p]of F)if(R[i]<0&&!pris.has(j)){R[i]=j;S[i]=p;pris.set(j,{p,m:new Set()})}
  return{R,S}}
 const motc=document.createElement('div');motc.id='motc';motc.hidden=true;motc.setAttribute('role','dialog');motc.setAttribute('aria-label','Mot original');document.body.append(motc);
 let nMot=0,wMot=null;
@@ -493,7 +495,8 @@ async function motLu(w){
   const O=ver==='lxx'?motsS(g):mots0(g),r=document.createRange();r.setStart(p,0);r.setEndBefore(w);const f=r.cloneContents();f.querySelectorAll('.nv,.lab').forEach(x=>x.replaceWith(' '));
   const net=p.cloneNode(true);net.querySelectorAll('.nv,.lab').forEach(x=>x.replaceWith(' '));
   const M=(net.textContent.match(MOT)||[]).map(x=>x.toLowerCase()),i=(f.textContent.match(MOT)||[]).length,{R,S:Q}=relie(M,O,lx),j=R[i],s=j>=0&&S.get(h+O[j][1]);
-  if(!s)return montre(`<p>Aucun mot ${he?'hébreu':'grec'} précis ne lui correspond de façon sûre. C'est souvent un mot de liaison, ou une expression rendue librement.</p><div class="ma"><button class="bt" data-m="vs">Voir tous les mots ${he?'hébreux':'grecs'} du verset</button>${ch}</div>`);
+  const pr=new Set(R),OUT=h==='H'?[853,413,834,5921]:[3588,2532,1161,846,3739],seuls=s?[]:[...new Set(O.filter((x,k)=>x[1]&&!pr.has(k)&&!OUT.includes(+x[1])).map(x=>S.get(h+x[1])).filter(Boolean))].slice(0,4);
+  if(!s)return montre(`<p>Aucun mot ${he?'hébreu':'grec'} précis ne lui correspond de façon sûre. C'est souvent un mot de liaison, ou une expression rendue librement.</p>${seuls.length?`<p class="note">Mots du verset qui restent sans correspondance : ${seuls.map(x=>`<button class="mq" data-m="st" data-id="${x.id}"><span lang="${lh}">${esc(x.m)}</span> ${esc(sens(x).split(/[,;]/)[0].slice(0,24))}, ${x.id}</button>`).join(' ')}</p>`:''}<div class="ma"><button class="bt" data-m="vs">Voir tous les mots ${he?'hébreux':'grecs'} du verset</button>${ch}</div>`);
   const W=[...p.querySelectorAll('.w')];let k=-1;const it=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);for(let x;x=it.nextNode();){const e=x.parentElement;if(e.closest('.nv,.lab'))continue;for(const _ of x.data.match(MOT)||[]){k++;if(R[k]===j&&e.classList.contains('w'))e.classList.add('lie')}}
   const eq=(ver==='lxx'||!s.eq?.length?[]:s.eq.slice(0,2)).map(x=>S.get(x[0])).filter(Boolean);
   montre(`<p class="mo"><span lang="${lh}"${he?' dir="rtl"':''}>${esc(O[j][0].replace(/[,.;·:]+$/,''))}</span></p><p class="ml">${he?'Hébreu ou araméen':'Grec'}, forme du dictionnaire : <b lang="${lh}">${esc(s.m)}</b> <i>${esc(s.t)}</i></p><p class="ms">${esc(sens(s))}</p>${Q[i]<25?'<p class="note">Correspondance incertaine, à vérifier dans le verset.</p>':''}<div class="ma"><button class="bt fort" data-m="st" data-id="${s.id}">Fiche Strong ${s.id}</button>${ch}<button class="bt" data-m="vs">Tous les mots du verset</button></div>${eq.length?`<p class="note">${he?'Le plus souvent rendu dans la Septante par':'Traduit le plus souvent, dans la Septante,'} ${eq.map(x=>`<button class="mq" data-m="st" data-id="${x.id}"><span lang="${he?'grc':'he'}">${esc(x.m)}</span> ${x.id}</button>`).join(' et ')}</p>`:''}`);
