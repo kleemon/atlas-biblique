@@ -34,15 +34,15 @@ def pause():
         print('en pause, carte graphique libérée',flush=True);decharge()
         while (I/'PAUSE').exists(): time.sleep(5)
         print('reprise',flush=True);return True
-U='zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split();D='- - vingt trente quarante cinquante soixante'.split()
+NU='zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split();ND='- - vingt trente quarante cinquante soixante'.split()
 def nombre(n):
-    if n<20: return U[n]
+    if n<20: return NU[n]
     if n<100:
         d,u=divmod(n,10)
         if d in(7,9): d-=1;u+=10
-        b='quatre-vingt' if d==8 else D[d];return b+('s' if d==8 and not u else '')+('' if not u else ' et ' if u in(1,11) and d<8 else '-')+(U[u] if u else '')
+        b='quatre-vingt' if d==8 else ND[d];return b+('s' if d==8 and not u else '')+('' if not u else ' et ' if u in(1,11) and d<8 else '-')+(NU[u] if u else '')
     if n<1000:
-        c,u=divmod(n,100);return('' if c==1 else U[c]+' ')+'cent'+('s' if c>1 and not u else '')+(' '+nombre(u) if u else '')
+        c,u=divmod(n,100);return('' if c==1 else NU[c]+' ')+'cent'+('s' if c>1 and not u else '')+(' '+nombre(u) if u else '')
     if n<10**6:
         m,u=divmod(n,1000);return('' if m==1 else nombre(m)+' ')+'mille'+(' '+nombre(u) if u else '')
     return str(n)
