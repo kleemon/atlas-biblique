@@ -64,3 +64,14 @@ G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angl
  bras:{L:{cible:[.315,.865,-.040],vers:[.7,0,-.35],main:[-.02,-1,.03],paume:[-.12,0,-1],doigts:.22,pouce:.1},R:{cible:[-.075,1.135,.172],vers:[-1,-.35,-1.3],main:[.93,-.30,-.12],paume:[-.05,-.12,-1],doigts:.24,pouce:.08}},
  tours:{neck01:X(.10),neck02:X(.10),head:X(.12),'upperleg01.L':X(.05),'upperleg01.R':X(.045),'upperleg02.L':Y(.38),'upperleg02.R':Y(-.27),'foot.L':X(.50),'foot.R':X(.42)},
  habit:{couche:1,penche:.32,pan:.10,voile:{}}};
+/* ---------- à bord du navire de Paul (Actes 27) ---------- */
+/* soldats romains : rasés, cheveux courts, tunique au genou, ceinturon à plaques et glaive */
+const SOL={arme:1,nus:0,habit:{bas:.45,large:.40,manche:.40,serre:.004}};
+G['homme-soldat-a']={...G['homme-jeune-c'],graine:201,age:.14,court:.20,muscle:.45,barbe:0,visages:[],bras:G.homme.bras,...SOL};
+G['homme-soldat-b']={...G['homme-jeune-b'],graine:211,age:.20,court:.24,muscle:.4,poids:-.1,barbe:0,cheveux:1,visages:[],bras:{L:CEINT(1),R:G.homme.bras.R},...SOL};
+/* Julius, le centenier : plus âgé, mêmes armes */
+G['homme-centurion']={...G['homme-tete'],age:.36,muscle:.35,poids:.05,bras:{L:CEINT(1),R:G.homme.bras.R},graine:223,barbe:0,court:.24,cheveux:.9,boucle:1.1,visages:[],traits:{'nose/nose-hump-incr':.45,'head/head-rectangular':.35,'chin/chin-width-incr':.25,'cheek/x-cheek-bones-incr':.2},...SOL,habit:{...SOL.habit,bas:.42,manche:.46}};
+/* Paul : la soixantaine, barbe grise ; un pain rompu dans les mains (Actes 27.35) */
+G['homme-paul']={...G['homme-tete-b'],age:.52,graine:229,barbe:1.45,cheveux:.9,court:.45,visages:[],traits:{'nose/nose-hump-incr':.65,'nose/nose-scale-vert-incr':.25,'cheek/x-cheek-volume-decr':.3,'head/head-oval':.35},bras:G.pretre.bras,objet:'pain'};
+/* matelot qui porte un sac de blé */
+G['homme-porteur']={...G['homme-pecheur'],graine:233,muscle:.5,barbe:.6,visages:[],bras:G.porteuse.bras,objet:'sac'};

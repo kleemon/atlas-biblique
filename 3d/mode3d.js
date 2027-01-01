@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=e3ebc87b';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=e3ebc87b';
-import*as EAU from'./eau.js?v=e3ebc87b';import{Rayons}from'./rayons.js?v=e3ebc87b';
-import{Foule}from'./foule.js?v=e3ebc87b';import{animeTout}from'./anime.js?v=e3ebc87b';import{vivants}from'./outils.js?v=e3ebc87b';
-import{T,M}from'./outils.js?v=e3ebc87b';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=e3ebc87b';
-import{SCENES}from'./scenes.js?v=e3ebc87b';
-import{DETAILS}from'./details.js?v=e3ebc87b';
-import{RECITS}from'./recits.js?v=e3ebc87b';
-import*as DIT from'./dialogues.js?v=e3ebc87b';import*as SONS from'./sons.js?v=e3ebc87b';
-import{Murs,Marcheur}from'./visite.js?v=e3ebc87b';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=1f2ce5b2';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=1f2ce5b2';
+import*as EAU from'./eau.js?v=1f2ce5b2';import{Rayons}from'./rayons.js?v=1f2ce5b2';
+import{Foule}from'./foule.js?v=1f2ce5b2';import{animeTout}from'./anime.js?v=1f2ce5b2';import{vivants}from'./outils.js?v=1f2ce5b2';
+import{T,M}from'./outils.js?v=1f2ce5b2';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=1f2ce5b2';
+import{SCENES}from'./scenes.js?v=1f2ce5b2';
+import{DETAILS}from'./details.js?v=1f2ce5b2';
+import{RECITS}from'./recits.js?v=1f2ce5b2';
+import*as DIT from'./dialogues.js?v=1f2ce5b2';import*as SONS from'./sons.js?v=1f2ce5b2';
+import{Murs,Marcheur}from'./visite.js?v=1f2ce5b2';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -170,7 +170,7 @@ function ferme(){if(!ex)return;ex=null;$('#t-exp').hidden=true;boite.classList.r
 /* l'explication se ferme quand on s'éloigne */
 function loin(){if(ex&&exP.distanceTo(Ca.position)>Math.max(9,exD+7))ferme()}
 /* ce que dit quelqu'un, écrit au-dessus de sa tête, ou en bas de l'image s'il est hors du champ */
-let bu=null;function bulle(b){const n=$('#t-dit');if(!b){if(bu){bu=null;n.hidden=true}return}if(bu!==b.t){bu=b.t;n.innerHTML=`<b lang="he" dir="rtl">${P.esc(b.t)}</b><span>${P.esc(b.fr)}</span>`;n.hidden=false}/* à gauche de l'explication ouverte, s'il y a la place */const H=boite.clientHeight,l=n.offsetWidth/2+8,E=$('#t-exp'),L=!E.hidden&&E.offsetLeft>2*l?E.offsetLeft:boite.clientWidth,h=n.offsetHeight;w.set(b.x,b.y+.12,b.z).project(Ca);const ici=w.z<1&&Math.abs(w.x)<1&&Math.abs(w.y)<1.3,x=ici?(w.x+1)/2*boite.clientWidth:L/2,y=ici?(1-w.y)/2*H-h-6:H-h-90;n.style.transform=`translate(${Math.round(Math.max(l,Math.min(L-l,x))-l+8)}px,${Math.round(Math.max(8,Math.min(H-h-80,y)))}px)`}
+let bu=null;function bulle(b){const n=$('#t-dit');if(!b){if(bu){bu=null;n.hidden=true}return}if(bu!==b.t){bu=b.t;n.innerHTML=`<b lang="${b.lg||'he'}" dir="${b.lg==='el'?'ltr':'rtl'}">${P.esc(b.t)}</b><span>${P.esc(b.fr)}</span>`;n.hidden=false}/* à gauche de l'explication ouverte, s'il y a la place */const H=boite.clientHeight,l=n.offsetWidth/2+8,E=$('#t-exp'),L=!E.hidden&&E.offsetLeft>2*l?E.offsetLeft:boite.clientWidth,h=n.offsetHeight;w.set(b.x,b.y+.12,b.z).project(Ca);const ici=w.z<1&&Math.abs(w.x)<1&&Math.abs(w.y)<1.3,x=ici?(w.x+1)/2*boite.clientWidth:L/2,y=ici?(1-w.y)/2*H-h-6:H-h-90;n.style.transform=`translate(${Math.round(Math.max(l,Math.min(L-l,x))-l+8)}px,${Math.round(Math.max(8,Math.min(H-h-80,y)))}px)`}
 /* nom de ce que l'on vise, à la souris */
 function sur(q,x,y){const n=$('#t-sur');if(!n)return;if(!q){n.hidden=true;surE=null;R.domElement.style.cursor='';return}if(q!==surE){n.textContent=q.n;surE=q}n.hidden=false;n.style.transform=`translate(${Math.min(x+16,boite.clientWidth-n.offsetWidth-8).toFixed(0)}px,${(y+18).toFixed(0)}px)`;R.domElement.style.cursor='pointer'}
 function survole(e,t){if(t-tS<140||vol||!DETAILS[S?.id])return;tS=t;const[x,y]=ou(e),q=trouve(touche(x,y));sur(q&&q!==ex&&!q.g?q:null,x,y)}

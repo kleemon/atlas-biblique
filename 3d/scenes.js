@@ -1,11 +1,11 @@
 /* Textes, repères et vues des modèles 3D. x va vers l'est, z vers le sud. Chaque modèle dit ce que donne le texte et ce qui est supposé. */
-import{C}from'./outils.js?v=e3ebc87b';
-import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=e3ebc87b';
-import{herode}from'./herode.js?v=e3ebc87b';
-import{capernaum}from'./capernaum.js?v=e3ebc87b';
-import{bethesda}from'./bethesda.js?v=e3ebc87b';
-import{navire}from'./navire.js?v=e3ebc87b';
-import*as O from'./objets.js?v=e3ebc87b';
+import{C}from'./outils.js?v=1f2ce5b2';
+import{tabernacle,salomon,noe,tombe,objet}from'./lieux.js?v=1f2ce5b2';
+import{herode}from'./herode.js?v=1f2ce5b2';
+import{capernaum}from'./capernaum.js?v=1f2ce5b2';
+import{bethesda}from'./bethesda.js?v=1f2ce5b2';
+import{navire}from'./navire.js?v=1f2ce5b2';
+import*as O from'./objets.js?v=1f2ce5b2';
 const c=(...a)=>a.map(x=>x*C);
 const T1=['Coudée et mesures bibliques, Biblical Archaeology Society','https://library.biblicalarchaeology.org/?p=65806'];
 const v=(...a)=>a;
@@ -111,7 +111,7 @@ export const SCENES=[
  sait:'Les fouilles ont dégagé des maisons de basalte autour de cours, des fours, des moulins, des pressoirs et des hameçons. Un mur de basalte daté du Ier siècle se trouve sous la synagogue de calcaire que l\'on visite aujourd\'hui. La coque de la barque est conservée au musée de Ginosar.',
  sup:'Le tracé exact des pièces et des ruelles, l\'intérieur de la synagogue, la hauteur des murs, l\'enduit de terre, les abris sur les toits, les cultures autour du village, les jetées, le mât et la voile. L\'attribution de la maison à Pierre vient de la tradition chrétienne ancienne. Aucune inscription du Ier siècle ne la confirme.',
  src:[['Simon Peter in Capernaum, Brigham Young University','https://rsc.byu.edu/ministry-peter-chief-apostle/simon-peter-capernaum-archaeological-survey-first-century-village'],['La barque de Galilée, Wikipédia (en)','https://en.wikipedia.org/wiki/Sea_of_Galilee_Boat'],['Capernaum, Wikipédia (en)','https://en.wikipedia.org/wiki/Capernaum'],['La synagogue de Capernaüm, Biblical Archaeology Society','https://library.biblicalarchaeology.org/article/synagogue-where-jesus-preached-found-at-capernaum/']]},
-{id:'bateau-de-paul',pnj:1,besoin:["homme","ancien","femme","homme~","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
+{id:'bateau-de-paul',pnj:1,besoin:["homme-paul","homme-centurion","homme-soldat-a","homme-soldat-b","homme-porteur","homme-porteur~","homme-pecheur","homme-pecheur~","homme-tete","homme-tete-b","homme-v1","homme-v9","homme-v12","homme-v3~","homme-jeune","homme-jeune-b","homme-jeune-c~","passant~","ancien","femme","ancien~","femme~","panier"],vaste:1,portee:34,visite:[7.6,1.1,1.45,2],g:'Lieux',n:'Le bateau du naufrage de Paul',s:'Au large de Malte, vers 60 apr. J.-C.',slug:'malte',ciel:'tempete',fait:navire,ouvre:['Enlever le pont','Remettre le pont'],roule:['Hisser la voile de proue','Revenir au mouillage'],
  vue:v(-30,13,33,-1,3.2,0),vueO:v(-9,17,17,0,-1,0),max:230,
  t:'Le navire d\'Alexandrie qui emmène Paul prisonnier vers Rome. Après quatorze jours de tempête, il est ancré par l\'arrière devant une côte que personne ne reconnaît : Malte.',
  d:[['À bord','276 personnes','Actes 27.37'],['Coque','sans mesure dans le texte','42 × 11 m'],['Fond de la mer','20 puis 15 brasses','environ 37 puis 28 m'],['Ancres jetées','4, depuis la poupe','Actes 27.29']],
