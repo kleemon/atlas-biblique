@@ -78,8 +78,8 @@ G['homme-porteur']={...G['homme-pecheur'],graine:233,muscle:.5,barbe:.6,visages:
 /* ---------- la crèche ---------- */
 /* Marie, toute jeune, assise sur ses talons près de la mangeoire, la tête penchée vers l'enfant. Le buste garde sa hauteur habituelle (anime.js) : c'est le sol qui monte à .705 m, et outils.js la descend d'autant */
 const GEN={'upperleg01.L':-1.18,'upperleg01.R':-1.18,'lowerleg01.L':2.75,'lowerleg01.R':2.75,'foot.L':.95,'foot.R':.95};
-G['femme-marie']={...G.femme,age:.12,graine:241,objet:null,nus:1,assis:{sol:.705,jambes:GEN},tours:{...Object.fromEntries(Object.entries(GEN).map(([k,a])=>[k,X(a)])),neck01:X(.10),head:X(.14)},
- bras:{L:{cible:[.085,.965,.235],vers:[.8,-.4,-.6],main:[-.45,-.25,.85],paume:[-.1,-1,-.25],doigts:.22,pouce:.1},R:{cible:[-.085,.965,.225],vers:[-.8,-.4,-.6],main:[.45,-.25,.85],paume:[.1,-1,-.25],doigts:.26,pouce:.1}},habit:{...G.femme.habit,pan:.05,penche:.24}};
+G['femme-marie']={...G.femme,age:.12,graine:241,objet:null,nus:1,assis:{sol:.705,jambes:GEN},tours:{...Object.fromEntries(Object.entries(GEN).map(([k,a])=>[k,X(a)])),neck01:X(.20),neck02:X(.20),head:X(.30)},
+ bras:{L:{cible:[.085,.965,.235],vers:[.8,-.4,-.6],main:[-.45,-.25,.85],paume:[-.1,-1,-.25],doigts:.22,pouce:.1},R:{cible:[-.085,.965,.225],vers:[-.8,-.4,-.6],main:[.45,-.25,.85],paume:[.1,-1,-.25],doigts:.26,pouce:.1}},habit:{...G.femme.habit,pan:.05,penche:.70,voile:{...G.femme.habit.voile,bas:.05}}};
 /* Joseph : adulte, barbu, tunique de laine et manteau */
 G['homme-joseph']={...G['homme-tete'],age:.26,muscle:.25,graine:251,barbe:1.15,cheveux:1.1,boucle:1.1,visages:[],bras:G.homme.bras,traits:{'nose/nose-hump-incr':.35,'cheek/x-cheek-bones-incr':.25,'head/head-oval':.35},habit:{bas:.22,manteau:{}}};
 /* bergers : tunique courte ; l'aîné porte un manteau de laine épaisse */
