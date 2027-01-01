@@ -1,9 +1,9 @@
 /* Le navire de Paul, au matin du quatorzième jour (Actes 27) : ancré par l'arrière devant Malte. La proue est vers l'ouest (x négatif), la côte aussi. y = 0 : niveau moyen de la mer. */
-import{nappe}from'./eau.js?v=df5682ac';
-import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=df5682ac';
-import{interieur,MAILLES,matiere}from'./matieres.js?v=df5682ac';
-import{barque}from'./capernaum.js?v=df5682ac';
-import*as O from'./objets.js?v=df5682ac';
+import{nappe}from'./eau.js?v=74e11d7c';
+import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=74e11d7c';
+import{interieur,MAILLES,matiere}from'./matieres.js?v=74e11d7c';
+import{barque}from'./capernaum.js?v=74e11d7c';
+import*as O from'./objets.js?v=74e11d7c';
 const PI=Math.PI,L=21,QU=3.6,PONT=2,FOND=-2.4;
 /* ---------- forme de la coque ; les mêmes formules servent en GLSL, pour que la mer s'arrête au bordé ---------- */
 const bord=t=>3.1+(t<0?1.9:3)*Math.abs(t)**3,fond=t=>-QU+Math.pow(Math.max(0,(Math.abs(t)-.7)/.3),2.2)*(QU+bord(t)-.25),demi=t=>5.5*Math.pow(Math.max(0,1-Math.abs(t)**2.8),.7)+.05;
@@ -113,15 +113,22 @@ export function navire(){formes();const g=new T.Group,l=new Lot,k=new Lot,al=ale
  for(let i=0;i<5;i++)k.seme(M.panier(),'panier',[-14.6+(i%2)*.5,PONT,-1.3+i*.55,0,i*2,0,1.2]);
  /* ---------- les gens : [forme, x, z, regard, tenue, hauteur du sol] ---------- */
  const vers=(x,z)=>Math.atan2(PA[0]-x,PA[1]-z),SO={robe:0x8e3a2c,manteau:0x5a2620,coiffe:0x6b4a34,ceinture:0x4a2d1c},tons=[[0xb79d74,0x39506b],[0xc9b48e,0x5b3a2a],[0xa98e68,0x4d4038],[0xd8cbb0,0x6d4a2f],[0x8f7d63,0x46553a],[0xbfa67c,0x7a3b2a]],co=[0xc7b48f,0xb89f78,0xd2c4a4,0xa08c6d,0xbcae94];
- const G=(n,x,z,ry,o={},y=PONT,q=k)=>{const i=Math.abs(x*7+z*13|0);personne(q,n,x,y,z,ry,{robe:tons[i%6][0],manteau:tons[i%6][1],coiffe:co[i%5],...o})};
- G('ancien',PA[0]+.1,PA[1]-1,0,{robe:0xe2d6bd,manteau:0x6b3f2c,coiffe:0xe6dcc6,barbe:0x8d857a});/* Paul */
- G('homme',PA[0]-1.15,PA[1]-.75,.8,{robe:0xcdbb95,manteau:0x3c5a4a});G('homme',PA[0]+1.25,PA[1]-.8,-.8,{robe:0xb9a27a,manteau:0x4a5672});/* Luc et Aristarque */
- for(const[n,a,R]of[['homme',-1.55,2.1],['ancien',-1.08,2.5],['homme',.62,2.3],['ancien',1.0,2.8],['homme~',1.4,2.4],['homme~',.8,3.7],['homme~',1.15,3.9],['homme~',-1.35,3.3]]){const x=PA[0]+Math.sin(a)*R*1.15,z=PA[1]+Math.cos(a)*R*.86;if(z<large(x,2)-.6)G(n,x,z,vers(x,z))}
- G('homme',-10.5,-.2,1.5,SO);G('homme',-9.7,-2.7,.9,SO);G('ancien',-4.3,-1.9+.5,-1.2,{robe:0x9c3b2a,manteau:0xb8452f,coiffe:0x7a5238,barbe:0x3a2a1e,H:1.76});/* soldats, Julius */
- G('homme',-15.2,2,.6,SO);G('homme',-13.7,3.05,.1,SO);G('homme',-11.6,3.3,.2);
- G('homme',5.4,-3.7,PI);G('homme',3.5,-3.9,PI,{robe:0xa98e68});G('homme',6.1,-2.1,-2.6,{robe:0xc9b48e});G('homme~',1.1,2.6,1.2);G('homme~',7.6,3.3,-2.2);G('homme~',9.7,-2,-1.6);G('ancien~',.3,-3.6,.3);
- G('ancien',13.1,.6,-PI/2,{robe:0xd8cbb0,manteau:0x2f4a5c,coiffe:0xd9caa8},yr);G('homme',14.2,-1.4,-PI/2,{},yr);G('homme',18.6,-.1,PI/2);
- G('femme',3.4-4.6,-1.9,1.2,{robe:0x8b4a3a,coiffe:0xd9caa8,H:1.6},FOND,l);G('homme',-5.9,1.1,1.9,{},FOND,l);G('ancien',-4.9,2.1,2.4,{},FOND,l);G('homme',6.7,-.9,-1.2,{robe:0xa98e68},FOND,l);G('homme~',8.2,.6,-1.9,{},FOND,l);G('femme~',-6.4,-1.2,1.2,{H:1.58},FOND,l);
+ const G=(n,x,z,ry,o={},y=PONT,q=k)=>{const i=Math.abs(x*7+z*13|0);personne(q,n,x,y,z,ry,{robe:tons[i%6][0],manteau:tons[i%6][1],coiffe:co[i%5],va:0,/* ceux du pont s'effacent quand on l'enlève */couvre:q===k,...o})};
+/* va : rayon de marche, 0 pour ceux qui gardent leur place ; qui : ce que dit la personne (dialogues.js) */
+ const SB={...SO,robe:0xc9bda4},MA=o=>({qui:'n',...o});
+ G('homme-paul',PA[0]+.1,PA[1]-1,0,{robe:0xe2d6bd,manteau:0x6b3f2c,barbe:0x8d857a,gris:.5,qui:'paul'});
+ G('homme-tete-b',PA[0]-1.15,PA[1]-.75,.8,{robe:0xcdbb95,manteau:0x3c5a4a});G('homme-v12',PA[0]+1.25,PA[1]-.8,-.8,{robe:0xb9a27a,manteau:0x4a5672});/* Luc et Aristarque */
+ for(const[n,a,R]of[['homme-v1',-1.55,2.1],['ancien',-1.08,2.5],['homme-jeune-b',.62,2.3],['homme-tete',1.0,2.8],['homme-v9',1.4,2.4],['passant~',.8,3.7],['homme-jeune-c~',1.15,3.9],['homme-v3~',-1.35,3.3]]){const x=PA[0]+Math.sin(a)*R*1.15,z=PA[1]+Math.cos(a)*R*.86;if(z<large(x,2)-.6)G(n,x,z,vers(x,z))}
+ /* Julius et ses soldats : deux gardent les prisonniers, un fait les cent pas */
+ G('homme-centurion',-4.3,-1.4,-1.2,{robe:0x9c3b2a,ceinture:0x3a2418,H:1.76,qui:'s'});G('homme-soldat-a',-10.5,-.2,1.5,{...SO,qui:'s'});G('homme-soldat-b',-9.7,-2.7,.9,{...SB,qui:'s'});
+ G('homme-soldat-b',-15.2,2,.6,{...SO,qui:'s'});G('homme-soldat-a',-8.4,-2.3,.1,{...SB,va:4.5,marche:1,qui:'s'});G('homme-jeune',-11.6,3.3,.2);
+ /* les matelots jettent le blé à la mer (Actes 27.38) : deux au bord, d'autres apportent les sacs */
+ G('homme-porteur',5.4,-3.55,PI,MA({robe:0x8f7d63,dur:1}));G('homme-pecheur',3.5,-3.75,PI,MA({robe:0xa98e68,dur:1}));G('homme-porteur',1,-1.4,1.9,MA({robe:0xb79d74,va:4,marche:1}));G('homme-porteur~',8,0,-2.2,MA({robe:0xa98e68,va:4.5,marche:1}));
+ G('homme-pecheur',-1,-.7,1.2,MA({robe:0xbfa67c,va:5,marche:1}));G('homme-pecheur~',7.6,3.1,-2.2,MA({robe:0x9a8f7a}));G('homme-v3~',10,1.4,-1.6,MA({va:3.5,marche:1}));G('ancien~',.3,-3.5,.3);
+ /* pilote et patron, sur le toit de la cabine ; un homme à la poupe */
+ G('ancien',13.1,.6,-PI/2,{robe:0xd8cbb0,manteau:0x2f4a5c,coiffe:0xd9caa8,qui:'n'},yr);G('homme-tete',14.2,-1.4,-PI/2,{qui:'n'},yr);G('homme-pecheur~',18.6,-.1,PI/2,MA({}));
+ /* dans la cale */
+ G('femme',3.4-4.6,-1.9,1.2,{robe:0x8b4a3a,coiffe:0xd9caa8,H:1.6},FOND,l);G('homme-v9',-5.9,1.1,1.9,{},FOND,l);G('ancien',-4.9,2.1,2.4,{},FOND,l);G('homme-porteur',6.7,-.9,-1.2,MA({robe:0xa98e68,va:3,marche:1}),FOND,l);G('homme-pecheur~',8.2,.6,-1.9,MA({}),FOND,l);G('femme~',-6.4,-1.2,1.2,{H:1.58},FOND,l);
  for(const[x,z,ry,rx]of[[-11.6,-3.55,0,.14],[-10.7,-3.75,.05,.16],[-9.8,-3.9,0,.13]])bouclier(k,x,PONT,z-.35,ry,-rx);for(let i=0;i<5;i++)k.barre(M.perche(),[-12.4+i*.12,PONT,-3+i*.03],[-12.7+i*.14,PONT+2.05,-3.55-i*.02],.014,6);
  /* ---------- ce qui flotte ---------- */
  const ch2=new Lot;ch2.dans([0,-.62,0,0,0,0,.74],()=>barque(ch2,{g:9,mat:false}));ch2.tube(COR,[[-3,.5,0],[-3.5,.15,.2],[-4.1,-.1,.5]],.025,14,6);g.add(flotte(ch2.fin(),CH.x,CH.z,CH.c,0,2));

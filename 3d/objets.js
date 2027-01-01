@@ -1,5 +1,5 @@
 /* Objets décrits par le texte, posés sur y = 0 au centre du repère. Mesures en coudées (C = 0,45 m). */
-import{T,C,M,Q,seg,relief,alea,pente,bloc}from'./outils.js?v=df5682ac';
+import{T,C,M,Q,seg,relief,alea,pente,bloc}from'./outils.js?v=74e11d7c';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* perle, godron et feuille : ornements répétés le long d'un cadre rectangulaire */
 function autour(w,d,pas,f){for(const[L,a,ox,oz]of[[w,0,0,d/2],[d,PI/2,w/2,0],[w,PI,0,-d/2],[d,-PI/2,-w/2,0]]){const n=Math.max(1,Math.round(L/pas));for(let i=0;i<n;i++){const t=(i+.5)/n*L-L/2;f(ox+t*cs(a),oz-t*sn(a),a,i)}}}
