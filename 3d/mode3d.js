@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=25ebf633';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=25ebf633';
-import*as EAU from'./eau.js?v=25ebf633';import{Rayons}from'./rayons.js?v=25ebf633';
-import{Foule}from'./foule.js?v=25ebf633';import{animeTout}from'./anime.js?v=25ebf633';import{vivants}from'./outils.js?v=25ebf633';
-import{T,M}from'./outils.js?v=25ebf633';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=25ebf633';
-import{IMAGES}from'./images.js?v=25ebf633';import{SCENES}from'./scenes.js?v=25ebf633';
-import{DETAILS}from'./details.js?v=25ebf633';
-import{RECITS}from'./recits.js?v=25ebf633';
-import*as DIT from'./dialogues.js?v=25ebf633';import*as SONS from'./sons.js?v=25ebf633';
-import{Murs,Marcheur}from'./visite.js?v=25ebf633';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=63c442a2';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=63c442a2';
+import*as EAU from'./eau.js?v=63c442a2';import{Rayons}from'./rayons.js?v=63c442a2';
+import{Foule}from'./foule.js?v=63c442a2';import{animeTout}from'./anime.js?v=63c442a2';import{vivants}from'./outils.js?v=63c442a2';
+import{T,M}from'./outils.js?v=63c442a2';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur,imagesFaites,devance,LOIN}from'./matieres.js?v=63c442a2';
+import{IMAGES}from'./images.js?v=63c442a2';import{SCENES}from'./scenes.js?v=63c442a2';
+import{DETAILS}from'./details.js?v=63c442a2';
+import{RECITS}from'./recits.js?v=63c442a2';
+import*as DIT from'./dialogues.js?v=63c442a2';import*as SONS from'./sons.js?v=63c442a2';
+import{Murs,Marcheur}from'./visite.js?v=63c442a2';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -82,7 +82,7 @@ const imagesDe=L=>[...new Set(L.flatMap(m=>[m.map,m.normalMap,m.roughnessMap]))]
 async function images(L,files=1,avance){let i=0,f=0;const suite=async()=>{while(i<L.length){const t=L[i++];if(!t.image)continue;/* décodée à côté : sinon l'envoi fige l'image le temps du décodage */if(t.image instanceof HTMLImageElement&&t.flipY&&self.createImageBitmap)try{const b=await createImageBitmap(t.image,{imageOrientation:'flipY',premultiplyAlpha:'none',colorSpaceConversion:'none'});t.image=b;t.flipY=false;t.needsUpdate=true}catch(_){}R.initTexture(t);avance?.(++f,L.length);if(files<2)await souffle()}};await Promise.all(Array.from({length:files},suite))}
 /* matières des personnages détaillés : préparées une fois le lieu affiché, sans jamais retenir l'image ; d'ici là on voit leur version simple */
 async function apprete(gens){const x=X,F=x?.foule,fini=()=>X!==x,Gm=F?[...new Set(gens.flatMap(g=>g.mats?.()||[]))]:[];if(!Gm.length)return;try{await pret();if(fini())return;await images(imagesDe(Gm));if(fini())return;const g=new T.BufferGeometry,z=new T.BufferAttribute(new Float32Array(9),3),L=new T.Group;for(const k of['position','normal','color'])g.setAttribute(k,z);g.boundingSphere=SPH0;for(const m of Gm){const o=new T.InstancedMesh(g,m,1);o.receiveShadow=true;o.frustumCulled=false;L.add(o)}
- const c=R.getRenderTarget();R.setRenderTarget(Co?Co.readBuffer:null);const p=R.compileAsync(L,Ca,Sc);R.setRenderTarget(c);await p;/* premier emploi de chaque programme, un par image, sur une forme vide */for(const o of[...L.children]){if(fini())return;let vu=false;o.onAfterRender=()=>vu=true;F.G.add(o);for(let k=0;k<60&&!vu&&!fini();k++){sale=true;await new Promise(r=>document.hidden?setTimeout(r,30):requestAnimationFrame(r))}F.G.remove(o);o.dispose()}g.dispose();if(!fini()){F.prepare=prepare;performance.mark('m:gens prets')}}catch(e){console.warn(e)}}
+ const c=R.getRenderTarget();R.setRenderTarget(Co?Co.readBuffer:null);const p=R.compileAsync(L,Ca,Sc);R.setRenderTarget(c);await p;/* premier emploi de chaque programme, un par image, sur une forme vide */for(const o of[...L.children]){if(fini())return;let vu=false;o.onAfterRender=()=>vu=true;F.G.add(o);for(let k=0;k<60&&!vu&&!fini();k++){sale=true;await new Promise(r=>document.hidden?setTimeout(r,30):requestAnimationFrame(r))}F.G.remove(o);o.dispose()}g.dispose();}catch(e){console.warn(e)}}
 async function prepare(L){await pret();await images(imagesDe(L.map(m=>m.material)));const c=R.getRenderTarget();R.setRenderTarget(Co?Co.readBuffer:null);const p=L.map(m=>R.compileAsync(m,Ca,Sc));R.setRenderTarget(c);await Promise.all(p);await envoie(L);sale=true}
 /* formes envoyées à la carte graphique par petits lots, un par image, puis effacées de la mémoire ordinaire. Un dessin vide suffit à envoyer une liste */
 const LOT=1.2e6;let Env0=null;function env0(){if(!Env0){Env0={s:new T.Scene,c:new T.WebGLRenderTarget(1,1),m:new T.ShaderMaterial({vertexShader:'void main(){gl_Position=vec4(position,1.);}',fragmentShader:'void main(){gl_FragColor=vec4(0.);}'})};Env0.s.matrixAutoUpdate=false}return Env0}
@@ -106,7 +106,7 @@ export async function entre(p,id){let nouv=null;
    Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);if(RECITS[S.id]){const C=RECITS[S.id].e.flatMap(e=>[...(e.par||[]),e.p]);X.foule.evite=C.slice(1).map((c,i)=>[C[i][0],C[i][2],c[0],c[2]])}Sc.userData.reflet=o=>X?.foule?.reflet(o);X.g.add(X.foule.G);tF=performance.now()}/* ce qui ne bouge pas garde sa place sans être recalculé à chaque image */X.g.traverse(o=>{if(o.isMesh&&o!==X.pierre){o.updateMatrix();o.matrixAutoUpdate=false}});large();/* les programmes se fabriquent pendant que les images arrivent, se décodent et partent sur la carte */const av=[0,0],maj=(i,a,b)=>{av[i]=a/b;va(.32+.24*Math.min(av[0],av[1]),'Mise en lumière…')};await Promise.all([allume(S.id,new URL(import.meta.url).search),programmes((a,b)=>maj(0,a,b)),pret().then(()=>images(imagesFaites(),6,(a,b)=>maj(1,a,b)))]);if(perime())return;/* premier emploi de chaque programme, toujours plus lent : fait ici, derrière l'écran de chargement */echauffe();va(.97,'Derniers reflets…',7);await souffle();reflets();nouv=gens}catch(e){if(!perime()){P.attente?.();att.hidden=false;att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
   rep.innerHTML=S.pts.map((q,k)=>`<button data-k="${k}" aria-label="${P.esc(q.n)}"><i>${k+1}</i><span>${P.esc(q.n)}</span></button>`).join('');att.hidden=true;$('#t-cmd').hidden=false;Or.maxDistance=S.max;Or.minDistance=.25;lents=img=0;panneau()}
  else{tete();panneau()}
- cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle();P.attente?.(S.id,1);if(nouv)apprete(nouv)}
+ cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle();P.attente?.(S.id,1);if(nouv&&X?.foule){/* le calcul du premier personnage proche commence tout de suite ; seul son affichage attend les matières */const p=apprete(nouv);X.foule.prepare=async L=>{await p;return prepare(L)}}}
 export function quitte(){SONS.quitte();if(boite){finPlein();ferme()}actif=false;tour++;cancelAnimationFrame(raf);raf=0;if(document.pointerLockElement)document.exitPointerLock();if(boite)boite.hidden=true}
 export function relit(){if(actif)panneau()}
 
