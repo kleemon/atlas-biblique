@@ -1,15 +1,15 @@
 /* Mode 3D : affichage, caméra, visite à pied, repères et panneau de texte. app-2.js le charge au premier passage dans le mode et lui prête ses outils (P). */
-import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=12d1950b';
-import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=12d1950b';
-import*as EAU from'./eau.js?v=12d1950b';import{Rayons}from'./rayons.js?v=12d1950b';
-import{Foule}from'./foule.js?v=12d1950b';import{animeTout}from'./anime.js?v=12d1950b';import{vivants}from'./outils.js?v=12d1950b';
-import{T,M}from'./outils.js?v=12d1950b';
-import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=12d1950b';
-import{SCENES}from'./scenes.js?v=12d1950b';
-import{DETAILS}from'./details.js?v=12d1950b';
-import{RECITS}from'./recits.js?v=12d1950b';
-import*as DIT from'./dialogues.js?v=12d1950b';import*as SONS from'./sons.js?v=12d1950b';
-import{Murs,Marcheur}from'./visite.js?v=12d1950b';
+import{OrbitControls,EffectComposer,RenderPass,GTAOPass,UnrealBloomPass,OutputPass}from'../lib/three/three.min.js?v=f078df77';
+import{allume,eteint,ouverte,clarteEn}from'./clarte.js?v=f078df77';
+import*as EAU from'./eau.js?v=f078df77';import{Rayons}from'./rayons.js?v=f078df77';
+import{Foule}from'./foule.js?v=f078df77';import{animeTout}from'./anime.js?v=f078df77';import{vivants}from'./outils.js?v=f078df77';
+import{T,M}from'./outils.js?v=f078df77';
+import{Q,NIVEAUX,TEMPS,zones,charge,pret,oublie,deInterieur}from'./matieres.js?v=f078df77';
+import{SCENES}from'./scenes.js?v=f078df77';
+import{DETAILS}from'./details.js?v=f078df77';
+import{RECITS}from'./recits.js?v=f078df77';
+import*as DIT from'./dialogues.js?v=f078df77';import*as SONS from'./sons.js?v=f078df77';
+import{Murs,Marcheur}from'./visite.js?v=f078df77';
 /* s soleil [x,y,z], c couleur, f force ; i image du ciel ; k force du ciel ; b brume ; e exposition */
 const CIEL={desert:{s:[-.3,.62,.7],c:0xffe0b4,f:4.6,i:'clair',k:1.15,b:0xd9cdb8,br:[220,1300],e:.8},
  jour:{s:[.6,.72,.62],c:0xfff0d6,f:4.4,i:'nuages',k:1.0,b:0xc9d5dc,br:[260,1500],e:.8},
@@ -35,7 +35,7 @@ function niveau(id){Object.assign(Q,NIVEAUX[id],{id,aniso:id==='leger'?2:id==='m
  if(Q.fx){const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});Co=new EffectComposer(R,rt);Co.addPass(new RenderPass(Sc,Ca));Ao=new GTAOPass(Sc,Ca,4,4);Ao.updateGtaoMaterial({radius:.55,distanceExponent:1.4,thickness:1,scale:1.15,samples:Q.fx>1?20:12});Ao.blendIntensity=.95;animeTout(Ao.normalMaterial,TEMPS);{const m=Ao.blendMaterial;m.uniforms.tN={value:Ao.normalRenderTarget.texture};m.fragmentShader=m.fragmentShader.replace('uniform float intensity;','uniform float intensity;uniform sampler2D tN;').replace('texel.rgb, intensity','texel.rgb, intensity*texture2D(tN,vUv).a')}Ao.setSceneClipBox(new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Co.addPass(Ao);Ra=new Rayons(Ca,Q.fx>1?28:16);Ra.sol=Soleil;Ra.prof=()=>Ao.depthTexture;Co.addPass(Ra);Hl=new UnrealBloomPass(new T.Vector2(4,4),.05,.4,2.2);Co.addPass(Hl);Co.addPass(new OutputPass)}}
 
 function installe(){
- boite=document.createElement('div');boite.id='trois';boite.innerHTML='<div id="t-rep"></div><p id="t-att" role="status">Construction du modèle…</p><div id="t-nom" hidden></div><div id="t-pin"></div><div id="t-sur" hidden></div><div id="t-dit" hidden aria-live="polite"></div><i id="t-mire" hidden></i><section id="t-exp" aria-live="polite" hidden></section><div id="t-joy" hidden aria-hidden="true"><i></i></div><p id="t-aide" hidden></p><section id="t-rec" aria-label="Visite guidée" hidden></section><div id="t-cmd"></div>';$('#carte').append(boite);rep=$('#t-rep');
+ boite=document.createElement('div');boite.id='trois';boite.innerHTML='<div id="t-rep"></div><p id="t-att" role="status" hidden></p><div id="t-nom" hidden></div><div id="t-pin"></div><div id="t-sur" hidden></div><div id="t-dit" hidden aria-live="polite"></div><i id="t-mire" hidden></i><section id="t-exp" aria-live="polite" hidden></section><div id="t-joy" hidden aria-hidden="true"><i></i></div><p id="t-aide" hidden></p><section id="t-rec" aria-label="Visite guidée" hidden></section><div id="t-cmd"></div>';$('#carte').append(boite);rep=$('#t-rep');
  try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}catch(e){boite.remove();throw Error('webgl')}
  R.toneMapping=T.CustomToneMapping;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFShadowMap;R.shadowMap.autoUpdate=false;boite.prepend(R.domElement);R.domElement.setAttribute('aria-label','Modèle en 3D. Glissez pour tourner, molette ou deux doigts pour zoomer.');R.domElement.setAttribute('role','img');
  R.domElement.addEventListener('webglcontextrestored',()=>{sale=true;R.shadowMap.needsUpdate=true});
@@ -75,21 +75,23 @@ function reflets(){zones(X.zones);R.shadowMap.needsUpdate=true;for(const q of X.
 function dedans(o){/* modèle ouvert : le jour entre partout */zones(o?[]:X.zones);ouverte(o);/* l'or garde ses reflets d'intérieur, sinon il prend la couleur du ciel */const or=S.id==='tabernacle'||S.id.startsWith('temple');for(const s of sondes)for(const m of s.L){m.envMap=o&&!or?null:s.t.texture;m.envMapIntensity=o&&or?1.2:1.1;m.userData.sonde.value=o&&!or?0:1;m.needsUpdate=true}}
 /* personnage détaillé qui arrive en cours de visite : images et programmes prêts avant de le montrer, sans figer l'écran */
 async function prepare(L){await pret();const vus=new Set;for(const m of L)for(const t of[m.material.map,m.material.normalMap,m.material.roughnessMap])if(t?.image&&!vus.has(t)){vus.add(t);R.initTexture(t);await souffle()}const c=R.getRenderTarget();R.setRenderTarget(Co?Co.readBuffer:null);const p=L.map(m=>R.compileAsync(m,Ca,Sc));R.setRenderTarget(c);await Promise.all(p);sale=true}
+/* les programmes de la carte graphique se préparent tous ensemble, en parallèle, sans figer la page ; avance(prêts, total) */
+async function programmes(avance){const c=R.getRenderTarget(),t=[];for(const r of Q.fx?[Co?.readBuffer||null]:[null]){R.setRenderTarget(r);t.push(R.compileAsync(Sc,Ca))}R.setRenderTarget(c);let fini=false;Promise.all(t).catch(()=>0).then(()=>fini=true);const t0=performance.now();while(!fini&&performance.now()-t0<9e4){const L=R.info.programs||[];let n=0;for(const p of L)if(p.isReady())n++;avance(n,L.length||1);await new Promise(r=>setTimeout(r,60))}}
 const souffle=()=>new Promise(r=>setTimeout(r,16));
 async function change(id){if(id===Q.id)return cmd();const s=S,k=G?.k,d=W&&[W.x,W.z,W.cap,W.y+.3,W.tan];vide();S=null;oublie();niveau(id);await entre(P,s.id);if(S!==s||!X)return;if(k!=null)recit(k);else if(d){marche();W?.pose(...d);suit(true)}}
 
 /* ---------- entrée, sortie ---------- */
 export async function entre(p,id){
  P=p;const n=++tour;actif=true;if(!R)installe();boite.hidden=false;const s=SCENES.find(x=>x.id===id)||SCENES[0],perime=()=>n!==tour||!actif;
- if(S!==s||!X){const att=$('#t-att');S=s;pt=null;ouvert=false;roul=1;bouge=vol=null;vide();rep.innerHTML='';$('#t-cmd').hidden=true;$('#t-nom').hidden=$('#t-joy').hidden=$('#t-aide').hidden=true;att.hidden=false;att.textContent='Chargement des formes…';tete();panneau();$('#corps').scrollTop=0;
+ if(S!==s||!X){const att=$('#t-att');S=s;pt=null;ouvert=false;roul=1;bouge=vol=null;vide();rep.innerHTML='';$('#t-cmd').hidden=true;$('#t-nom').hidden=$('#t-joy').hidden=$('#t-aide').hidden=true;att.hidden=true;const va=(a,t,d)=>{if(!perime())P.attente?.(s.id,a,t,d)};va(.07,'Chargement des formes…');tete();panneau();$('#corps').scrollTop=0;
   R.setRenderTarget(null);R.setClearColor(0x17323c,1);R.clear();
-  try{await charge(S.besoin||[],(a,b)=>{if(!perime())att.textContent=`Chargement des formes… ${Math.round(a/b*100)} %`});if(perime())return;await lumiere();if(perime())return;att.textContent='Construction du modèle…';await souffle();if(perime())return;
-   vivants(!!S.pnj);const x=S.fait(),gens=vivants(false);await pret((a,b)=>{if(!perime())att.textContent=`Chargement des matières… ${Math.round(a/b*100)} %`});if(perime()){x.g.traverse(o=>o.isMesh&&o.geometry.dispose());return}att.textContent='Mise en lumière…';await souffle();if(perime())return;
+  try{await charge(S.besoin||[],(a,b)=>va(.07+.07*a/b,'Chargement des formes…'));if(perime())return;await lumiere();if(perime())return;va(.27,'Construction du lieu…',3);await souffle();if(perime())return;
+   vivants(!!S.pnj);const x=S.fait(),gens=vivants(false);await pret((a,b)=>va(.27+.05*a/b,'Chargement des matières…'));if(perime()){x.g.traverse(o=>o.isMesh&&o.geometry.dispose());return}va(.32,'Mise en lumière…');await souffle();if(perime())return;
    X=x;Sc.add(X.g);Ao?.setSceneClipBox(S.vaste?new T.Box3(new T.Vector3(-160,-45,-300),new T.Vector3(220,70,300)):new T.Box3(new T.Vector3(-90,-12,-70),new T.Vector3(110,40,90)));Feux=false;X.g.traverse(o=>{if(o.userData.feu||o.material===M.eau())Feux=true;/* feuillages découpés, flammes : hors du calcul des creux, qui les verrait pleins */if(o.isMesh&&(o.material.alphaTest>0||o.material.transparent)&&!o.userData.plat)o.isLine=true});if(Ra){const z=X.zones?.find(z=>!z.clair);if(z){Ra.u.dA.value.set(...z.a);Ra.u.dB.value.set(...z.b)}else{Ra.u.dA.value.set(0,-1e5,0);Ra.u.dB.value.set(0,-1e5,0)}}(X.lampes||[]).forEach((l,i)=>{const o=new T.PointLight(l[3],l[4],l[5]*1.7,1.7);o.position.set(l[0],l[1],l[2]);o.userData.i=l[4];if(Q.fx&&i<(S.vaste?1:2)){o.castShadow=true;o.shadow.mapSize.set(1024,1024);o.shadow.bias=-.003;o.shadow.normalBias=.02;o.shadow.radius=4;o.shadow.camera.near=.12}X.g.add(o)});X.L=X.g.children.filter(o=>o.isPointLight);
-   Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);if(RECITS[S.id]){const C=RECITS[S.id].e.flatMap(e=>[...(e.par||[]),e.p]);X.foule.evite=C.slice(1).map((c,i)=>[C[i][0],C[i][2],c[0],c[2]])}X.foule.prepare=prepare;X.g.add(X.foule.G);tF=performance.now()}large();await allume(S.id,new URL(import.meta.url).search);if(perime())return;reflets()}catch(e){if(!perime()){att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
+   Mu=X.murs?new Murs(X.murs):null;if(gens.length&&Mu){X.foule=new Foule(gens,Mu,X.sol,()=>Soleil);if(RECITS[S.id]){const C=RECITS[S.id].e.flatMap(e=>[...(e.par||[]),e.p]);X.foule.evite=C.slice(1).map((c,i)=>[C[i][0],C[i][2],c[0],c[2]])}X.foule.prepare=prepare;X.g.add(X.foule.G);tF=performance.now()}large();await allume(S.id,new URL(import.meta.url).search);if(perime())return;await programmes((a,b)=>va(.32+.24*a/b,'Mise en lumière…'));if(perime())return;va(.97,'Derniers reflets…',7);await souffle();reflets()}catch(e){if(!perime()){P.attente?.();att.hidden=false;att.textContent='Ce modèle n\'a pas pu être chargé. Vérifiez la connexion, puis choisissez-le à nouveau.';console.error(e)}return}
   rep.innerHTML=S.pts.map((q,k)=>`<button data-k="${k}" aria-label="${P.esc(q.n)}"><i>${k+1}</i><span>${P.esc(q.n)}</span></button>`).join('');att.hidden=true;$('#t-cmd').hidden=false;Or.maxDistance=S.max;Or.minDistance=.25;lents=img=0;panneau()}
  else{tete();panneau()}
- cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle()}
+ cmd();taille();if(!vol&&pt==null&&!W&&!G)place(S.vue);boucle();P.attente?.(S.id,1)}
 export function quitte(){SONS.quitte();if(boite){finPlein();ferme()}actif=false;tour++;cancelAnimationFrame(raf);raf=0;if(document.pointerLockElement)document.exitPointerLock();if(boite)boite.hidden=true}
 export function relit(){if(actif)panneau()}
 

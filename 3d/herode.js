@@ -1,9 +1,9 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=12d1950b';
-import*as V from'./vie.js?v=12d1950b';
-import{interieur}from'./matieres.js?v=12d1950b';
-import*as O from'./objets.js?v=12d1950b';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=f078df77';
+import*as V from'./vie.js?v=f078df77';
+import{interieur}from'./matieres.js?v=f078df77';
+import*as O from'./objets.js?v=f078df77';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -120,7 +120,7 @@ export function herode(){OR=()=>M.orF();
    for(let i=0;i<4;i++){T1.push([X-a*c40/2,YF,Z+(i-1.5)*c40/4,0,a>0?-PI/2:PI/2,0]);T1.push([X+(i-1.5)*c40/4,YF,Z-b*c40/2,0,b>0?PI:0,0])}coin.push([X-a*c40/2,YF,Z-b*c40/2,0,0,0,-a,1,-b])}
   etages(l,T1,(q,f)=>tribune(q,c40/4,f),40,8);for(const c of coin)l.dans([c[0]+c[6]*1.6,YF,c[2]+c[8]*1.6],()=>{l.boite(ce,3.2,.16,3.2,0,5.0,0,0,false,.01,.95);l.boite(ce,3.7,.14,3.7,c[6]*.1,8.26,c[8]*.1,0,false,.02,.9);l.dans([c[6]*1.2,0,c[8]*1.2],()=>fut(l,ma,.32,4.6,fin));l.boite(ce,.16,3.1,.16,c[6]*1.4,5.16,c[8]*1.4,0,true,.02,1);for(const y of[5.24,6.26]){l.boite(ce,3.2,.1,.12,0,y,c[8]*1.4,0,false,.01,1);l.boite(ce,.12,.1,3.2,c[6]*1.4,y,0,0,false,.01,1)}})}
  /* ce que contiennent les chambres : bois, chaudrons, jarres d'huile, bassin */
- l.dans([xm+22,YF,-22],()=>{for(let i=0;i<4;i++)l.dans([-5+i*3.2,0,-3+(i%2)*5,0,.2*i,0],()=>O.bois(l,2.4,0,5,.13))});for(let i=0;i<22;i++)O.jarre(l,xm-26+(i%8)*1.1,YF,15+Math.floor(i/8)*1.2,.9+.2*(i%3),i);for(let i=0;i<3;i++)l.dans([xm+17+i*4,YF,24],()=>{l.tour(M.bronze(),[[.0,.35],[.5,.4],[.72,.7],[.7,1.0],[.78,1.06],[.72,1.08],[.6,.7],[0,.5]],0,0,0,28);for(let q=0;q<3;q++)l.barre(M.vieux(),[cs(q*2.1)*.1,.16,sn(q*2.1)*.1],[cs(q*2.1)*.9,.12,sn(q*2.1)*.9],.09,7);l.flamme(0,.05,0,.7,1);l.pilier(.8,1,0,0,0)});l.dans([xm-22,YF,-22],()=>{l.boite(ma,5,.5,5,0,0,0,0,false,.05,1);l.boite(M.eau(),4.2,.05,4.2,0,.47,0,0,false,.005);l.obstacle(5,.6,5)});
+ l.dans([xm+22,YF,-22],()=>{for(let i=0;i<4;i++)l.dans([-5+i*3.2,0,-3+(i%2)*5,0,.2*i,0],()=>O.bois(l,2.4,0,5,.13))});for(let i=0;i<22;i++)O.jarre(l,xm-26+(i%8)*1.1,YF,15+Math.floor(i/8)*1.2,.9+.2*(i%3),i);for(let i=0;i<3;i++)l.dans([xm+17+i*4,YF,24],()=>{l.tour(M.bronze(),[[.0,.35],[.5,.4],[.72,.7],[.7,1.0],[.78,1.06],[.72,1.08],[.6,.7],[0,.5]],0,0,0,28);for(let q=0;q<3;q++)l.barre(M.vieux(),[cs(q*2.1)*.1,.16,sn(q*2.1)*.1],[cs(q*2.1)*.9,.12,sn(q*2.1)*.9],.09,7);l.flamme(0,.05,0,.7,1);l.pilier(.8,1,0,0,0)});l.dans([xm-22,YF,-22],()=>{/* bassin à margelle : un fond, quatre murets */l.boite(ma,4.7,.1,4.7,0,-.04,0,0,false,.01,.9);for(const s of[-1,1]){l.boite(ma,5,.56,.4,0,0,s*2.3,0,false,.05,1);l.boite(ma,.4,.56,4.2,s*2.3,0,0,0,false,.05,.97)}l.eau([4.2,4.2],0,.43,0,{vent:1.2});l.obstacle(5,.6,5)});
  /* quatre grands chandeliers de la fête des Tentes, avec leur échelle */
  l.repete([[-6.5,-6.5],[-6.5,6.5],[6.5,-6.5],[6.5,6.5]].map(([a,b])=>[xm+a,YF,b,0,Math.atan2(-a,-b),0]),q=>{const H=50*C;q.boite(ma,2.2,.5,2.2,0,0,0,0,false,.05,1);q.boite(ma,1.6,.4,1.6,0,.5,0,0,false,.05,1);q.obstacle(2.2,3,2.2);q.tour(or,[[.62,.9],[.5,1.1],[.3,1.5],[.26,3],[.34,3.2],[.25,3.4],[.22,H*.5],[.32,H*.5+.2],[.21,H*.5+.4],[.18,H-1.2],[.3,H-1],[.16,H-.8]],0,0,0,26);for(let i=0;i<4;i++){const a=i*PI/2+PI/4;q.tube(or,[[0,H-2.2,0],[cs(a)*.9,H-2.0,sn(a)*.9],[cs(a)*1.25,H-1.1,sn(a)*1.25],[cs(a)*1.25,H-.6,sn(a)*1.25]],.07,20,8);q.dans([cs(a)*1.25,H-.65,sn(a)*1.25],()=>{q.tour(or,[[.05,0],[.3,.08],[.5,.3],[.55,.45],[.5,.45],[.3,.2],[0,.15]],0,0,0,24);q.flamme(0,.35,0,.9,1)})}for(const s of[-1,1])q.barre(ce,[s*.28,.05,2.6],[s*.22,H-1,.35],.05,6);for(let i=1;i<56;i++){const t=i/56;q.barre(ce,[-.27,t*(H-1),2.6-t*2.25],[.27,t*(H-1),2.6-t*2.25],.025,5)}});
  /* treize troncs en forme de trompette */
