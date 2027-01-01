@@ -1,11 +1,11 @@
 /* La piscine de Béthesda au Ier siècle : deux bassins séparés par une digue, cinq portiques, des marches à l'ouest du bassin sud. x va vers l'est, z vers le sud. Origine : milieu de la digue.
    Le plan réel est un trapèze d'environ 96 m sur 50 à 67 m ; il est ici régularisé. */
-import{nappe}from'./eau.js?v=8433ccbc';
-import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=8433ccbc';
-import{garnit}from'./lieux.js?v=8433ccbc';
-import{marches,etages,corniche}from'./herode.js?v=8433ccbc';
-import{rond}from'./capernaum.js?v=8433ccbc';
-import*as V from'./vie.js?v=8433ccbc';
+import{nappe}from'./eau.js?v=beff7001';
+import{T,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,olivier,alea}from'./outils.js?v=beff7001';
+import{garnit}from'./lieux.js?v=beff7001';
+import{marches,etages,corniche}from'./herode.js?v=beff7001';
+import{rond}from'./capernaum.js?v=beff7001';
+import*as V from'./vie.js?v=beff7001';
 const PI=Math.PI,X=27.5,D=3.25,N0=-43.25,S0=50.25,P=6.65,E=.9,H=6.2,EN=-2.3,ES=-3.05;
 /* limites du dehors des portiques */
 const XO=X+P+E,NO=N0-P-E,SO=S0+P+E;
@@ -26,7 +26,7 @@ export function bethesda(){
  const dansP=(x,z)=>Math.abs(x)<XO&&z>NO&&z<SO,dansG=(x,z)=>x>=XO-.1&&x<GX+GL&&Math.abs(z)<GZ;
  const h=(x,z)=>{const a=Math.min(XO-Math.abs(x),z-NO,SO-z),b=Math.min(x-GX,GX+GL-x,GZ-Math.abs(z)),d=Math.max(0,Math.hypot(x,z)-75);
   return-.16+(r(x*.6,z*.6)-.5)*.14-11*pente(1.2,5.2,a)-5*pente(.8,3.2,b)+pente(0,60,d)*(r(x/30,z/30)-.5)*3-pente(70,260,x)*26+pente(230,900,x)*120*r2(x/420+2,z/420+3)+pente(180,1100,Math.hypot(x,z))*(r2(x/500+3,z/500+8)-.2)*70};
- g.add(terrain(M.terrain('bethesda',{t:'sol',m:3.1,c:0xb09a76},{t:'pre',m:3.4,c:0x84854a},{t:'roc',m:5,c:0xb5a789}),3000,Q.sol*1.15,h,2,(x,y,z,s)=>{const n=r(x/9+1,z/9+4),V=pente(80,58,Math.hypot(x,z-20));return[1,pente(.38,.6,n)*(1-.8*V),Math.max(pente(.12,.3,s),.5*pente(.6,.8,r(x/5,z/5+9)))]}));
+ g.add(terrain(M.terrain('bethesda',{t:'sol',m:3.1,c:0xb09a76},{t:'pre',m:3.4,c:0x84854a},{t:'roc',m:5,c:0xb5a789}),3000,Q.sol*1.15,h,2,(x,y,z,s)=>{const n=r(x/9+1,z/9+4),V=pente(80,58,Math.hypot(x,z-20));return[1,pente(.38,.6,n)*(1-.8*V),Math.max(pente(.12,.3,s),.5*pente(.6,.8,r(x/5,z/5+9)))]},0,0,/* une ligne du terrain sous chaque mur, la suivante derrière la paroi du bassin : sinon le sol plonge déjà au pied du mur, dehors */[[[-XO+.3,-X-.5],[XO-.3,X+.5]],[[NO+.3,N0-.5],[SO-.3,S0+.5]]]));
  /* ---------- parois des bassins, digue et bords ---------- */
  const G=M.blocs(),B=M.dalle(),F=M.esplanade();
  for(const[a,b]of[[N0,-D],[D,S0]]){const L=b-a,c=(a+b)/2;for(const s of[-1,1])l.boite(G,.8,8.6,L,s*(X+.4),-9,c,0,false,.01,.95)}
@@ -49,7 +49,7 @@ export function bethesda(){
  {const A=[],n=21,L=S0-N0+2*c+.8,p=L/n;for(let i=0;i<n;i++)for(const s of[-1,1])A.push([s*(X+c+.42),0,N0-c-.4+(i+.5)*p,0,-s*PI/2,0,p/4.5,1,1]);k.repete(A,q=>plafond(q,4.5,W-.42,-(W-.42)/2,fin))}
  k.repete([...Array(nx)].map((_,i)=>[-X-c+(i+.5)*(2*(X+c)/nx),0,0,0,0,0,2*(X+c)/nx/4.5,1,1]),q=>plafond(q,4.5,2*(D-c)-.8,0,fin));
  /* ---------- murs du fond ; portes au sud et à l'est ---------- */
- const mur=(L,a,portes)=>l.dans(a,()=>{let x=-L/2;const bloc=(u,w,y,hh)=>{if(w-u<.05)return;l.dur(()=>l.boite(M.grands(),w-u,hh,E,(u+w)/2,y,-E/2,0,false,.01,1))};for(const p of[...portes,null]){const u=p?p-1.6:L/2;bloc(x,u,-.8,H+2.1);if(p!=null){bloc(u,u+3.2,4.2,H-2.9);for(const s of[-1,1])l.boite(M.blanc(),.35,4.2,E+.24,p+s*1.62,0,-E/2,0,true,.03,1);l.boite(M.blanc(),4.3,.5,E+.3,p,4.2,-E/2,0,false,.04,1);l.boite(B,3.2,.3,E+1.2,p,-.32,-E/2-.3,0,false,.03,1);l.obstacle(3.2,.3,E+1.2,p,-.32,-E/2-.3);x=u+3.2}}
+ const mur=(L,a,portes)=>l.dans(a,()=>{let x=-L/2;const bloc=(u,w,y,hh)=>{if(w-u<.05)return;l.dur(()=>l.boite(M.grands(),w-u,hh,E,(u+w)/2,y,-E/2,0,false,.01,1))};for(const p of[...portes,null]){const u=p?p-1.6:L/2;bloc(x,u,-1.8,H+3.1);if(p!=null){bloc(u,u+3.2,4.2,H-2.9);for(const s of[-1,1])l.boite(M.blanc(),.35,4.2,E+.24,p+s*1.62,0,-E/2,0,true,.03,1);l.boite(M.blanc(),4.3,.5,E+.3,p,4.2,-E/2,0,false,.04,1);l.boite(B,3.2,.3,E+1.2,p,-.32,-E/2-.3,0,false,.03,1);l.obstacle(3.2,.3,E+1.2,p,-.32,-E/2-.3);x=u+3.2}}
   l.boite(M.blanc(),L+.3,.26,E+.34,0,H+1.3,-E/2,0,false,.04,1.04);const n=Math.round(L/4.3);for(let i=0;i<=n;i++){const u=-L/2+i*L/n;if(portes.every(p=>Math.abs(p-u)>2.3))l.boite(M.pierre(),.9,H+1.5,.22,u,-.3,-E-.11,0,false,.03,1.03)}});
  mur(2*XO,[0,0,NO+E],[]);mur(2*XO,[0,0,SO-E,0,PI,0],[6]);mur(SO-NO-2*E,[-XO+E,-.006,(NO+SO)/2,0,PI/2,0],[]);mur(SO-NO-2*E,[XO-E,-.006,(NO+SO)/2,0,-PI/2,0],[-(NO+SO)/2]);
  /* ---------- marches et paliers du bassin sud ---------- */
