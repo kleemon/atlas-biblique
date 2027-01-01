@@ -1,4 +1,4 @@
-import{TABLE,LIRE}from'./poils.js?v=66def37e';
+import{TABLE,LIRE}from'./poils.js?v=4bb02a8d';
 /* Mouvements simples des personnages, calculés sommet par sommet par la carte graphique. p en mètres depuis les pieds, z vers l'avant. */
 /* vie : phase, tête (droite-gauche), pas (plus huit tours pour qui porte un bâton), allure (0 arrêté, 1 en marche, de 0 à -1 : arrêté et qui parle avec la main) */
 export const PNJ_GLSL={decl:`attribute vec4 vie;float gTi=0.,gRi=0.,gJa=0.;/* gJa : 1 sur la peau, jambes nues comprises *//* 1 sur la tunique, le manteau et le voile : jamais pris pour un pied */
