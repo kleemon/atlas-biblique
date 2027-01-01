@@ -1,9 +1,9 @@
 /* Le temple d'Hérode, vers 30 apr. J.-C. x va vers l'est, z vers le sud. Origine : pied de la façade du sanctuaire.
    Mesures : Mishna Middot 2 à 5 pour les cours, l'autel et le sanctuaire ; Josèphe, Guerre 5.5 et Antiquités 15.11, pour les portiques ; relevés de l'enceinte pour l'esplanade. */
-import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=bc945ff6';
-import*as V from'./vie.js?v=bc945ff6';
-import{interieur}from'./matieres.js?v=bc945ff6';
-import*as O from'./objets.js?v=bc945ff6';
+import{T,C,M,Q,seg,Lot,relief,terrain,pente,mele,personne,betail,alea,mtx}from'./outils.js?v=a734d555';
+import*as V from'./vie.js?v=a734d555';
+import{interieur}from'./matieres.js?v=a734d555';
+import*as O from'./objets.js?v=a734d555';
 const PI=Math.PI,cs=Math.cos,sn=Math.sin;
 /* or du dehors, plus chaud ; or des salles, qui reçoit leurs reflets */
 let OR=()=>M.orF();
@@ -134,7 +134,7 @@ export function herode(){OR=()=>M.orF();
   const R=30*C,p=9*C,L=Math.hypot(R,p),an=Math.atan2(p,R);l.dans([0,p/2,14*C+R/2,an,0,0],()=>{for(let i=0;i<5;i++)for(let j=0;j<12;j++)l.boite(ch,16*C/5-.01,.4,L/12-.01,(i-2)*16*C/5,-.4,-L/2+(j+.5)*L/12,0,false,.03,.92+.12*a());l.murs.push({m:l.la.clone().multiply(mtx(0,-.5,0)),x:8*C,y:.5,z:L/2})});for(const s of[-1,1]){const ge=new T.BufferGeometry;ge.setAttribute('position',new T.Float32BufferAttribute([0,-.02,14*C,0,p-.02,14*C,0,-.02,14*C+R],3));ge.setAttribute('normal',new T.Float32BufferAttribute([s,0,0,s,0,0,s,0,0],3));ge.setAttribute('uv',new T.Float32BufferAttribute([0,0,0,p/2,R/2,0],2));ge.setIndex(s>0?[0,1,2]:[0,2,1]);l.pose(ch,ge,[s*8*C,0,0])}
   l.boite(M.charbon(),24*C,.14,24*C,0,9*C-.02,0,0,false,.03);for(const[x,z]of[[-1.6,0],[2.8,-2.4],[2.6,2.6]])l.dans([x,9*C+.12,z],()=>{O.bois(l,3,0,4,.15);O.foyer(l,1.2,.5,1.7,12),l.fumee(0,1.6,0,1.3,34)})});
  /* cuve, anneaux, tables de marbre et piliers bas au nord de l'autel */
- l.dans([15*C,YP,27*C],()=>{l.dans([0,0,0,0,0,0,2.1],()=>O.cuve(l,.5));for(let i=0;i<12;i++)l.barre(M.bronze(),[cs(i*PI/6)*1.0,1.5,sn(i*PI/6)*1.0],[cs(i*PI/6)*1.2,1.42,sn(i*PI/6)*1.2],.035,6)});
+ l.dans([15*C,YP,27*C],()=>{l.dans([0,0,0,0,0,0,2.1],()=>O.cuve(l,.5,12))});
  {const S=[];for(let i=0;i<6;i++)for(let j=0;j<4;j++)S.push([ax+(i-2.5)*2.3,YP,-(27+j*6)*C]);l.repete(S,q=>{q.boite(ma,.6,.05,.6,0,-.02,0,0,false,.01,.95);q.tore(M.bronze(),.2,.03,0,.05,0,PI/2-.25,0,0,PI*2,20)});for(let i=0;i<8;i++){l.dans([ax+(i-3.5)*1.75,YP,-52*C],()=>{l.boite(ma,1.3,.12,.75,0,.78,0,0,false,.03,1.05);for(const s of[-1,1])l.boite(ma,.18,.78,.6,s*.45,0,0,0,true,.03,1);l.obstacle(1.3,.9,.75)});l.dans([ax+(i-3.5)*1.75,YP,-56*C],()=>{l.cyl(ma,.2,.17,1.7,0,0,0,18,1);l.boite(ma,.5,.14,.5,0,0,0,0,false,.03,1);l.boite(ce,.55,.4,.55,0,1.7,0,0,false,.03,1);l.obstacle(.4,2,.4);for(const y of[1.78,1.9,2.02])for(const s of[-1,1])l.barre(M.bronze(),[s*.26,y,.1],[s*.38,y+.06,.1],.012,5)})}}
  /* ---- sanctuaire ---- */
  const b=(q,m,w,hh,d,x,y,z,to,ch)=>q.boite(m,w*C,hh*C,d*C,x*C,y,z*C,0,false,ch,to);
