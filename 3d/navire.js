@@ -1,9 +1,9 @@
 /* Le navire de Paul, au matin du quatorzième jour (Actes 27) : ancré par l'arrière devant Malte. La proue est vers l'ouest (x négatif), la côte aussi. y = 0 : niveau moyen de la mer. */
-import{nappe}from'./eau.js?v=1f2ce5b2';
-import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=1f2ce5b2';
-import{interieur,MAILLES,matiere}from'./matieres.js?v=1f2ce5b2';
-import{barque}from'./capernaum.js?v=1f2ce5b2';
-import*as O from'./objets.js?v=1f2ce5b2';
+import{nappe}from'./eau.js?v=2a3791eb';
+import{T,M,Q,TEMPS,seg,Lot,relief,terrain,pente,mele,personne,alea,mtx}from'./outils.js?v=2a3791eb';
+import{interieur,MAILLES,matiere}from'./matieres.js?v=2a3791eb';
+import{barque}from'./capernaum.js?v=2a3791eb';
+import*as O from'./objets.js?v=2a3791eb';
 const PI=Math.PI,L=21,QU=3.6,PONT=2,FOND=-2.4;
 /* ---------- forme de la coque ; les mêmes formules servent en GLSL, pour que la mer s'arrête au bordé ---------- */
 const bord=t=>3.1+(t<0?1.9:3)*Math.abs(t)**3,fond=t=>-QU+Math.pow(Math.max(0,(Math.abs(t)-.7)/.3),2.2)*(QU+bord(t)-.25),demi=t=>5.5*Math.pow(Math.max(0,1-Math.abs(t)**2.8),.7)+.05;
@@ -121,14 +121,14 @@ export function navire(){formes();const g=new T.Group,l=new Lot,k=new Lot,al=ale
  for(const[n,a,R]of[['homme-v1',-1.55,2.1],['ancien',-1.08,2.5],['homme-jeune-b',.62,2.3],['homme-tete',1.0,2.8],['homme-v9',1.4,2.4],['passant~',.8,3.7],['homme-jeune-c~',1.15,3.9],['homme-v3~',-1.35,3.3]]){const x=PA[0]+Math.sin(a)*R*1.15,z=PA[1]+Math.cos(a)*R*.86;if(z<large(x,2)-.6)G(n,x,z,vers(x,z))}
  /* Julius et ses soldats : deux gardent les prisonniers, un fait les cent pas */
  G('homme-centurion',-4.3,-1.4,-1.2,{robe:0x9c3b2a,ceinture:0x3a2418,H:1.76,qui:'s'});G('homme-soldat-a',-10.5,-.2,1.5,{...SO,qui:'s'});G('homme-soldat-b',-9.7,-2.7,.9,{...SB,qui:'s'});
- G('homme-soldat-b',-15.2,2,.6,{...SO,qui:'s'});G('homme-soldat-a',-8.4,-2.3,.1,{...SB,va:4.5,qui:'s'});G('homme-jeune',-11.6,3.3,.2);
+ G('homme-soldat-b',-15.2,2,.6,{...SO,qui:'s'});G('homme-soldat-a',-8.4,-2.3,.1,{...SB,va:4.5,marche:1,qui:'s'});G('homme-jeune',-11.6,3.3,.2);
  /* les matelots jettent le blé à la mer (Actes 27.38) : deux au bord, d'autres apportent les sacs */
- G('homme-porteur',5.4,-3.55,PI,MA({robe:0x8f7d63,dur:1}));G('homme-pecheur',3.5,-3.75,PI,MA({robe:0xa98e68,dur:1}));G('homme-porteur',3.2,-2.2,-2.6,MA({robe:0xb79d74,va:4}));G('homme-porteur~',8.6,1.9,-2.2,MA({robe:0xa98e68,va:4.5}));
- G('homme-pecheur',.9,2.4,1.2,MA({robe:0xbfa67c,va:5}));G('homme-pecheur~',7.6,3.1,-2.2,MA({robe:0x9a8f7a}));G('homme-v3~',9.7,-2,-1.6,MA({va:3}));G('ancien~',.3,-3.5,.3);
+ G('homme-porteur',5.4,-3.55,PI,MA({robe:0x8f7d63,dur:1}));G('homme-pecheur',3.5,-3.75,PI,MA({robe:0xa98e68,dur:1}));G('homme-porteur',1,-1.4,1.9,MA({robe:0xb79d74,va:4,marche:1}));G('homme-porteur~',8,0,-2.2,MA({robe:0xa98e68,va:4.5,marche:1}));
+ G('homme-pecheur',-1,-.7,1.2,MA({robe:0xbfa67c,va:5,marche:1}));G('homme-pecheur~',7.6,3.1,-2.2,MA({robe:0x9a8f7a}));G('homme-v3~',10,1.4,-1.6,MA({va:3.5,marche:1}));G('ancien~',.3,-3.5,.3);
  /* pilote et patron, sur le toit de la cabine ; un homme à la poupe */
  G('ancien',13.1,.6,-PI/2,{robe:0xd8cbb0,manteau:0x2f4a5c,coiffe:0xd9caa8,qui:'n'},yr);G('homme-tete',14.2,-1.4,-PI/2,{qui:'n'},yr);G('homme-pecheur~',18.6,-.1,PI/2,MA({}));
  /* dans la cale */
- G('femme',3.4-4.6,-1.9,1.2,{robe:0x8b4a3a,coiffe:0xd9caa8,H:1.6},FOND,l);G('homme-v9',-5.9,1.1,1.9,{},FOND,l);G('ancien',-4.9,2.1,2.4,{},FOND,l);G('homme-porteur',6.7,-.9,-1.2,MA({robe:0xa98e68,va:3}),FOND,l);G('homme-pecheur~',8.2,.6,-1.9,MA({}),FOND,l);G('femme~',-6.4,-1.2,1.2,{H:1.58},FOND,l);
+ G('femme',3.4-4.6,-1.9,1.2,{robe:0x8b4a3a,coiffe:0xd9caa8,H:1.6},FOND,l);G('homme-v9',-5.9,1.1,1.9,{},FOND,l);G('ancien',-4.9,2.1,2.4,{},FOND,l);G('homme-porteur',6.7,-.9,-1.2,MA({robe:0xa98e68,va:3,marche:1}),FOND,l);G('homme-pecheur~',8.2,.6,-1.9,MA({}),FOND,l);G('femme~',-6.4,-1.2,1.2,{H:1.58},FOND,l);
  for(const[x,z,ry,rx]of[[-11.6,-3.55,0,.14],[-10.7,-3.75,.05,.16],[-9.8,-3.9,0,.13]])bouclier(k,x,PONT,z-.35,ry,-rx);for(let i=0;i<5;i++)k.barre(M.perche(),[-12.4+i*.12,PONT,-3+i*.03],[-12.7+i*.14,PONT+2.05,-3.55-i*.02],.014,6);
  /* ---------- ce qui flotte ---------- */
  const ch2=new Lot;ch2.dans([0,-.62,0,0,0,0,.74],()=>barque(ch2,{g:9,mat:false}));ch2.tube(COR,[[-3,.5,0],[-3.5,.15,.2],[-4.1,-.1,.5]],.025,14,6);g.add(flotte(ch2.fin(),CH.x,CH.z,CH.c,0,2));
