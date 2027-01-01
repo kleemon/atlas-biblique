@@ -39,8 +39,6 @@ G['homme-pecheur']={...G.homme,age:.12,muscle:.35,poids:-.2,graine:31,barbe:.45,
 G['homme-tete']={...G.passant,age:.30,muscle:.1,poids:-.05,graine:43,barbe:1,boucle:1.3,cheveux:1.3,traits:{'nose/nose-hump-incr':.2,'cheek/x-cheek-volume-incr':.15,'head/head-oval':.2},habit:{bas:.24,manteau:{}},visages:G.homme.visages.map((v,i)=>({...v,poil:[.75,1.05,.6][i]}))};
 /* jeune homme : barbe naissante, tunique à mi-mollet, sans manteau */
 G['homme-jeune']={...G.passant,age:.04,muscle:.05,poids:-.35,graine:57,barbe:.2,boucle:1.4,cheveux:1.1,court:.36,plis:.1,traits:{'cheek/x-cheek-volume-incr':.3,'nose/nose-scale-vert-decr':.2,'chin/chin-height-decr':.2},habit:{bas:.34,large:.39,manche:.54},visages:G.homme.visages.map((v,i)=>({...v,poil:[.7,.95,.6][i]}))};
-/* Jésus à Béthesda : le premier jeune, avec un manteau */
-G['homme-jesus']={...G['homme-jeune'],habit:{bas:.24,manteau:{}}};
 /* deux autres jeunes, pour qu'ils ne soient pas tous le même homme avec le même geste. b : bras le long du corps, visage long, nez busqué, barbe fournie */
 G['homme-jeune-b']={...G['homme-jeune'],age:.14,muscle:.2,poids:-.45,graine:71,barbe:.75,boucle:1.1,cheveux:1.35,court:.60,plis:.2,asym:{nez:-.0018,bouche:.0008,traits:{'eyes/r-eye-trans-down':.2,'cheek/l-cheek-bones-incr':.3}},traits:{'nose/nose-hump-incr':.6,'nose/nose-scale-vert-incr':.3,'head/head-oval':.6,'cheek/x-cheek-volume-decr':.35,'cheek/x-cheek-bones-incr':.3},habit:{bas:.31,large:.43,manche:.58},bras:G.homme.bras};
 /* c : une main tient l'autre devant lui, visage large, nez plus court, barbe rase */
@@ -54,8 +52,12 @@ G.passant={...G.passant,bras:G['homme-jeune-c'].bras};
 const VIV=(k,o)=>G['homme-'+k]={...G['homme-jeune'],asym:null,age:.08,muscle:.1,poids:-.05,traits:{},visages:[],oeil:{iris:11.8,abaisse:0},sculpte:'tete-'+k,...o};
 VIV('v1',{graine:101,barbe:0,boucle:1.1,cheveux:1.05,court:.38,bras:G.homme.bras,habit:{bas:.31,large:.43,manche:.58},globes:[{c:[0.03248,1.61421,0.12155],r:0.01518},{c:[-0.0323,1.61264,0.1216],r:0.01521}]});
 VIV('v3',{graine:113,barbe:0,boucle:1.8,cheveux:.9,court:.26,bras:G['homme-jeune-c'].bras,habit:{bas:.38,large:.41,manche:.50},globes:[{c:[0.02992,1.61393,0.12212],r:0.01493},{c:[-0.02973,1.613,0.12217],r:0.01497}]});
-VIV('v9',{graine:127,barbe:.3,boucle:1,cheveux:1.5,court:.34,dense:430000,habit:{bas:.34,large:.40,manche:.54},globes:[{c:[0.03041,1.61393,0.12302],r:0.01452},{c:[-0.03022,1.61299,0.12307],r:0.01455}]});
+VIV('v9',{graine:127,barbe:0,boucle:1,cheveux:1.5,court:.34,dense:430000,habit:{bas:.34,large:.40,manche:.54},globes:[{c:[0.03041,1.61393,0.12302],r:0.01452},{c:[-0.03022,1.61299,0.12307],r:0.01455}]});
 VIV('v12',{graine:139,barbe:0,boucle:1.3,cheveux:1.15,court:.45,bras:G.homme.bras,habit:{bas:.31,large:.43,manche:.58},globes:[{c:[0.03187,1.61297,0.1181],r:0.01414},{c:[-0.03169,1.61271,0.11815],r:0.01418}]});
+/* Jésus à Béthesda : environ 30 ans, cheveux longs et barbe */
+VIV('jesus',{graine:151,brins:[32000,12000],barbe:0,habit:{bas:.24,manteau:{}},globes:[{c:[0.02932,1.61375,0.12592],r:0.01435},{c:[-0.02913,1.61278,0.12597],r:0.01439}]});
+/* cheveux et barbe de l'outil, brin par brin (tifs.mjs) */
+for(const k of['v1','v3','v9','v12','jesus'])G['homme-'+k].tifs='tete-'+k;
 G.couche={...G.homme,nus:1,poids:-.4,traits:{...G.homme.traits,'mouth/mouth-angles-up':0,'cheek/x-cheek-volume-decr':.6,'eyes/x-eye-bag-incr':.7},
  bras:{L:{cible:[.315,.865,-.040],vers:[.7,0,-.35],main:[-.02,-1,.03],paume:[-.12,0,-1],doigts:.22,pouce:.1},R:{cible:[-.075,1.135,.172],vers:[-1,-.35,-1.3],main:[.93,-.30,-.12],paume:[-.05,-.12,-1],doigts:.24,pouce:.08}},
  tours:{neck01:X(.10),neck02:X(.10),head:X(.12),'upperleg01.L':X(.05),'upperleg01.R':X(.045),'upperleg02.L':Y(.38),'upperleg02.R':Y(-.27),'foot.L':X(.50),'foot.R':X(.42)},

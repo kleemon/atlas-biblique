@@ -3,8 +3,8 @@
    2. ce qui est sous l'eau perd sa couleur avec la distance parcourue dans l'eau, et l'eau elle-même renvoie un peu de lumière (loi de Beer-Lambert) ;
    3. les rides concentrent le soleil en un réseau de lignes claires sur le fond et, par reflet, sur les murs à l'ombre.
    Mètres et secondes. */
-import*as T from'../lib/three/three.min.js?v=727bd7ee';
-import{Q,TEMPS,BRUIT}from'./matieres.js?v=727bd7ee';
+import*as T from'../lib/three/three.min.js?v=33940af9';
+import{Q,TEMPS,BRUIT}from'./matieres.js?v=33940af9';
 export const NZE=2,NCO=5,NPR=32;
 /* partagé avec toutes les matières : elles savent si elles sont sous l'eau */
 export const UE={uEn:{value:0},uEr:{value:[...Array(NZE)].map(()=>new T.Vector4)},uEl:{value:new Float32Array(NZE)},uEa:{value:new T.Vector3(1,1,1)},uEs:{value:new T.Vector3},uEk:{value:new T.Vector3(1,1,1)},uSo:{value:new T.Vector3(0,1,0)},uSc:{value:new T.Vector3},uSm:{value:new T.Matrix4},tCa:{value:null},uEg:{value:new T.Vector4(3,.03,1,0)},uCn:{value:0},uCo:{value:[...Array(NCO)].map(()=>new T.Vector4)},uCp:{value:[...Array(NCO)].map(()=>new T.Vector2)},uCw:{value:[...Array(NCO*NPR/4)].map(()=>new T.Vector4)}};
