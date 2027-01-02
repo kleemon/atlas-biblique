@@ -2,6 +2,5 @@
 .git/**
 **/.git/
 **/*.onnx
-data/voix/
 worker.js
 wrangler.jsonc
