@@ -1,2 +1,4 @@
+**/*.onnx
 data/voix/
-*.onnx
+worker.js
+wrangler.jsonc
