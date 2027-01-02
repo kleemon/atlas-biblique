@@ -1,0 +1,15 @@
+{
+  "name": "atlas-biblique",
+  "main": "worker.js",
+  "compatibility_date": "2026-01-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  "r2_buckets": [
+    {
+      "binding": "AUDIO_BUCKET",
+      "bucket_name": "asset-voix"
+    }
+  ]
+}
